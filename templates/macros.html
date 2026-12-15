@@ -1,0 +1,90 @@
+{# One macro for each kind of field. Each one adds the label, help text, and error. #}
+{% macro _notes(name, help, error) %}
+  {% if help %}<p class="help" id="{{ name }}-help">{{ help }}</p>{% endif %}
+  <p class="error"
+     id="{{ name }}-error"
+     {% if not error %}hidden{% endif %}>
+    <span aria-hidden="true">⚠</span> <span class="error-text">{{ error or "" }}</span>
+  </p>
+{% endmacro %}
+{% macro _aria(name, help, error) -%}
+  aria-describedby="{% if help %}{{ name }}-help {% endif %}{{ name }}-error"
+  {%- if error %}aria-invalid="true"{% endif %}
+{%- endmacro %}
+{% macro text(name, label, data, errors, help="", type="text", optional=false, mode="", autocomplete="off", only="", default="") %}
+  <div class="field" {% if only %}data-only="{{ only }}"{% endif %}>
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <input id="{{ name }}"
+           name="{{ name }}"
+           type="{{ type }}"
+           value="{{ data.get(name, default) }}"
+           autocomplete="{{ autocomplete }}"
+           {% if mode %}inputmode="{{ mode }}"{% endif %}
+           {{ _aria(name, help, errors.get(name)) }}>
+    {{ _notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{% macro textarea(name, label, data, errors, help="") %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <textarea id="{{ name }}"
+              name="{{ name }}"
+              rows="8"
+              {{ _aria(name, help, errors.get(name)) }}>{{ data.get(name, "") }}</textarea>
+    {{ _notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{% macro select(name, label, data, errors, choices, prompt, help="", optional=false, only="") %}
+  <div class="field" {% if only %}data-only="{{ only }}"{% endif %}>
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <select id="{{ name }}"
+            name="{{ name }}"
+            {{ _aria(name, help, errors.get(name)) }}>
+      <option value="">{{ prompt }}</option>
+      {% for choice in choices %}
+        <option {% if data.get(name) == choice %}selected{% endif %}>{{ choice }}</option>
+      {% endfor %}
+    </select>
+    {{ _notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{% macro yes_no(name, label, data, errors) %}
+  <fieldset class="field" aria-describedby="{{ name }}-error">
+    <legend>{{ label }}</legend>
+    {% for choice in ["No", "Yes"] %}
+      <label class="radio">
+        <input {% if loop.first %}id="{{ name }}"{% endif %}
+               type="radio"
+               name="{{ name }}"
+               value="{{ choice }}"
+               {% if data.get(name) == choice %}checked{% endif %}> {{ choice }}
+      </label>
+    {% endfor %}
+    {{ _notes(name, "", errors.get(name)) }}
+  </fieldset>
+{% endmacro %}
+{% macro error_summary(errors, labels) %}
+  {% if errors %}
+    <div class="alert alert-error"
+         role="alert"
+         tabindex="-1"
+         id="error-summary">
+      <h2>Correct these fields</h2>
+      <ul>
+        {% for name, message in errors.items() %}
+          <li><a href="#{{ name }}">{{ labels[name] }}: {{ message }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{% endmacro %}
+{% macro answers(names, data, labels) %}
+  <dl class="answers">
+    {% for name in names %}
+      <dt>{{ labels.get(name, name) }}</dt>
+      <dd>
+        {{ data.get(name) or "—" }}
+      </dd>
+    {% endfor %}
+  </dl>
+{% endmacro %}

@@ -1,0 +1,43 @@
+# AMC data entry design package
+
+Version 1.0, December 2026. A design library and style guide for AMC data entry tools.
+
+**Source note.** The three core colors (olive `#293318`, gold `#E0BC24`, bone `#EADFCE`) come from public AMC brand information. The fonts and the support and status colors are proposals. Confirm them with AMC brand staff before release. The package does not include the AMC logo.
+
+## What is in this package
+
+| Path | For | What it is |
+|---|---|---|
+| `STYLEGUIDE.md` | Agents and people | All rules, with IDs |
+| `CHECKLIST.md` | Agents and people | Review steps and report format |
+| `AGENTS.md` | Agents | Short instructions to copy into a project (`AGENTS.md` or `CLAUDE.md`) |
+| `tokens/tokens.json` | Agents and tools | Every design value, as data |
+| `tokens/tokens.css` | Code | The same values as CSS variables |
+| `components/` | Code and agents | Copy-ready HTML and CSS for each component |
+| `tools/check_amc.py` | Agents and CI | Basic automated checks |
+| `HANDOFF.md` | Agents and people | Context, decisions, open items, and how to continue in a new session. Read this first. |
+| `mocks/` | People | The original design boards as HTML and PNG |
+| `mocks/activity-report/` | People | The six AMC-DV activity report screens as HTML and PNG |
+| `design-file-source/` | Backup | Source of the Claude Design canvas (needs the Design runtime to open) |
+
+## Add it to a project
+
+1. Copy this folder into the project as `design/`.
+2. Copy the text of `AGENTS.md` into the project's `AGENTS.md` or `CLAUDE.md`.
+3. Import `design/tokens/tokens.css` in the app.
+4. Optional: run `python3 design/tools/check_amc.py src/` in CI.
+
+## The mocks
+
+`mocks/` holds the six boards from the Claude Design file:
+
+1. Overview and color
+2. Type, space, and layout
+3. Buttons and form controls
+4. Feedback and data display
+5. Record entry form (a full sample screen)
+6. Writing and accessibility
+
+Open the `.html` files in a browser. The `.png` files are full-page pictures for quick review. The HTML files load the fonts from Google Fonts. Without a network connection, a fallback font shows and the spacing may differ a little.
+
+The mocks are the visual source for the rules. If a mock and `STYLEGUIDE.md` disagree, the style guide and the tokens are correct.

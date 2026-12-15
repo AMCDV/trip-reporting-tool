@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% import "macros.html" as f %}
+{% block title %}Review and submit{% endblock %}
+{% block content %}
+  <h1>Review and submit</h1>
+  {% if data.canceled == "Yes" %}
+    <p class="alert alert-info">This activity was canceled. No full report is necessary.</p>
+  {% endif %}
+  <p>
+    <a href="{{ url_for('report.leader') }}">Edit leader and activity</a>
+    {% if data.canceled != "Yes" %}| <a href="{{ url_for('report.details') }}">Edit activity details</a>{% endif %}
+  </p>
+  {{ f.answers(names, data, labels) }}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="action-bar">
+      <button class="primary" type="submit">Submit report</button>
+    </div>
+  </form>
+{% endblock %}

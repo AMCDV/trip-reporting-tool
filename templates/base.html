@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Activity report{% endblock %} | AMC-DV</title>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="app-bar">
+      <img src="{{ url_for('static', filename='amc_dv_badge_250x250.png') }}"
+           alt=""
+           height="32">
+      <span class="app-name">AMC-DV activity report</span>
+      {% block save_state %}{% endblock %}
+    </header>
+    {% block body %}
+      <main class="page">
+        {% block content %}{% endblock %}
+      </main>
+    {% endblock %}
+  </body>
+</html>

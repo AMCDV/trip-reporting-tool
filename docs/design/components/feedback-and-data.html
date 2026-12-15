@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMC components: feedback and data</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<main style="max-width:1000px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:40px">
+
+<section aria-labelledby="h-alerts" style="display:flex;flex-direction:column;gap:16px">
+<h1 id="h-alerts" style="font-size:44px">Alerts</h1>
+<!-- Rules: FBK-05, COL-06. Use role="status" for results. Use role="alert" for errors. -->
+<div class="alert alert-success" role="status">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+<div><strong>Record saved</strong>REC-2026-004817 is now in the review list.</div>
+</div>
+<div class="alert alert-info" role="status">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+<div><strong>Draft restored</strong>We found a draft from 11/15/2026. Check the data before you submit.</div>
+</div>
+<div class="alert alert-warning" role="status">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.5 20h19L12 4z"/><path d="M12 10v5M12 17.5v.5"/></svg>
+<div><strong>Hours are higher than usual</strong>You entered 14 hours for one person. Check the number.</div>
+</div>
+<div class="alert alert-error" role="alert">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+<div><strong>2 fields need your attention</strong>Fix the fields marked in red. Then save again.</div>
+</div>
+</section>
+
+<section aria-labelledby="h-tags" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="h-tags" style="font-size:32px">Status tags</h2>
+<!-- Each tag has an icon and a word. Rule: COL-06 -->
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<span class="tag tag-draft">Draft</span>
+<span class="tag tag-submitted">Submitted</span>
+<span class="tag tag-verified">Verified</span>
+<span class="tag tag-rejected">Rejected</span>
+<span class="tag tag-archived">Archived</span>
+</div>
+</section>
+
+<section aria-labelledby="h-table" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="h-table" style="font-size:32px">Data table with inline edit</h2>
+<!-- Rules: TBL-01 to TBL-05, TYP-03 -->
+<div class="table-wrap">
+<table class="table">
+<caption style="position:absolute;left:-9999px">Trail work records</caption>
+<thead><tr>
+<th style="width:52px"><input class="checkbox-cell" type="checkbox" aria-label="Select all records"></th>
+<th scope="col">Record ID</th><th scope="col">Trail</th><th scope="col">Date</th><th scope="col" style="text-align:right">Hours</th><th scope="col">Status</th><th scope="col">Actions</th>
+</tr></thead>
+<tbody>
+<tr class="is-selected">
+<td><input class="checkbox-cell" type="checkbox" checked aria-label="Select REC-2026-004817"></td>
+<td class="mono">REC-2026-004817</td><td>Crawford Path</td><td>11/14/2026</td><td class="num">6.5</td>
+<td><span class="tag tag-verified">Verified</span></td><td><button class="btn btn-text" type="button">Edit</button></td>
+</tr>
+<tr class="is-editing">
+<td><input class="checkbox-cell" type="checkbox" aria-label="Select REC-2026-004819"></td>
+<td class="mono">REC-2026-004819</td>
+<td><input class="cell-input" type="text" value="Tuckerman Ravine Trail" aria-label="Trail"></td>
+<td><input class="cell-input" type="text" value="11/15/2026" aria-label="Date" style="width:130px"></td>
+<td><input class="cell-input mono" type="text" value="8.0" aria-label="Hours" style="width:80px;text-align:right"></td>
+<td><span class="tag tag-draft">Draft</span></td>
+<td><button class="btn btn-primary" type="button" style="height:40px;padding:0 12px">Save</button> <button class="btn btn-text" type="button">Cancel</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="h-dialog" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="h-dialog" style="font-size:32px">Confirm dialog</h2>
+<!-- Rules: FBK-09, CTL-12. The safe choice is first and receives focus. -->
+<div class="overlay">
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+<h3 id="dlg-title" style="font-size:28px">Delete 2 records?</h3>
+<p style="margin:0;line-height:1.5">You cannot undo this action. The records REC-2026-004817 and REC-2026-004818 will be removed.</p>
+<div class="dialog-actions">
+<button class="btn btn-secondary" type="button" autofocus>Keep records</button>
+<button class="btn btn-danger" type="button">Delete 2 records</button>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+</body>
+</html>

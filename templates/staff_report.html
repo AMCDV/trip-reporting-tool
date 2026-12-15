@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}{{ report.record_id }}{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('admin.report_list') }}">Back to all reports</a></p>
+  <h1>{{ data.title }}</h1>
+  <p class="mono">{{ report.record_id }}</p>
+  {{ f.answers(names, data, labels) }}
+{% endblock %}

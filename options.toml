@@ -1,0 +1,69 @@
+# The choices in each drop-down list.
+# Edit the words between the quotation marks. Keep the commas. Then restart the app.
+#
+# Text in [square brackets] is a PLACEHOLDER. The activity report guide does not
+# give these lists. Copy the real choices from the live Google Form.
+
+# Keep "Paddling" spelled this way. It shows the paddling questions.
+committees = [
+    "Backpacking",
+    "Conservation",
+    "Cycling",
+    "Family",
+    "Hiking",
+    "Paddling",
+    "Skiing",
+    "Trail Work",
+    "Volunteer",
+    "20s & 30s",
+]
+
+# Keep "Other". It asks the leader to type the region.
+regions = [
+    "Blue Mountain (Appalachian Trail in PA)",
+    "Central and Northern New Jersey",
+    "Delaware",
+    "Delaware River (South of Lehigh Valley)",
+    "Kittatinny Mountain (Appalachian Trail in New Jersey & Mohican Outdoor Center)",
+    "Lehigh Valley",
+    "Northern Suburbs (Philadelphia Metro Northern Suburbs)",
+    "City of Philadelphia (Wissahickon Valley Park, Manayunk and Chestnut Hill)",
+    "Pocono Mountains and Northern Pennsylvania",
+    "Southern New Jersey",
+    "Western Suburbs (Philadelphia Metro Western Suburbs)",
+]
+
+paces = ["Relaxed", "Easy", "Moderate", "Vigorous", "Stenuous"]
+
+terrains = [
+    "Solid pavement, sidewalk",
+    "Soft ground, sand, carriage trails",
+    "Hiking trails & gentle rolling hills",
+    "Steep hills, scrambles",
+    "Rough terrain, exposure and/or thick brush",
+    "Extremely difficult terrain, sustained exposure",
+]
+
+paddling_classes = [
+    "Class A: Lake Water. Still, no perceptible movement",
+    "Class I: Easy. Smooth water, light riffles, gentle curves",
+    "Class II: Moderate. Medium-quick water, rapids with regular waves",
+    "Class III: Moderately Difficult. High and irregular waves, rocks and eddies",
+    "Class IV: Difficult. Long and powerful rapids and standing waves",
+    "Class V: Extremely Difficult. Long and violent rapids almost without interruption"
+]
+
+# Mileage recognition choices for activities with no hike mileage.
+distance_choices = [
+    "Trail Work (1/2 Day): 15 Miles",
+    "Conservation (1/2 Day): 15 Miles",
+    "Biking (1 Day Ride): 10 Miles",
+    "Paddling (1 Day Paddle): 10 Miles",
+    "Cross Country Skiing (1 Day Outing): 10 Miles",
+    "Alpine Skiing (1 Day Outing): 10 Miles",
+    "Volunteering and Shelter Watch (1 Outing): 10 Miles",
+    "Field Trips: 5 Miles",
+]
+
+# Miles filled in for paddling reports. Empty means no default. Example: "5"
+paddling_default_distance = ""

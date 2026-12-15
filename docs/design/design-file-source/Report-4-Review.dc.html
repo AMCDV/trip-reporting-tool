@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity report step 3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--o9:#293318;--o6:#4F6530;--g5:#E0BC24;--b0:#F8F4EC;--ink:#59604A;--bd:#7D7662;--bds:#D6C7AE}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;font-size:16px;color:#293318;background:#F8F4EC}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;margin:0}
+p{margin:0}a{color:#4F6530}a:hover{color:#293318}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+.help{font-size:14px;line-height:1.4;color:#59604A;margin:6px 0 0}
+.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none}
+.btn-p{background:#293318;color:#F8F4EC}.btn-a{background:#E0BC24;color:#293318}.btn-s{background:#fff;color:#293318;border-color:#293318}.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:6px;border:1px solid;font-size:16px;line-height:1.45;align-items:flex-start}
+.alert strong{display:block}.alert svg{flex:none;margin-top:2px}
+.a-info{background:#E4EFF7;border-color:#1F5F8B;color:#174A6E}
+.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.card dl{margin:0;display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:12px 16px;font-size:16px;line-height:1.4}
+.card dt{color:#59604A}.card dd{margin:0;overflow-wrap:anywhere}
+.app-bar{background:#293318;color:#F8F4EC;min-height:64px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.shell{display:flex;flex-wrap:wrap}
+.steps{flex:1 1 230px;background:#fff;border-right:1px solid #D6C7AE;padding:20px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.step{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 12px;border-radius:4px;color:#293318;text-decoration:none;font-weight:500}
+.step[aria-current="step"]{background:#FBF3D0;box-shadow:inset 4px 0 0 #E0BC24;font-weight:600}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #293318;background:#fff}
+.form-area{flex:4 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px}
+.action-bar{background:#fff;border-top:1px solid #7D7662;padding:14px 20px;min-height:72px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+</style>
+</helmet>
+
+<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<header class="app-bar">
+<div style="display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="width:14px;height:14px;background:#E0BC24;display:block"></span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em">AMC-DV activity report</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px">
+<span style="display:flex;gap:8px;align-items:center;color:#EADFCE;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Draft saved 1 minute ago</span>
+<span style="color:#EADFCE">Chapter leader</span>
+</div>
+</header>
+
+<div class="shell">
+<nav class="steps" aria-label="Report steps">
+<a class="step" href="Report-1-Leader.dc.html"><span class="dot" style="background:#293318;color:#F8F4EC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Leader and activity<br><span class="help" style="margin:0">Done</span></span></a>
+<a class="step" href="Report-2-Details.dc.html"><span class="dot" style="background:#293318;color:#F8F4EC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Activity details<br><span class="help" style="margin:0">Done</span></span></a>
+<a class="step" href="Report-4-Review.dc.html" aria-current="step"><span class="dot" style="background:#E0BC24">3</span><span>Review and submit<br><span class="help" style="margin:0;font-weight:400">In progress</span></span></a>
+<a class="step" href="Report-5-Done.dc.html"><span class="dot" style="border-color:#7D7662;color:#59604A">4</span><span>Email roster and waiver<br><span class="help" style="margin:0">After you submit</span></span></a>
+</nav>
+
+<main class="form-area">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="mono" style="font-size:14px;color:#59604A">STEP 3 OF 4</span>
+<h1 style="font-size:40px;line-height:1.05">Review and submit</h1>
+<p class="help" style="font-size:15px;margin:0">Check your answers. Select “Edit” to change a section.</p>
+</div>
+
+<section class="card" aria-labelledby="rv-1">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="rv-1" style="font-size:26px">Leader and activity</h2><a class="btn btn-t" href="Report-1-Leader.dc.html" aria-label="Edit leader and activity">Edit</a></div>
+<dl>
+<dt>Email address</dt><dd>leader@example.org</dd>
+<dt>Activity title</dt><dd>Ridge Loop Hike</dd>
+<dt>Activity start date</dt><dd class="mono">11/14/2026</dd>
+<dt>Activity leader</dt><dd>Alex Morgan</dd>
+<dt>Co-leader(s)</dt><dd>Sam Lee</dd>
+<dt>Canceled</dt><dd>No</dd>
+</dl>
+</section>
+
+<section class="card" aria-labelledby="rv-2">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="rv-2" style="font-size:26px">Activity details</h2><a class="btn btn-t" href="Report-2-Details.dc.html" aria-label="Edit activity details">Edit</a></div>
+<dl>
+<dt>Committee</dt><dd>[Committee from list]</dd>
+<dt>Duration</dt><dd class="mono">1 day</dd>
+<dt>Participants</dt><dd class="mono">8 people</dd>
+<dt>Location</dt><dd>[Region from list]</dd>
+<dt>Pace</dt><dd>[Pace from list]</dd>
+<dt>Terrain</dt><dd>[Terrain from list]</dd>
+<dt>Distance</dt><dd class="mono">7.5 miles</dd>
+<dt>Activity report</dt><dd>The group met at the trailhead at 8:30 AM. We hiked the full loop at a steady pace. The trail was dry. We saw no hazards.</dd>
+</dl>
+</section>
+
+<div class="alert a-info" role="note">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+<div><strong>One more step after you submit</strong>The form cannot take attachments. After you submit, email your signed waiver and roster to activityreport@amcdv.org. We show you how on the next screen.</div>
+</div>
+</main>
+</div>
+
+<div class="action-bar">
+<button class="btn btn-t" type="button">Save draft</button>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a class="btn btn-s" href="Report-2-Details.dc.html">Back</a>
+<a class="btn btn-a" href="Report-5-Done.dc.html">Submit report</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

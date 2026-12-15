@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback and data display</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
+h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+p{margin:0}
+a{color:#4F6530}a:hover{color:#293318}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.cap{font-size:14px;line-height:1.5;color:#59604A}
+.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn-p{background:#293318;color:#F8F4EC}
+.btn-s{background:#fff;color:#293318;border-color:#293318}
+.btn-d{background:#B3261E;color:#fff}
+.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
+.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Barlow',sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
+.inp::placeholder{color:#59604A}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:6px;border:1px solid;font-size:16px;line-height:1.45;align-items:flex-start}
+.alert svg{flex:none;margin-top:2px}
+.alert strong{display:block;font-size:16px}
+.a-ok{background:#E3F1E4;border-color:#2B6B3A;color:#1F4D29}
+.a-warn{background:#FFF6D6;border-color:#7A6200;color:#5E4C00}
+.a-err{background:#FBE9E7;border-color:#B3261E;color:#8F1D17}
+.a-info{background:#E4EFF7;border-color:#1F5F8B;color:#174A6E}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid;white-space:nowrap}
+.t-draft{background:#FBF3D0;color:#5E4C00;border-color:#7A6200}
+.t-sub{background:#E4EFF7;color:#174A6E;border-color:#1F5F8B}
+.t-ok{background:#E3F1E4;color:#1F4D29;border-color:#2B6B3A}
+.t-err{background:#FBE9E7;color:#8F1D17;border-color:#B3261E}
+.t-arc{background:#F3ECDF;color:#59604A;border-color:#7D7662}
+th{font-size:14px;font-weight:600;text-align:left;padding:12px 14px;background:#EADFCE;white-space:nowrap}
+td{padding:10px 14px;font-size:16px;border-top:1px solid #D6C7AE;vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chk{width:22px;height:22px;margin:0;accent-color:#293318}
+.cell-in{display:block;width:100%;height:40px;padding:0 10px;font:400 16px 'Barlow',sans-serif;border:2px solid #293318;border-radius:4px;background:#fff;color:#293318}
+</style>
+</helmet>
+
+<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+</div>
+<span style="font-size:15px;color:#EADFCE">04 · Feedback and data display</span>
+</header>
+
+<div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:56px;width:100%">
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="font-size:64px;line-height:1">Feedback</h1>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Tell the user what happened and what to do next. Use an icon, a title, and one short sentence.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px">
+<div class="alert a-ok" role="status"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong>Record saved</strong>REC-2026-004817 is now in the review list.</div></div>
+<div class="alert a-info" role="status"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div><strong>Draft restored</strong>We found a draft from 11/15/2026. Check the data before you submit.</div></div>
+<div class="alert a-warn" role="status"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.5 20h19L12 4z"/><path d="M12 10v5M12 17.5v.5"/></svg><div><strong>Hours are higher than usual</strong>You entered 14 hours for one person. Check the number.</div></div>
+<div class="alert a-err" role="alert"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><strong>2 fields need your attention</strong>Fix the fields marked in red. Then save again.</div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;align-items:start">
+<div class="card">
+<h3 style="font-size:24px">Toast</h3>
+<div role="status" style="display:flex;align-items:center;gap:16px;background:#293318;color:#F8F4EC;border-radius:6px;padding:12px 16px;box-shadow:0 4px 16px rgba(41,51,24,.18);flex-wrap:wrap">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E0BC24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+<span style="flex:1 1 120px;font-weight:500">Record deleted</span>
+<button class="btn" type="button" style="color:#E0BC24;background:transparent;text-decoration:underline">Undo</button>
+</div>
+<p class="cap">A toast stays for 8 seconds. It never holds the only copy of an error. Use it for results that can be undone.</p>
+</div>
+<div class="card">
+<h3 style="font-size:24px">Save state</h3>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="display:flex;gap:8px;align-items:center;color:#2B6B3A;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved 2 minutes ago</span>
+<span style="display:flex;gap:8px;align-items:center;color:#7A6200;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Unsaved changes</span>
+<span style="display:flex;gap:8px;align-items:center;color:#59604A;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 109 9"/></svg>Saving…</span>
+<span style="display:flex;gap:8px;align-items:center;color:#B3261E;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Could not save. Retry</span>
+</div>
+</div>
+<div class="card">
+<h3 style="font-size:24px">Status tags</h3>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<span class="tag t-draft"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Draft</span>
+<span class="tag t-sub"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6M6 12l6-6 6 6"/></svg>Submitted</span>
+<span class="tag t-ok"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Verified</span>
+<span class="tag t-err"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Rejected</span>
+<span class="tag t-arc">Archived</span>
+</div>
+<p class="cap">Each tag has an icon and a word. The word always shows.</p>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="font-size:44px">Data table</h2>
+<p style="font-size:18px;line-height:1.5;max-width:760px;color:#59604A">Use a table to review and fix many records. Keep the header visible. Show errors in the row and in the cell.</p>
+</div>
+
+<div class="card" style="padding:0;gap:0;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;border-bottom:1px solid #D6C7AE">
+<div style="position:relative;flex:1 1 260px;max-width:380px">
+<label for="ts" style="position:absolute;left:-9999px">Search records</label>
+<input class="inp" id="ts" type="text" placeholder="Search by ID or trail" style="padding-left:40px">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" style="position:absolute;left:12px;top:12px"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+</div>
+<button class="btn btn-s" type="button">Filter: All status</button>
+<span style="flex:1"></span>
+<button class="btn btn-p" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add record</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 16px;background:#E4E9DA;border-bottom:1px solid #D6C7AE">
+<span style="font-weight:600">2 records selected</span>
+<button class="btn btn-t" type="button">Submit selected</button>
+<button class="btn btn-t" type="button" style="color:#B3261E">Delete selected</button>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;min-width:880px">
+<caption style="position:absolute;left:-9999px">Trail work records</caption>
+<thead><tr>
+<th style="width:52px"><input class="chk" type="checkbox" aria-label="Select all records"></th>
+<th>Record ID</th><th>Trail</th><th>Date</th><th class="num" style="text-align:right">Hours</th><th>Status</th><th style="width:120px">Actions</th>
+</tr></thead>
+<tbody>
+<tr style="background:#E4E9DA"><td><input class="chk" type="checkbox" checked aria-label="Select REC-2026-004817"></td><td class="mono" style="font-size:14px">REC-2026-004817</td><td>Crawford Path</td><td>11/14/2026</td><td class="num mono">6.5</td><td><span class="tag t-ok">Verified</span></td><td><button class="btn btn-t" type="button">Edit</button></td></tr>
+<tr style="background:#E4E9DA"><td><input class="chk" type="checkbox" checked aria-label="Select REC-2026-004818"></td><td class="mono" style="font-size:14px">REC-2026-004818</td><td>Jewell Trail</td><td>11/14/2026</td><td class="num mono">4.0</td><td><span class="tag t-sub">Submitted</span></td><td><button class="btn btn-t" type="button">Edit</button></td></tr>
+<tr style="background:#FBF3D0"><td><input class="chk" type="checkbox" aria-label="Select REC-2026-004819"></td><td class="mono" style="font-size:14px">REC-2026-004819</td><td><input class="cell-in" type="text" value="Tuckerman Ravine Trail" aria-label="Trail"></td><td><input class="cell-in" type="text" value="11/15/2026" aria-label="Date" style="width:130px"></td><td class="num"><input class="cell-in mono" type="text" value="8.0" aria-label="Hours" style="width:80px;text-align:right"></td><td><span class="tag t-draft">Draft</span></td><td><div style="display:flex;gap:4px"><button class="btn btn-p" type="button" style="height:40px;padding:0 12px">Save</button><button class="btn btn-t" type="button">Cancel</button></div></td></tr>
+<tr><td><input class="chk" type="checkbox" aria-label="Select REC-2026-004820"></td><td class="mono" style="font-size:14px">REC-2026-004820</td><td>Lowe’s Path</td><td>11/15/2026</td><td class="num"><span style="display:inline-flex;gap:6px;align-items:center;color:#B3261E;font-weight:600;border:2px solid #B3261E;border-radius:4px;padding:4px 8px;background:#FBE9E7"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Missing</span></td><td><span class="tag t-err">Rejected</span></td><td><button class="btn btn-t" type="button">Edit</button></td></tr>
+<tr><td><input class="chk" type="checkbox" aria-label="Select REC-2026-004821"></td><td class="mono" style="font-size:14px">REC-2026-004821</td><td>Gulfside Trail</td><td>11/16/2026</td><td class="num mono">3.5</td><td><span class="tag t-ok">Verified</span></td><td><button class="btn btn-t" type="button">Edit</button></td></tr>
+</tbody>
+</table>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #D6C7AE;background:#F8F4EC">
+<span class="cap">Showing 1 to 5 of 48 records</span>
+<nav aria-label="Pages" style="display:flex;gap:6px;align-items:center">
+<button class="btn btn-s" type="button" style="width:44px;padding:0" aria-label="Previous page" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button class="btn btn-p" type="button" style="width:44px;padding:0" aria-current="page">1</button>
+<button class="btn btn-s" type="button" style="width:44px;padding:0">2</button>
+<button class="btn btn-s" type="button" style="width:44px;padding:0">3</button>
+<button class="btn btn-s" type="button" style="width:44px;padding:0" aria-label="Next page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+</nav>
+</div>
+</div>
+
+<ul style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5;max-width:800px">
+<li>Selected rows use Olive 100. The row that the user is editing uses Gold 100.</li>
+<li>Edit a row in place. Show Save and Cancel in the same row.</li>
+<li>Align numbers to the right. Align text to the left. Align the header the same way.</li>
+<li>On a phone, the table scrolls sideways inside its box. The first column stays in place.</li>
+</ul>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:44px">Empty state and confirm dialog</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px;align-items:start">
+<div class="card" style="align-items:center;text-align:center;padding:40px 24px;gap:12px">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#59604A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6.5-11 4 6.5L16 12l5 8H3z"/></svg>
+<h3 style="font-size:28px">No records yet</h3>
+<p style="font-size:16px;line-height:1.5;max-width:320px;color:#59604A">Records that you add appear here. Add your first record to start.</p>
+<button class="btn btn-p" type="button">Add record</button>
+</div>
+<div style="background:rgba(41,51,24,.55);border-radius:6px;padding:28px">
+<div role="dialog" aria-modal="true" aria-labelledby="dlgt" style="background:#fff;border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 32px rgba(41,51,24,.28)">
+<h3 id="dlgt" style="font-size:28px">Delete 2 records?</h3>
+<p style="font-size:16px;line-height:1.5">You cannot undo this action. The records REC-2026-004817 and REC-2026-004818 will be removed.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;padding-top:6px">
+<button class="btn btn-s" type="button">Keep records</button>
+<button class="btn btn-d" type="button">Delete 2 records</button>
+</div>
+</div>
+</div>
+</div>
+<p class="cap" style="max-width:760px">A dialog names the action and the item. The safe choice is first and receives focus. The destructive button says exactly what it does. Do not use “OK” or “Yes”.</p>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

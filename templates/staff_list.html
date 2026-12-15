@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Submitted reports{% endblock %}
+{% block body %}
+  <main class="page wide">
+    <h1>Submitted reports</h1>
+    <div class="toolbar">
+      <a class="button primary" href="{{ url_for('admin.export_csv') }}">Download CSV file</a>
+      <form method="post" action="{{ url_for('admin.sign_out') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="secondary" type="submit">Sign out</button>
+      </form>
+    </div>
+    {% if reports %}
+      <div class="table-box" tabindex="0">
+        <table>
+          <caption>{{ reports | length }} submitted reports, newest first</caption>
+          <thead>
+            <tr>
+              <th>Record</th>
+              <th>Start date</th>
+              <th>Activity</th>
+              <th>Leader</th>
+              <th>Committee</th>
+              <th class="number">Participants</th>
+              <th>Canceled</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in reports %}
+              {% set d = report.data %}
+              {% set name = d.get("leader_name", "").split() %}
+              <tr>
+                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id) }}">{{ report.record_id }}</a></td>
+                <td>{{ d.get('start_date', '—') }}</td>
+                <td>{{ d.get('title', '—') }}</td>
+                <td>{% if name | length > 1 %}{{ name[0][0] }}. {{ name[-1] }}{% else %}{{ d.get('leader_name', '—') }}{% endif %}</td>
+                <td>{{ d.get("committee") or "—" }}</td>
+                <td class="number">{{ d.get("participants") or "—" }}</td>
+                <td>{{ d.get('canceled', '—') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>There are no submitted reports.</p>
+    {% endif %}
+  </main>
+{% endblock %}

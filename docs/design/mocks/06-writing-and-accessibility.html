@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC data entry: Writing and accessibility</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
+h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+p{margin:0}
+a{color:#4F6530}a:hover{color:#293318}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.cap{font-size:14px;line-height:1.5;color:#59604A}
+th{font-size:14px;font-weight:600;text-align:left;padding:12px 14px;background:#EADFCE;white-space:nowrap}
+td{padding:12px 14px;font-size:16px;line-height:1.45;border-top:1px solid #D6C7AE;vertical-align:top}
+kbd{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;font-size:14px;background:#F3ECDF;border:1px solid #7D7662;border-radius:4px;padding:2px 8px;white-space:nowrap}
+ul.l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5}
+.bad{color:#8F1D17}.good{color:#1F4D29}
+</style>
+
+</head>
+<body>
+
+
+<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+</div>
+<span style="font-size:15px;color:#EADFCE">06 · Writing and accessibility</span>
+</header>
+
+<div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:56px;width:100%">
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="font-size:64px;line-height:1">Writing rules</h1>
+<p style="font-size:18px;line-height:1.5;max-width:760px;color:#59604A">Staff and volunteers read in a hurry, often outside and often in a second language. Write text that a new user can read once and understand. These rules follow Simplified Technical English (ASD-STE100).</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px">
+<div class="card">
+<h3 style="font-size:24px">Sentences</h3>
+<ul class="l">
+<li>Write one instruction in each sentence.</li>
+<li>Use 20 words or fewer for an instruction. Use 25 words or fewer for other text.</li>
+<li>Start an instruction with a verb: “Enter”, “Select”, “Check”.</li>
+<li>Use the active voice. Write “Save the record”, not “The record must be saved”.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="font-size:24px">Words</h3>
+<ul class="l">
+<li>Use one word for one meaning. Choose “record” and do not change to “entry” or “item”.</li>
+<li>Use short, common words. Write “use”, not “utilize”.</li>
+<li>Use the same word for the same control in all screens.</li>
+<li>Do not use slang, idioms, or jokes. Do not use “please” in instructions.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="font-size:24px">Tone</h3>
+<ul class="l">
+<li>Be warm and direct. Talk to the user as “you”.</li>
+<li>Say what happened. Then say what to do.</li>
+<li>Do not blame the user. Write “Enter a date”, not “You entered a wrong date”.</li>
+<li>Use sentence case for all labels, buttons, and titles.</li>
+</ul>
+</div>
+</div>
+
+<h3 style="font-size:28px">Before and after</h3>
+<div style="border:1px solid #D6C7AE;border-radius:6px;background:#fff;overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;min-width:720px">
+<thead><tr><th style="width:18%">Where</th><th style="width:41%">Avoid</th><th style="width:41%">Use</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600">Field error</td><td class="bad">Invalid input detected in the date field.</td><td class="good">Enter the date as MM/DD/YYYY.</td></tr>
+<tr><td style="font-weight:600">Required field</td><td class="bad">This field cannot be left blank!</td><td class="good">Enter the number of hours.</td></tr>
+<tr><td style="font-weight:600">Success</td><td class="bad">Your submission has been successfully processed.</td><td class="good">Record saved.</td></tr>
+<tr><td style="font-weight:600">Save failure</td><td class="bad">Oops! Something went wrong.</td><td class="good">The record did not save. Check your connection. Then select “Retry”.</td></tr>
+<tr><td style="font-weight:600">Help text</td><td class="bad">Please make sure to provide the appropriate trail designation.</td><td class="good">Use the name on the trail sign.</td></tr>
+<tr><td style="font-weight:600">Button</td><td class="bad">Submit</td><td class="good">Submit record</td></tr>
+<tr><td style="font-weight:600">Destructive button</td><td class="bad">Yes</td><td class="good">Delete 2 records</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:44px">Data conventions</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px">
+<div class="card"><span class="cap" style="font-weight:600">Dates</span><span class="mono" style="font-size:18px">MM/DD/YYYY</span><p class="cap">Show the year in 4 digits. Accept typed dates with or without slashes.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Time</span><span class="mono" style="font-size:18px">8:30 AM</span><p class="cap">Use a 12-hour clock with AM or PM. Use local time.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Hours</span><span class="mono" style="font-size:18px">6.5</span><p class="cap">Use decimals in steps of 0.25. Show the unit “hours” next to the field.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Distance</span><span class="mono" style="font-size:18px">2.4 miles</span><p class="cap">Use miles. Show one decimal place.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Coordinates</span><span class="mono" style="font-size:18px">44.2706, -71.3033</span><p class="cap">Use decimal degrees. Put latitude first.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Record IDs</span><span class="mono" style="font-size:18px">REC-2026-004817</span><p class="cap">The system makes the ID. The user cannot edit it.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Empty values</span><span class="mono" style="font-size:18px">—</span><p class="cap">Show a dash for a value that is not set. Do not show 0 for “no data”.</p></div>
+<div class="card"><span class="cap" style="font-weight:600">Names</span><span style="font-size:18px">M. Okafor</span><p class="cap">Store full names. Show the first initial and the last name in lists.</p></div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:44px">Accessibility</h2>
+<p style="font-size:18px;line-height:1.5;max-width:760px;color:#59604A">Each screen must meet WCAG 2.2 level AA. Test with the keyboard and a screen reader before release.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;align-items:start">
+<div class="card">
+<h3 style="font-size:24px">Checklist</h3>
+<ul class="l">
+<li>Every field has a visible label that is linked with <span class="mono" style="font-size:14px">for</span> and <span class="mono" style="font-size:14px">id</span>.</li>
+<li>Text contrast is 4.5 : 1 or more. Control borders are 3 : 1 or more.</li>
+<li>Color is never the only signal. Add an icon and a word.</li>
+<li>Controls are 44 × 44 px or larger.</li>
+<li>Errors use <span class="mono" style="font-size:14px">aria-invalid</span> and <span class="mono" style="font-size:14px">aria-describedby</span>.</li>
+<li>Status messages use <span class="mono" style="font-size:14px">role="status"</span>. Errors use <span class="mono" style="font-size:14px">role="alert"</span>.</li>
+<li>The page works at 200% zoom and at 320 px width without sideways scroll.</li>
+<li>Motion is short. It stops when the user sets “reduce motion”.</li>
+</ul>
+</div>
+<div class="card" style="padding:0;overflow:hidden">
+<h3 style="font-size:24px;padding:22px 22px 8px">Keyboard map</h3>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;min-width:420px">
+<thead><tr><th>Key</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>Tab</kbd></td><td>Move to the next control.</td></tr>
+<tr><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Move to the previous control.</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Activate a button. Save an edited table row.</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Toggle a checkbox, radio button, or switch.</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move in a list or between radio buttons.</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Close a menu or dialog. Cancel a row edit.</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save a draft.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+<h2 style="font-size:44px">Do and do not</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px">
+<div style="background:#E3F1E4;border:1px solid #2B6B3A;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:24px;color:#1F4D29;display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Do</h3>
+<ul class="l" style="color:#1F4D29">
+<li>Put the label above the field.</li>
+<li>Show help text before the user makes an error.</li>
+<li>Keep the user’s data after an error.</li>
+<li>Use olive for actions and gold for emphasis.</li>
+<li>Use the real data in sample screens.</li>
+</ul>
+</div>
+<div style="background:#FBE9E7;border:1px solid #B3261E;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:24px;color:#8F1D17;display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Do not</h3>
+<ul class="l" style="color:#8F1D17">
+<li>Use a placeholder as a label.</li>
+<li>Use gold text on a light background.</li>
+<li>Disable the Submit button with no reason. Show what is missing.</li>
+<li>Use red and green alone to show a status.</li>
+<li>Remove the focus ring.</li>
+</ul>
+</div>
+</div>
+</section>
+
+</div>
+</div>
+
+</body>
+</html>

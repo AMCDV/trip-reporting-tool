@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% import "macros.html" as f %}
+{% block title %}Leader and activity{% endblock %}
+{% block save_state %}<span id="save-state" role="status">All changes saved</span>{% endblock %}
+{% block content %}
+  <h1>Leader and activity</h1>
+  {{ f.error_summary(errors, labels) }}
+  <form method="post" novalidate data-autosave>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="step" value="leader">
+    {{ f.text("email", "Email address", data, errors, type="email", autocomplete="email") }}
+    {{ f.text("title", "Activity title", data, errors, help="Use the same title as the Outdoors Connector posting.") }}
+    {{ f.text("start_date", "Activity start date", data, errors, help="Use MM/DD/YYYY.", mode="numeric") }}
+    {{ f.text("leader_name", "Activity leader name", data, errors, autocomplete="name") }}
+    {{ f.text("co_leaders", "Co-leader names", data, errors, optional=true) }}
+    {{ f.yes_no("canceled", "Was this activity canceled?", data, errors) }}
+    <div class="action-bar">
+      <button class="primary" type="submit">Next</button>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,39 @@
+{# Layout for the report steps: step list, form area, summary. #}
+{% extends "base.html" %}
+{% set steps = [('leader', 'Leader and activity'), ('details', 'Activity details'), ('review', 'Review and submit'), ('done', 'Email roster and waiver')] %}
+{% block body %}
+  <div class="layout">
+    <nav class="steps" aria-label="Report steps">
+      <details open>
+        <summary>
+          {% for key, name in steps %}{% if key == step %}Step {{ loop.index }} of 4: {{ name }}{% endif %}{% endfor %}
+        </summary>
+        <ol>
+          {% for key, name in steps %}
+            <li {% if key == step %}aria-current="step"{% endif %}>{{ name }}</li>
+          {% endfor %}
+        </ol>
+      </details>
+    </nav>
+    <main class="form-area">
+      {% block content %}{% endblock %}
+    </main>
+    <aside class="summary" aria-label="Report summary">
+      <h2>Summary</h2>
+      <dl>
+        <dt>Activity</dt>
+        <dd>
+          {{ data.get("title") or "—" }}
+        </dd>
+        <dt>Start date</dt>
+        <dd>
+          {{ data.get("start_date") or "—" }}
+        </dd>
+        <dt>Leader</dt>
+        <dd>
+          {{ data.get("leader_name") or "—" }}
+        </dd>
+      </dl>
+    </aside>
+  </div>
+{% endblock %}

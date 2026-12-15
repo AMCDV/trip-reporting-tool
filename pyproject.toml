@@ -1,0 +1,6 @@
+[tool.djlint]
+profile = "jinja"
+extension = "html"
+indent = 2
+max_line_length = 120
+ignore = "H030,T003"

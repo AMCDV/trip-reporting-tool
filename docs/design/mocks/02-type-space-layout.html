@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC data entry: Type, space and layout</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
+h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+p{margin:0}
+a{color:#4F6530}a:hover{color:#293318}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px}
+</style>
+
+</head>
+<body>
+
+
+<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+</div>
+<span style="font-size:15px;color:#EADFCE">02 · Type, space, and layout</span>
+</header>
+
+<section style="padding:64px 0 24px">
+<div style="max-width:1184px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="font-size:64px;line-height:1">Type</h1>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Use two families for text and one for data. Condensed headings save space. Barlow body text is easy to read at small sizes.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px">
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px">
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:64px;line-height:1">Aa</span>
+<h3 style="font-size:24px">Barlow Condensed</h3>
+<p style="font-size:15px;line-height:1.5;color:#59604A">Weight 700. Use for page titles, section titles, and card titles.</p>
+</div>
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px">
+<span style="font-family:'Barlow',sans-serif;font-weight:500;font-size:64px;line-height:1">Aa</span>
+<h3 style="font-size:24px">Barlow</h3>
+<p style="font-size:15px;line-height:1.5;color:#59604A">Weights 400, 500, 600. Use for labels, fields, buttons, and body text.</p>
+</div>
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px">
+<span class="mono" style="font-size:64px;line-height:1">Aa</span>
+<h3 style="font-size:24px">IBM Plex Mono</h3>
+<p style="font-size:15px;line-height:1.5;color:#59604A">Weight 500. Use for record IDs, codes, coordinates, and numbers that users compare.</p>
+</div>
+</div>
+
+<h3 style="font-size:26px;margin-top:8px">Type scale</h3>
+<div class="card" style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;min-width:720px">
+<thead><tr style="background:#EADFCE;text-align:left;font-size:14px"><th style="padding:12px 16px;width:150px">Style</th><th style="padding:12px 16px">Specimen</th><th style="padding:12px 16px;width:210px">Size / line / weight</th></tr></thead>
+<tbody>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Page title</td><td style="padding:14px 16px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1.05">Trail work record</span></td><td class="mono" style="padding:14px 16px;font-size:14px">44 / 46 / 700</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Section title</td><td style="padding:14px 16px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:32px;line-height:1.1">Location and crew</span></td><td class="mono" style="padding:14px 16px;font-size:14px">32 / 35 / 700</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Card title</td><td style="padding:14px 16px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;line-height:1.15">Volunteer hours</span></td><td class="mono" style="padding:14px 16px;font-size:14px">24 / 28 / 700</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Body large</td><td style="padding:14px 16px"><span style="font-size:18px;line-height:1.5">Enter the hours for each volunteer.</span></td><td class="mono" style="padding:14px 16px;font-size:14px">18 / 27 / 400</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Body and fields</td><td style="padding:14px 16px"><span style="font-size:16px;line-height:1.5">Enter the hours for each volunteer.</span></td><td class="mono" style="padding:14px 16px;font-size:14px">16 / 24 / 400</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Label</td><td style="padding:14px 16px"><span style="font-size:15px;line-height:1.3;font-weight:600">Trail name</span></td><td class="mono" style="padding:14px 16px;font-size:14px">15 / 20 / 600</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Help text</td><td style="padding:14px 16px"><span style="font-size:14px;line-height:1.4;color:#59604A">Use the name on the trail sign.</span></td><td class="mono" style="padding:14px 16px;font-size:14px">14 / 20 / 400</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:14px 16px;font-size:14px;font-weight:600">Data (mono)</td><td style="padding:14px 16px"><span class="mono" style="font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums">REC-2026-004817 · 44.2706, -71.3033</span></td><td class="mono" style="padding:14px 16px;font-size:14px">14 / 20 / 500</td></tr>
+</tbody>
+</table>
+</div>
+<ul style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5;max-width:760px">
+<li>Do not use text smaller than 14 px.</li>
+<li>Align numbers to the right in tables. Use tabular figures.</li>
+<li>Do not use all capital letters for more than three words.</li>
+<li>Keep a line of text under 75 characters.</li>
+</ul>
+</div>
+</section>
+
+<section style="padding:48px 0 24px">
+<div style="max-width:1184px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:44px">Space, shape, and focus</h2>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;align-items:start">
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:24px">Spacing scale (4 px base)</h3>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-1</span><span style="display:block;width:4px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">4 px · icon gap</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-2</span><span style="display:block;width:8px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">8 px · label to field</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-3</span><span style="display:block;width:12px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">12 px · button padding</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-4</span><span style="display:block;width:16px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">16 px · field to field</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-6</span><span style="display:block;width:24px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">24 px · card padding</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-8</span><span style="display:block;width:32px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">32 px · group to group</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-12</span><span style="display:block;width:48px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">48 px · page margin</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="mono" style="width:80px;font-size:14px">space-16</span><span style="display:block;width:64px;height:16px;background:#4F6530"></span><span style="font-size:14px;color:#59604A">64 px · section gap</span></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:24px">Radius and border</h3>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span style="display:block;width:72px;height:48px;border:1px solid #7D7662;border-radius:4px;background:#fff"></span><span class="mono" style="font-size:14px">4 px field</span></div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span style="display:block;width:72px;height:48px;border:1px solid #D6C7AE;border-radius:6px;background:#fff"></span><span class="mono" style="font-size:14px">6 px card</span></div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span style="display:block;width:72px;height:48px;border:1px solid #D6C7AE;border-radius:999px;background:#E0BC24"></span><span class="mono" style="font-size:14px">999 px tag</span></div>
+</div>
+<p style="font-size:15px;line-height:1.5;color:#59604A">Field border is 1 px. A focused or error field uses a 2 px border.</p>
+</div>
+
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+<h3 style="font-size:24px">Focus ring</h3>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:16px;background:#F8F4EC;border-radius:6px">
+<span style="display:inline-flex;align-items:center;height:44px;padding:0 18px;background:#293318;color:#F8F4EC;font-weight:600;border-radius:4px;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318">Save record</span>
+<span style="display:inline-flex;align-items:center;height:44px;padding:0 14px;background:#fff;border:1px solid #7D7662;border-radius:4px;min-width:150px;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318">Mount Washington</span>
+</div>
+<p style="font-size:15px;line-height:1.5;color:#59604A">Every control shows a 2 px white gap and a 3 px olive ring on keyboard focus. Never remove it.</p>
+</div>
+
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:24px">Elevation</h3>
+<div style="display:flex;flex-wrap:wrap;gap:20px;padding:12px 4px 4px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="display:block;width:96px;height:56px;background:#fff;border:1px solid #D6C7AE;border-radius:6px"></span><span class="mono" style="font-size:14px">Flat: cards</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="display:block;width:96px;height:56px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;box-shadow:0 4px 16px rgba(41,51,24,.18)"></span><span class="mono" style="font-size:14px">Raised: menus</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="display:block;width:96px;height:56px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;box-shadow:0 12px 32px rgba(41,51,24,.28)"></span><span class="mono" style="font-size:14px">Overlay: dialogs</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding:32px 0 24px">
+<div style="max-width:1184px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:44px">Layout</h2>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">A data entry screen has three zones. The step list is on the left. The form is in the center. A live summary is on the right. On a phone, the zones stack.</p>
+
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#293318;color:#F8F4EC;border-radius:4px;padding:12px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:15px"><span style="font-weight:600">App bar · 64 px · title, user, save status</span><span class="mono" style="font-size:14px">full width</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
+<div style="flex:1 1 200px;background:#E4E9DA;border:1px dashed #4F6530;border-radius:4px;padding:16px;min-height:220px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600">Step list</span><span style="font-size:14px;color:#59604A">240 px wide. Shows progress and errors per step.</span></div>
+<div style="flex:3 1 380px;background:#fff;border:1px dashed #7D7662;border-radius:4px;padding:16px;min-height:220px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600">Form area</span><span style="font-size:14px;color:#59604A">Up to 720 px wide. One column of fields. Two columns only for short, linked fields such as date and time.</span></div>
+<div style="flex:1 1 220px;background:#FBF3D0;border:1px dashed #7A6200;border-radius:4px;padding:16px;min-height:220px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600">Summary</span><span style="font-size:14px;color:#59604A">280 px wide. Shows totals and open errors.</span></div>
+</div>
+<div style="background:#EADFCE;border-radius:4px;padding:12px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:15px"><span style="font-weight:600">Action bar · stays at the bottom · Save draft, Back, Next</span><span class="mono" style="font-size:14px">72 px</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px">
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:14px;color:#7A6200">Phone</span><strong style="font-size:18px">Under 640 px</strong><span style="font-size:15px;line-height:1.5;color:#59604A">One column. Step list becomes a drop-down. Summary moves below the form.</span></div>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:14px;color:#7A6200">Tablet</span><strong style="font-size:18px">640 to 1023 px</strong><span style="font-size:15px;line-height:1.5;color:#59604A">Step list on top. Form and summary share one row.</span></div>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:14px;color:#7A6200">Desktop</span><strong style="font-size:18px">1024 px and up</strong><span style="font-size:15px;line-height:1.5;color:#59604A">All three zones show. The page is up to 1440 px wide.</span></div>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:14px;color:#7A6200">Touch target</span><strong style="font-size:18px">44 × 44 px minimum</strong><span style="font-size:15px;line-height:1.5;color:#59604A">Fields, buttons, and checkboxes are at least this size. Field gap is 16 px.</span></div>
+</div>
+</div>
+</section>
+
+<section style="padding:32px 0 64px">
+<div style="max-width:1184px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:20px">
+<h2 style="font-size:44px">Icons</h2>
+<p style="font-size:16px;line-height:1.5;max-width:720px;color:#59604A">Draw icons on a 24 px grid with a 2 px stroke and round ends. Show icons at 20 px. Always put a text label near the icon. An icon-only button needs an accessible name.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:12px">
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="mono" style="font-size:14px">check</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="mono" style="font-size:14px">close</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.5 20h19L12 4z"/><path d="M12 10v5M12 17.5v.5"/></svg><span class="mono" style="font-size:14px">warning</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="mono" style="font-size:14px">info</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span class="mono" style="font-size:14px">error</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="mono" style="font-size:14px">search</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="mono" style="font-size:14px">calendar</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg><span class="mono" style="font-size:14px">upload</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="mono" style="font-size:14px">delete</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg><span class="mono" style="font-size:14px">edit</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span class="mono" style="font-size:14px">chevron</span></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0113 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="mono" style="font-size:14px">location</span></div>
+</div>
+</div>
+</section>
+
+</div>
+
+</body>
+</html>

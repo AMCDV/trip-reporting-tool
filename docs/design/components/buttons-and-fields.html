@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMC components: buttons and fields</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<main style="max-width:880px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:40px">
+
+<section aria-labelledby="h-buttons" style="display:flex;flex-direction:column;gap:16px">
+<h1 id="h-buttons" style="font-size:44px">Buttons</h1>
+<!-- Rules: CTL-01, CTL-02, CTL-09, CTL-12 -->
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<button class="btn btn-primary" type="button">Save record</button>
+<button class="btn btn-accent" type="button">Submit batch</button>
+<button class="btn btn-secondary" type="button">Save draft</button>
+<button class="btn btn-text" type="button">Clear form</button>
+<button class="btn btn-danger" type="button">Delete record</button>
+<button class="btn btn-primary" type="button" disabled>Disabled</button>
+<button class="btn btn-secondary btn-icon" type="button" aria-label="Edit record">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
+</button>
+</div>
+</section>
+
+<section aria-labelledby="h-fields" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="h-fields" style="font-size:32px">Text fields</h2>
+<div class="field-group">
+
+<!-- Default with help text. Rules: CTL-03, CTL-04 -->
+<div>
+<label class="label" for="trail">Trail name</label>
+<input class="input" id="trail" type="text" aria-describedby="trail-help" placeholder="For example, Crawford Path">
+<p class="help" id="trail-help">Use the name on the trail sign.</p>
+</div>
+
+<!-- Error. Rules: FBK-02, COL-06 -->
+<div>
+<label class="label" for="date">Date of work</label>
+<input class="input" id="date" type="text" inputmode="numeric" value="12/31" aria-invalid="true" aria-describedby="date-error">
+<p class="message message-error" id="date-error">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+Enter the date as MM/DD/YYYY.
+</p>
+</div>
+
+<!-- Optional field. Rule: CTL-05 -->
+<div>
+<label class="label" for="notes">Notes <span class="optional">(optional)</span></label>
+<textarea class="input" id="notes" rows="3" aria-describedby="notes-help"></textarea>
+<p class="help" id="notes-help">Do not enter names or phone numbers.</p>
+</div>
+
+<!-- Disabled and read-only -->
+<div>
+<label class="label" for="region">Region <span class="optional">(set by the system)</span></label>
+<input class="input" id="region" type="text" value="White Mountains" disabled>
+</div>
+<div>
+<label class="label" for="created">Created by</label>
+<input class="input" id="created" type="text" value="J. Rivera" readonly>
+</div>
+
+<!-- Unit field. Rule: TYP-03 -->
+<div>
+<label class="label" for="hours">Volunteer hours</label>
+<div style="display:flex">
+<input class="input mono" id="hours" type="text" inputmode="decimal" value="6.5" style="text-align:right;border-radius:4px 0 0 4px">
+<span style="display:flex;align-items:center;padding:0 14px;background:var(--amc-bone-200);border:1px solid var(--amc-border);border-left:0;border-radius:0 4px 4px 0;font-weight:600">hours</span>
+</div>
+</div>
+
+</div>
+</section>
+
+<section aria-labelledby="h-choice" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="h-choice" style="font-size:32px">Choice controls</h2>
+<!-- Rule: CTL-06, CTL-07 -->
+<fieldset>
+<legend class="label">Tools used <span class="optional">(choose all)</span></legend>
+<label class="option"><input type="checkbox" checked>Pulaski</label>
+<label class="option"><input type="checkbox">Loppers</label>
+</fieldset>
+<fieldset>
+<legend class="label">Trail condition after work</legend>
+<label class="option"><input type="radio" name="cond" checked>Good</label>
+<label class="option"><input type="radio" name="cond">Fair</label>
+<label class="option"><input type="radio" name="cond">Needs more work</label>
+</fieldset>
+</section>
+
+</main>
+</body>
+</html>

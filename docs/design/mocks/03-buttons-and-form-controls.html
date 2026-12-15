@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC data entry: Buttons and form controls</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
+h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+p{margin:0}
+a{color:#4F6530}a:hover{color:#293318}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.cap{font-size:14px;line-height:1.5;color:#59604A}
+.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn-p{background:#293318;color:#F8F4EC}
+.btn-p.hov{background:#3E4F26}
+.btn-a{background:#E0BC24;color:#293318}
+.btn-a.hov{background:#C9A512}
+.btn-s{background:#fff;color:#293318;border-color:#293318}
+.btn-s.hov{background:#E4E9DA}
+.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
+.btn-d{background:#B3261E;color:#fff}
+.btn-d.hov{background:#8F1D17}
+.btn.ring{box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.btn:disabled{background:#F3ECDF;color:#6E6757;border-color:#D6C7AE;cursor:not-allowed;text-decoration:none}
+.lbl{display:block;font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.req{font-weight:400;color:#59604A;font-size:14px}
+.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Barlow',sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
+.inp::placeholder{color:#59604A}
+.inp.foc{border:2px solid #293318;padding:0 11px;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.inp.bad{border:2px solid #B3261E;padding:0 11px}
+.inp.good{border:2px solid #2B6B3A;padding:0 11px}
+.inp:disabled{background:#F3ECDF;color:#6E6757;border-color:#D6C7AE;cursor:not-allowed}
+.inp[readonly]{background:#F8F4EC;border-style:dashed}
+.hlp{font-size:14px;line-height:1.4;color:#59604A;margin-top:6px}
+.msg{display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.4;font-weight:500;margin-top:6px}
+.msg.e{color:#B3261E}.msg.o{color:#2B6B3A}
+.msg svg{flex:none;margin-top:1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px}
+.opt input{width:22px;height:22px;margin:0;accent-color:#293318;flex:none}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;padding-right:40px}
+.sel svg{position:absolute;right:12px;top:12px;pointer-events:none}
+</style>
+
+</head>
+<body>
+
+
+<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+</div>
+<span style="font-size:15px;color:#EADFCE">03 · Buttons and form controls</span>
+</header>
+
+<div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:56px;width:100%">
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="font-size:64px;line-height:1">Buttons</h1>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Each screen has one main action. Make that action a primary or accent button. All buttons are 44 px high.</p>
+</div>
+<div class="card">
+<div style="overflow-x:auto"><div style="display:grid;grid-template-columns:110px repeat(4,minmax(150px,1fr));gap:16px 12px;align-items:center;min-width:780px">
+<span class="cap" style="font-weight:600">Primary</span>
+<span><button class="btn btn-p" type="button">Save record</button></span>
+<span><button class="btn btn-p hov" type="button">Hover</button></span>
+<span><button class="btn btn-p ring" type="button">Focus</button></span>
+<span><button class="btn btn-p" type="button" disabled>Disabled</button></span>
+
+<span class="cap" style="font-weight:600">Accent</span>
+<span><button class="btn btn-a" type="button">Submit batch</button></span>
+<span><button class="btn btn-a hov" type="button">Hover</button></span>
+<span><button class="btn btn-a ring" type="button">Focus</button></span>
+<span><button class="btn btn-a" type="button" disabled>Disabled</button></span>
+
+<span class="cap" style="font-weight:600">Secondary</span>
+<span><button class="btn btn-s" type="button">Save draft</button></span>
+<span><button class="btn btn-s hov" type="button">Hover</button></span>
+<span><button class="btn btn-s ring" type="button">Focus</button></span>
+<span><button class="btn btn-s" type="button" disabled>Disabled</button></span>
+
+<span class="cap" style="font-weight:600">Text</span>
+<span><button class="btn btn-t" type="button">Clear form</button></span>
+<span><button class="btn btn-t" type="button" style="color:#293318">Hover</button></span>
+<span><button class="btn btn-t ring" type="button">Focus</button></span>
+<span><button class="btn btn-t" type="button" disabled>Disabled</button></span>
+
+<span class="cap" style="font-weight:600">Destructive</span>
+<span><button class="btn btn-d" type="button">Delete record</button></span>
+<span><button class="btn btn-d hov" type="button">Hover</button></span>
+<span><button class="btn btn-d ring" type="button">Focus</button></span>
+<span><button class="btn btn-d" type="button" disabled>Disabled</button></span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:6px;border-top:1px solid #D6C7AE">
+<button class="btn btn-p" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>With icon</button>
+<button class="btn btn-s" type="button" aria-busy="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 109 9" /></svg>Saving…</button>
+<button class="btn btn-s" type="button" aria-label="Edit record" style="width:44px;padding:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>
+<span class="cap" style="flex:1 1 280px">Icon-only buttons are 44 × 44 px and have an accessible name. A loading button keeps its width and stops taking clicks.</span>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="font-size:44px">Text fields</h2>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Put the label above the field. Never use placeholder text as a label. Mark optional fields with the word “optional”. Do not use stars.</p>
+</div>
+<div class="card">
+<div class="grid2">
+<div><label class="lbl" for="f1">Trail name</label><input class="inp" id="f1" type="text" placeholder="For example, Crawford Path"><p class="hlp" id="f1h">Use the name on the trail sign.</p></div>
+<div><label class="lbl" for="f2">Trail name</label><input class="inp foc" id="f2" type="text" value="Crawford P"><p class="hlp">Focus: 2 px olive border and focus ring.</p></div>
+<div><label class="lbl" for="f3">Date of work</label><input class="inp bad" id="f3" type="text" value="12/31" aria-invalid="true" aria-describedby="f3e"><p class="msg e" id="f3e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Enter the date as MM/DD/YYYY.</p></div>
+<div><label class="lbl" for="f4">Record ID</label><input class="inp good mono" id="f4" type="text" value="REC-2026-004817" aria-describedby="f4e"><p class="msg o" id="f4e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>This ID is free to use.</p></div>
+<div><label class="lbl" for="f5">Region <span class="req">(set by the system)</span></label><input class="inp" id="f5" type="text" value="White Mountains" disabled><p class="hlp">Disabled: the user cannot change this field.</p></div>
+<div><label class="lbl" for="f6">Created by</label><input class="inp" id="f6" type="text" value="J. Rivera" readonly><p class="hlp">Read-only: the user can select and copy the text.</p></div>
+</div>
+<div class="grid2" style="padding-top:18px;border-top:1px solid #D6C7AE">
+<div><label class="lbl" for="g1">Volunteer hours</label><div style="display:flex"><input class="inp mono" id="g1" type="text" inputmode="decimal" value="6.5" style="text-align:right;border-radius:4px 0 0 4px"><span style="display:flex;align-items:center;padding:0 14px;background:#EADFCE;border:1px solid #7D7662;border-left:0;border-radius:0 4px 4px 0;font-weight:600">hours</span></div><p class="hlp">Use a decimal point. Example: 6.5</p></div>
+<div><label class="lbl" for="g2">Trail length <span class="req">(optional)</span></label><div style="display:flex"><input class="inp mono" id="g2" type="text" inputmode="decimal" value="2.4" style="text-align:right;border-radius:4px 0 0 4px"><span style="display:flex;align-items:center;padding:0 14px;background:#EADFCE;border:1px solid #7D7662;border-left:0;border-radius:0 4px 4px 0;font-weight:600">miles</span></div></div>
+<div><label class="lbl" for="g3">Date of work</label><div style="position:relative"><input class="inp" id="g3" type="text" inputmode="numeric" placeholder="MM/DD/YYYY" style="padding-right:48px"><span style="position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span></div><p class="hlp">Type the date or open the calendar.</p></div>
+<div><label class="lbl" for="g4">Work type</label><div class="sel"><select class="inp" id="g4"><option>Choose a work type</option><option>Brushing</option><option>Drainage</option><option>Bridge repair</option></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>
+</div>
+<div style="padding-top:18px;border-top:1px solid #D6C7AE">
+<label class="lbl" for="g5">Notes <span class="req">(optional)</span></label>
+<textarea id="g5" class="inp" rows="3" style="height:auto;padding:10px 12px;line-height:1.5;resize:vertical" aria-describedby="g5h">Cleared 14 water bars. One bog bridge needs new planks.</textarea>
+<div style="display:flex;justify-content:space-between;gap:12px"><p class="hlp" id="g5h">Do not enter names or phone numbers.</p><p class="hlp mono" style="font-size:14px">56 / 500</p></div>
+</div>
+</div>
+
+<h3 style="font-size:28px">Search and select</h3>
+<div class="card">
+<div class="grid2" style="align-items:start">
+<div>
+<label class="lbl" for="c1">Trail <span class="req">(type to search)</span></label>
+<div style="position:relative">
+<input class="inp foc" id="c1" type="text" role="combobox" aria-expanded="true" aria-controls="c1l" value="Tuck" style="padding-left:40px">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" style="position:absolute;left:12px;top:12px"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+</div>
+<ul id="c1l" role="listbox" aria-label="Trail suggestions" style="list-style:none;margin:6px 0 0;padding:4px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;box-shadow:0 4px 16px rgba(41,51,24,.18)">
+<li role="option" aria-selected="true" style="min-height:44px;display:flex;align-items:center;padding:0 12px;background:#E4E9DA;border-radius:4px;font-weight:600">Tuckerman Ravine Trail</li>
+<li role="option" aria-selected="false" style="min-height:44px;display:flex;align-items:center;padding:0 12px">Tuckerman Crossover</li>
+<li role="option" aria-selected="false" style="min-height:44px;display:flex;align-items:center;padding:0 12px;color:#59604A">Add “Tuck” as a new trail</li>
+</ul>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<fieldset style="border:0;margin:0;padding:0">
+<legend class="lbl" style="padding:0">Was the work done by a crew?</legend>
+<div style="display:inline-flex;border:2px solid #293318;border-radius:4px;overflow:hidden">
+<label style="display:flex;align-items:center;min-height:44px;padding:0 24px;background:#293318;color:#F8F4EC;font-weight:600;gap:8px"><input type="radio" name="crew" checked style="accent-color:#E0BC24;width:18px;height:18px;margin:0">Yes</label>
+<label style="display:flex;align-items:center;min-height:44px;padding:0 24px;background:#fff;font-weight:600;gap:8px;border-left:2px solid #293318"><input type="radio" name="crew" style="accent-color:#293318;width:18px;height:18px;margin:0">No</label>
+</div>
+</fieldset>
+<div>
+<span class="lbl">Upload a photo <span class="req">(optional)</span></span>
+<div style="border:2px dashed #7D7662;border-radius:6px;background:#F8F4EC;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg>
+<div style="display:flex;flex-direction:column;gap:2px;flex:1 1 160px"><span style="font-weight:600">Drop a photo here</span><span class="cap">JPG or PNG. Up to 10 MB.</span></div>
+<button class="btn btn-s" type="button">Choose file</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="font-size:44px">Checkbox, radio, and switch</h2>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Use a checkbox to choose many items. Use a radio button to choose one item. Use a switch for a setting that takes effect at once.</p>
+</div>
+<div class="card">
+<div class="grid2">
+<fieldset style="border:0;margin:0;padding:0">
+<legend class="lbl" style="padding:0">Tools used <span class="req">(choose all)</span></legend>
+<label class="opt"><input type="checkbox" checked>Pulaski</label>
+<label class="opt"><input type="checkbox" checked>Loppers</label>
+<label class="opt"><input type="checkbox">Rock bar</label>
+<label class="opt" style="color:#6E6757"><input type="checkbox" disabled>Chainsaw (needs a certified user)</label>
+</fieldset>
+<fieldset style="border:0;margin:0;padding:0">
+<legend class="lbl" style="padding:0">Trail condition after work</legend>
+<label class="opt"><input type="radio" name="cond" checked>Good</label>
+<label class="opt"><input type="radio" name="cond">Fair</label>
+<label class="opt"><input type="radio" name="cond">Needs more work</label>
+</fieldset>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="lbl">Save a draft as I type</span>
+<div style="display:flex;align-items:center;gap:12px;min-height:44px">
+<button type="button" role="switch" aria-checked="true" aria-label="Save a draft as I type" style="width:52px;height:30px;border-radius:999px;border:2px solid #293318;background:#293318;padding:0;position:relative;cursor:pointer"><span style="position:absolute;top:3px;left:25px;width:20px;height:20px;border-radius:50%;background:#E0BC24;display:block"></span></button>
+<span style="font-weight:600">On</span>
+</div>
+<div style="display:flex;align-items:center;gap:12px;min-height:44px">
+<button type="button" role="switch" aria-checked="false" aria-label="Show a map" style="width:52px;height:30px;border-radius:999px;border:2px solid #7D7662;background:#fff;padding:0;position:relative;cursor:pointer"><span style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#7D7662;display:block"></span></button>
+<span style="font-weight:600">Off</span>
+</div>
+</div>
+</div>
+<p class="cap" style="padding-top:14px;border-top:1px solid #D6C7AE">Group related controls in a fieldset with a legend. The click area of an option is the whole row, at least 44 px high.</p>
+</div>
+</section>
+
+</div>
+</div>
+
+</body>
+</html>

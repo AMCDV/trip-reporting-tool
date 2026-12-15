@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMC components: app shell for record entry</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<!-- Rules: LAY-02 to LAY-06, FBK-06, FBK-03.
+     Zones: app bar, step list, form area, summary, action bar. -->
+<header class="app-bar">
+<span style="font-family:var(--amc-font-heading);font-weight:700;font-size:22px">New trail work record</span>
+<span role="status" style="font-weight:600;color:var(--amc-gold-500)">Unsaved changes</span>
+</header>
+
+<div class="shell">
+<nav class="steps" aria-label="Form steps">
+<a class="step" href="#s1">Basic details<br><span class="help" style="margin:0">Done</span></a>
+<a class="step" href="#s2" aria-current="step">Location and crew<br><span class="help" style="margin:0">In progress</span></a>
+<a class="step" href="#s3">Hours and tools<br><span class="help" style="margin:0;color:var(--amc-error)">1 field needs fixing</span></a>
+<a class="step" href="#s4">Review<br><span class="help" style="margin:0">Not started</span></a>
+</nav>
+
+<main class="form-area" id="s2">
+<div>
+<p class="help mono" style="margin:0">STEP 2 OF 4</p>
+<h1 style="font-size:36px">Location and crew</h1>
+<p class="help">Fields marked “optional” can stay empty. All other fields are required.</p>
+</div>
+
+<div class="alert alert-error" role="alert" tabindex="-1">
+<div><strong>1 field needs your attention</strong><a href="#date" style="color:inherit">Date of work: enter the date as MM/DD/YYYY</a></div>
+</div>
+
+<div class="field-group">
+<div>
+<label class="label" for="date">Date of work</label>
+<input class="input" id="date" type="text" value="12/31" aria-invalid="true" aria-describedby="date-error">
+<p class="message message-error" id="date-error">Enter the date as MM/DD/YYYY.</p>
+</div>
+<div>
+<label class="label" for="lead">Crew leader</label>
+<input class="input" id="lead" type="text" value="M. Okafor">
+</div>
+</div>
+</main>
+
+<aside class="summary" aria-label="Summary">
+<h2 style="font-size:24px">Summary</h2>
+<dl style="display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:15px">
+<dt style="color:var(--amc-text-secondary)">Trail</dt><dd style="margin:0;text-align:right">Crawford Path</dd>
+<dt style="color:var(--amc-text-secondary)">Total hours</dt><dd class="mono" style="margin:0;text-align:right">—</dd>
+</dl>
+</aside>
+</div>
+
+<div class="action-bar">
+<button class="btn btn-text" type="button" style="color:var(--amc-error)">Discard draft</button>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<button class="btn btn-secondary" type="button">Save draft</button>
+<button class="btn btn-secondary" type="button">Back</button>
+<button class="btn btn-primary" type="button">Next: Hours and tools</button>
+</div>
+</div>
+</body>
+</html>

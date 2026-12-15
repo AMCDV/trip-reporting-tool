@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC data entry: Pattern record entry form</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
+h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+p{margin:0}
+a{color:#4F6530}a:hover{color:#293318}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+.cap{font-size:14px;line-height:1.5;color:#59604A}
+.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn-p{background:#293318;color:#F8F4EC}
+.btn-a{background:#E0BC24;color:#293318}
+.btn-s{background:#fff;color:#293318;border-color:#293318}
+.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
+.lbl{display:block;font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.req{font-weight:400;color:#59604A;font-size:14px}
+.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Barlow',sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
+.inp.bad{border:2px solid #B3261E;padding:0 11px}
+.hlp{font-size:14px;line-height:1.4;color:#59604A;margin-top:6px}
+.msg{display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.4;font-weight:500;margin-top:6px;color:#B3261E}
+.msg svg{flex:none;margin-top:1px}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;padding-right:40px}
+.sel svg{position:absolute;right:12px;top:12px;pointer-events:none}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px}
+.opt input{width:22px;height:22px;margin:0;accent-color:#293318;flex:none}
+.step{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 12px;border-radius:4px;font-weight:500;text-decoration:none;color:#293318}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #293318;background:#fff}
+</style>
+
+</head>
+<body>
+
+
+<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+</div>
+<span style="font-size:15px;color:#EADFCE">05 · Pattern: record entry form</span>
+</header>
+
+<div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:40px;width:100%">
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="font-size:64px;line-height:1">Record entry form</h1>
+<p style="font-size:18px;line-height:1.5;max-width:760px;color:#59604A">This pattern joins the parts of this library into one screen. The sample task is a trail work record with four steps. Copy the structure for other data entry tasks.</p>
+</div>
+
+<div style="border:1px solid #7D7662;border-radius:8px;overflow:hidden;background:#F8F4EC;display:flex;flex-direction:column">
+
+<div style="background:#293318;color:#F8F4EC;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;min-height:64px">
+<div style="display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="width:14px;height:14px;background:#E0BC24;display:block"></span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em">New trail work record</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px">
+<span style="display:flex;gap:8px;align-items:center;color:#E0BC24;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Unsaved changes</span>
+<span style="color:#EADFCE">J. Rivera</span>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:0;align-items:stretch">
+
+<nav aria-label="Form steps" style="flex:1 1 230px;max-width:100%;background:#fff;border-right:1px solid #D6C7AE;padding:20px 12px;display:flex;flex-direction:column;gap:4px;min-width:0">
+<a class="step" href="#s1"><span class="dot" style="background:#293318;color:#F8F4EC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Basic details<br><span class="cap">Done</span></span></a>
+<a class="step" href="#s2" aria-current="step" style="background:#FBF3D0;box-shadow:inset 4px 0 0 #E0BC24"><span class="dot" style="background:#E0BC24">2</span><span style="font-weight:600">Location and crew<br><span class="cap" style="font-weight:400">In progress</span></span></a>
+<a class="step" href="#s3"><span class="dot" style="border-color:#B3261E;color:#B3261E;background:#FBE9E7">!</span><span>Hours and tools<br><span class="cap" style="color:#B3261E;font-weight:500">1 field needs fixing</span></span></a>
+<a class="step" href="#s4"><span class="dot" style="border-color:#7D7662;color:#59604A">4</span><span>Review<br><span class="cap">Not started</span></span></a>
+</nav>
+
+<main id="s2" style="flex:3 1 460px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px;background:#F8F4EC">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="mono" style="font-size:14px;color:#59604A">STEP 2 OF 4</span>
+<h2 style="font-size:36px;line-height:1.05">Location and crew</h2>
+<p class="cap" style="font-size:15px">Fields marked “optional” can stay empty. All other fields are required.</p>
+</div>
+
+<div class="alert" role="alert" style="display:flex;gap:12px;padding:12px 14px;border-radius:6px;border:1px solid #B3261E;background:#FBE9E7;color:#8F1D17;font-size:15px;line-height:1.45;align-items:flex-start">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+<div><strong>1 field needs your attention</strong><br><a href="#p-date" style="color:#8F1D17">Date of work: enter the date as MM/DD/YYYY</a></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div>
+<label class="lbl" for="p-trail">Trail</label>
+<div class="sel"><select class="inp" id="p-trail"><option>Crawford Path</option><option>Jewell Trail</option></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px">
+<div>
+<label class="lbl" for="p-date">Date of work</label>
+<input class="inp bad" id="p-date" type="text" value="12/31" aria-invalid="true" aria-describedby="p-date-e">
+<p class="msg" id="p-date-e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Enter the date as MM/DD/YYYY.</p>
+</div>
+<div>
+<label class="lbl" for="p-start">Start time</label>
+<input class="inp" id="p-start" type="text" value="8:30 AM" aria-describedby="p-start-h">
+<p class="hlp" id="p-start-h">Use the local time.</p>
+</div>
+</div>
+<div>
+<label class="lbl" for="p-lead">Crew leader</label>
+<input class="inp" id="p-lead" type="text" value="M. Okafor">
+</div>
+<fieldset style="border:0;margin:0;padding:0">
+<legend class="lbl" style="padding:0">Crew size</legend>
+<div style="display:flex;flex-wrap:wrap;gap:0 24px">
+<label class="opt"><input type="radio" name="size" checked>1 to 4 people</label>
+<label class="opt"><input type="radio" name="size">5 to 10 people</label>
+<label class="opt"><input type="radio" name="size">More than 10</label>
+</div>
+</fieldset>
+<div>
+<label class="lbl" for="p-notes">Access notes <span class="req">(optional)</span></label>
+<textarea class="inp" id="p-notes" rows="3" style="height:auto;padding:10px 12px;line-height:1.5;resize:vertical">Park at the lower lot. The gate is open after 7:00 AM.</textarea>
+</div>
+</div>
+</main>
+
+<aside aria-label="Summary" style="flex:1 1 260px;min-width:0;background:#fff;border-left:1px solid #D6C7AE;padding:24px 20px;display:flex;flex-direction:column;gap:16px">
+<h3 style="font-size:24px">Summary</h3>
+<dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:15px">
+<dt style="color:#59604A">Record ID</dt><dd class="mono" style="margin:0;font-size:14px;text-align:right;overflow-wrap:anywhere">Set on save</dd>
+<dt style="color:#59604A">Trail</dt><dd style="margin:0;text-align:right">Crawford Path</dd>
+<dt style="color:#59604A">Crew leader</dt><dd style="margin:0;text-align:right">M. Okafor</dd>
+<dt style="color:#59604A">Volunteers</dt><dd class="mono" style="margin:0;text-align:right">—</dd>
+<dt style="color:#59604A">Total hours</dt><dd class="mono" style="margin:0;text-align:right">—</dd>
+</dl>
+<div style="border-top:1px solid #D6C7AE;padding-top:14px;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:600;color:#B3261E;display:flex;gap:6px;align-items:center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>2 open errors</span>
+<span class="cap">Fix all errors before you submit.</span>
+</div>
+</aside>
+</div>
+
+<div style="background:#fff;border-top:1px solid #7D7662;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:72px">
+<button class="btn btn-t" type="button" style="color:#B3261E">Discard draft</button>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<button class="btn btn-s" type="button">Save draft</button>
+<button class="btn btn-s" type="button">Back</button>
+<button class="btn btn-p" type="button">Next: Hours and tools<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+<h2 style="font-size:44px">Pattern rules</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px">
+<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:24px">Structure</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
+<li>Split long forms into steps of 5 to 8 fields.</li>
+<li>Show one column of fields. Put short linked fields in a row.</li>
+<li>Put the action bar at the bottom. Keep it in view.</li>
+<li>Put the main action on the right.</li>
+</ul>
+</div>
+<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:24px">Steps</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
+<li>Mark each step: done, in progress, error, or not started.</li>
+<li>Let users go to any step. Do not block them.</li>
+<li>Show the error count on the step and in the summary.</li>
+<li>On a phone, show the steps as a drop-down list.</li>
+</ul>
+</div>
+<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:24px">Errors</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
+<li>Check a field when the user leaves it. Do not check while the user types the first time.</li>
+<li>Show an error summary at the top. Each item links to its field.</li>
+<li>Move focus to the summary after a failed submit.</li>
+<li>Keep the data the user typed. Never clear a field after an error.</li>
+</ul>
+</div>
+<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:24px">Drafts</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
+<li>Save a draft every 30 seconds and when the user changes step.</li>
+<li>Show the save state in the app bar at all times.</li>
+<li>Warn the user before they leave with unsaved changes.</li>
+<li>Ask for confirmation before “Discard draft”.</li>
+</ul>
+</div>
+</div>
+</section>
+
+</div>
+</div>
+
+</body>
+</html>

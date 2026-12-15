@@ -1,0 +1,77 @@
+// Small extras. The report still works if this script does not run.
+
+// Move focus to the error summary.
+document.getElementById("error-summary")?.focus();
+
+// On small screens, start with the step list closed.
+if (window.matchMedia("(max-width: 639px)").matches) {
+  document.querySelector(".steps details")?.removeAttribute("open");
+}
+
+const form = document.querySelector("form[data-autosave]");
+if (form) {
+  const state = document.getElementById("save-state");
+  let changes = 0;       // goes up with each edit
+  let savedChanges = 0;  // value of "changes" at the last good save
+  let leavingByButton = false;
+
+  // Show only the questions for the selected committee.
+  const committee = document.getElementById("committee");
+  function showCommitteeFields() {
+    const kind = committee.value === "Paddling" ? "paddling" : "standard";
+    for (const field of document.querySelectorAll("[data-only]")) {
+      field.hidden = field.dataset.only !== kind;
+    }
+    const distance = document.getElementById("distance");
+    if (kind === "paddling" && !distance.value) {
+      distance.value = document.getElementById("paddling-default").dataset.value;
+    }
+  }
+  if (committee) {
+    committee.addEventListener("change", showCommitteeFields);
+    showCommitteeFields();
+  }
+
+  form.addEventListener("input", () => {
+    changes += 1;
+    state.textContent = "Unsaved changes";
+  });
+
+  async function autosave() {
+    if (changes === savedChanges) return;
+    const sending = changes;
+    state.textContent = "Saving";
+    try {
+      const reply = await fetch("/autosave", { method: "POST", body: new FormData(form), redirect: "error" });
+      if (!reply.ok) throw new Error(reply.status);
+      savedChanges = sending;
+      state.textContent = changes === sending ? "All changes saved" : "Unsaved changes";
+    } catch {
+      state.textContent = "Could not save. Check your connection.";
+    }
+  }
+  setInterval(autosave, 30000);
+
+  // Check a field when the user leaves it. The server has the rules.
+  form.addEventListener("focusout", async (event) => {
+    const name = event.target.name;
+    const message = document.getElementById(`${name}-error`);
+    if (!message || event.target.type === "radio" || !event.target.value) return;
+    try {
+      const reply = await fetch("/check", { method: "POST", body: new FormData(form), redirect: "error" });
+      const errors = await reply.json();
+      message.querySelector(".error-text").textContent = errors[name] || "";
+      message.hidden = !errors[name];
+      event.target.toggleAttribute("aria-invalid", Boolean(errors[name]));
+      if (errors[name]) event.target.setAttribute("aria-invalid", "true");
+    } catch {
+      // The Next button checks all fields again.
+    }
+  });
+
+  // Warn before the user leaves with unsaved changes.
+  form.addEventListener("submit", () => { leavingByButton = true; });
+  window.addEventListener("beforeunload", (event) => {
+    if (changes !== savedChanges && !leavingByButton) event.preventDefault();
+  });
+}
