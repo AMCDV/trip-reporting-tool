@@ -18,6 +18,7 @@ Version 1.0, December 2026. A design library and style guide for AMC data entry 
 | `HANDOFF.md` | Agents and people | Context, decisions, open items, and how to continue in a new session. Read this first. |
 | `mocks/` | People | The original design boards as HTML and PNG |
 | `mocks/activity-report/` | People | The six AMC-DV activity report screens as HTML and PNG |
+| `assets/amc-dv-badge.png` | People and code | The AMC Delaware Valley Chapter badge, used in the report mockups |
 | `design-file-source/` | Backup | Source of the Claude Design canvas (needs the Design runtime to open) |
 
 ## Add it to a project
