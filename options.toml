@@ -66,4 +66,4 @@ distance_choices = [
 ]
 
 # Miles filled in for paddling reports. Empty means no default. Example: "5"
-paddling_default_distance = ""
+paddling_default_distance = "10"

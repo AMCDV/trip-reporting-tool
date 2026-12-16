@@ -1,6 +1,12 @@
+# Settings for the development tools. The app does not read this file.
+
+[tool.ruff]
+line-length = 120
+
 [tool.djlint]
 profile = "jinja"
 extension = "html"
 indent = 2
 max_line_length = 120
-ignore = "H030,T003"
+# H030: meta description. T003: names on endblock. H023: entity references (the warning symbols).
+ignore = "H030,T003,H023"

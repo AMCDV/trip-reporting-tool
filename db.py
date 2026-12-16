@@ -2,34 +2,35 @@
 
 Each report is one row. The answers are stored together as JSON text,
 so a new question does not need a database change.
+The table layout comes from the numbered SQL files in migrations/.
 """
 
 import json
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 from flask import current_app
+from werkzeug.security import generate_password_hash
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS reports (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    status       TEXT NOT NULL DEFAULT 'draft',   -- 'draft' or 'submitted'
-    created_at   TEXT NOT NULL,
-    updated_at   TEXT NOT NULL,
-    submitted_at TEXT,
-    data         TEXT NOT NULL DEFAULT '{}'       -- the answers, as JSON
-);
-"""
+MIGRATIONS = Path(__file__).parent / "migrations"
 
 
 def _now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _connect(timeout=5):
+    """Open the database. Every connection must turn on foreign keys. SQLite starts with them off."""
+    connection = sqlite3.connect(current_app.config["DATABASE"], timeout=timeout)
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
 
 
 def _run(sql, values=()):
     """Run one SQL statement. Return (rows, id of the new row, number of rows changed)."""
-    with closing(sqlite3.connect(current_app.config["DATABASE"], timeout=10)) as connection:
+    with closing(_connect(timeout=10)) as connection:
         connection.row_factory = sqlite3.Row
         with connection:  # saves the change, or undoes it after an error
             cursor = connection.execute(sql, values)
@@ -37,7 +38,38 @@ def _run(sql, values=()):
 
 
 def init():
-    _run(SCHEMA)
+    """Run each file in migrations/ that has not run yet, in number order.
+
+    The database remembers the last number it ran (SQLite "user_version").
+    To change the database, add a new file such as 002_name.sql. Never edit an old file.
+    """
+    with closing(_connect()) as connection:
+        done = connection.execute("PRAGMA user_version").fetchone()[0]
+        for path in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
+            number = int(path.name[:3])
+            if number > done:
+                connection.executescript(path.read_text())
+                connection.execute(f"PRAGMA user_version = {number}")
+                connection.commit()
+
+
+MIN_PASSWORD_LENGTH = 12
+
+
+def count_users():
+    rows, _, _ = _run("SELECT count(*) AS total FROM users")
+    return rows[0]["total"]
+
+
+def create_user(email, name, password, role="leader"):
+    """Add an account. Return its id. Raise ValueError if the password is too short."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"The password must have {MIN_PASSWORD_LENGTH} characters or more.")
+    _, new_id, _ = _run(
+        "INSERT INTO users (email, name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+        (email.strip(), name.strip(), role, generate_password_hash(password), _now()),
+    )
+    return new_id
 
 
 def _to_report(row):
@@ -48,11 +80,12 @@ def _to_report(row):
     return report
 
 
-def create_draft(data):
+def create_draft(user_id, data):
+    """Start a new report for a leader. Return the id of the report."""
     now = _now()
     _, new_id, _ = _run(
-        "INSERT INTO reports (created_at, updated_at, data) VALUES (?, ?, ?)",
-        (now, now, json.dumps(data)),
+        "INSERT INTO reports (user_id, created_at, updated_at, data) VALUES (?, ?, ?, ?)",
+        (user_id, now, now, json.dumps(data)),
     )
     return new_id
 
@@ -88,6 +121,8 @@ def submitted_reports():
 
 def backup(destination):
     """Copy the database safely, even while the app runs."""
-    with closing(sqlite3.connect(current_app.config["DATABASE"])) as source:
-        with closing(sqlite3.connect(destination)) as copy:
-            source.backup(copy)
+    with (
+        closing(_connect()) as source,
+        closing(sqlite3.connect(destination)) as copy,
+    ):
+        source.backup(copy)
