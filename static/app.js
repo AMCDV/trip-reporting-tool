@@ -8,6 +8,13 @@ if (window.matchMedia("(max-width: 639px)").matches) {
   document.querySelector(".steps details")?.removeAttribute("open");
 }
 
+// Ask before an action that changes an account. The text comes from data-confirm.
+for (const confirmForm of document.querySelectorAll("form[data-confirm]")) {
+  confirmForm.addEventListener("submit", (event) => {
+    if (!window.confirm(confirmForm.dataset.confirm)) event.preventDefault();
+  });
+}
+
 const form = document.querySelector("form[data-autosave]");
 if (form) {
   const state = document.getElementById("save-state");

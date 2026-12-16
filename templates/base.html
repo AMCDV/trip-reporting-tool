@@ -12,13 +12,24 @@
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
   </head>
   <body>
-    <header class="app-bar">
-      <img src="{{ url_for('static', filename='amc_dv_badge_250x250.png') }}"
-           alt=""
-           height="32">
-      <span class="app-name">AMC-DV activity report</span>
-      {% block save_state %}{% endblock %}
-    </header>
+      <header class="app-bar">
+        <span class="app-name">AMC-DV activity report</span>
+        {% block save_state %}{% endblock %}
+        {% if g.user %}
+        <nav class="account" aria-label="Account">
+          {% if g.user.role == "admin" %}
+          <a href="{{ url_for('admin.report_list') }}">Staff reports</a>
+          <a href="{{ url_for('admin.users') }}">Users</a>
+          {% endif %}
+          <a href="{{ url_for('report.leader') }}">Report form</a>
+          <a href="{{ url_for('auth.change_password') }}">Change password</a>
+          <form method="post" action="{{ url_for('auth.sign_out') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="secondary" type="submit">Sign out</button>
+          </form>
+        </nav>
+        {% endif %}
+      </header>
     {% block body %}
       <main class="page">
         {% block content %}{% endblock %}

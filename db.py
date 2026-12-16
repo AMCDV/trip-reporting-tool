@@ -12,9 +12,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from flask import current_app
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 MIGRATIONS = Path(__file__).parent / "migrations"
+MIN_PASSWORD_LENGTH = 12
 
 
 def _now():
@@ -53,7 +54,12 @@ def init():
                 connection.commit()
 
 
-MIN_PASSWORD_LENGTH = 12
+# ---- Users ----
+
+
+def _check_password_length(password):
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"The password must have {MIN_PASSWORD_LENGTH} characters or more.")
 
 
 def count_users():
@@ -63,13 +69,48 @@ def count_users():
 
 def create_user(email, name, password, role="leader"):
     """Add an account. Return its id. Raise ValueError if the password is too short."""
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise ValueError(f"The password must have {MIN_PASSWORD_LENGTH} characters or more.")
+    _check_password_length(password)
     _, new_id, _ = _run(
         "INSERT INTO users (email, name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
         (email.strip(), name.strip(), role, generate_password_hash(password), _now()),
     )
     return new_id
+
+
+def get_user(user_id):
+    rows, _, _ = _run("SELECT * FROM users WHERE id = ?", (user_id,))
+    return dict(rows[0]) if rows else None
+
+
+def get_user_by_email(email):
+    """Find an account by email. Upper and lower case letters do not matter."""
+    rows, _, _ = _run("SELECT * FROM users WHERE email = ?", (email.strip(),))
+    return dict(rows[0]) if rows else None
+
+
+def list_users():
+    rows, _, _ = _run(
+        "SELECT id, email, name, role, active, created_at FROM users ORDER BY active DESC, name COLLATE NOCASE"
+    )
+    return [dict(row) for row in rows]
+
+
+def check_password(user, password):
+    return check_password_hash(user["password_hash"], password)
+
+
+def set_password(user_id, password):
+    """Save a new password. Raise ValueError if it is too short."""
+    _check_password_length(password)
+    _run("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(password), user_id))
+
+
+def set_active(user_id, active):
+    """Turn an account on or off. A disabled account keeps its reports."""
+    _run("UPDATE users SET active = ? WHERE id = ?", (1 if active else 0, user_id))
+
+
+# ---- Reports ----
 
 
 def _to_report(row):
@@ -115,7 +156,12 @@ def submit(report_id, data):
 
 
 def submitted_reports():
-    rows, _, _ = _run("SELECT * FROM reports WHERE status = 'submitted' ORDER BY id DESC")
+    """Return all submitted reports, newest first. Each has the email of the account that made it."""
+    rows, _, _ = _run(
+        "SELECT reports.*, users.email AS account_email FROM reports "
+        "JOIN users ON users.id = reports.user_id "
+        "WHERE reports.status = 'submitted' ORDER BY reports.id DESC"
+    )
     return [_to_report(row) for row in rows]
 
 

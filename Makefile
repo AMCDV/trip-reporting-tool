@@ -40,6 +40,10 @@ run: venv ## Start the app on http://127.0.0.1:5000 (change the port with PORT=8
 	@test -f .env || { echo "Error: .env is missing. Run: cp .env.example .env. Then fill in each value."; exit 1; }
 	$(BIN)/flask --app app run --debug --port $(PORT)
 
+admin: venv ## Add an admin account. It asks for the email, name, and password
+	@test -f .env || { echo "Error: .env is missing. Run: cp .env.example .env. Then fill in each value."; exit 1; }
+	$(BIN)/flask --app app create-admin
+
 clean: ## Delete the virtual environment and cache files
 	rm -rf $(VENV) .ruff_cache
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

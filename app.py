@@ -1,15 +1,16 @@
 """AMC-DV activity report. This file starts the app. See README.md.
 
+auth.py     sign in, sign out, and who may open which page
 report.py   pages for activity leaders
-admin.py    pages for staff
+admin.py    pages for admins (reports and accounts)
 fields.py   the questions and their rules
-db.py       the database
+db.py       the database. The table layout is in migrations/
 """
 
 import os
 import sqlite3
 import tomllib
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import click
@@ -18,6 +19,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import admin
+import auth
 import db
 import report
 
@@ -25,7 +27,7 @@ HERE = Path(__file__).parent
 
 
 def seed_first_admin(app):
-    """If the database has no users, make one admin from ADMIN_EMAIL and ADMIN_PASSWORD in .env."""
+    """If the database has no accounts, make one admin from ADMIN_EMAIL and ADMIN_PASSWORD in .env."""
     email, password = os.environ.get("ADMIN_EMAIL"), os.environ.get("ADMIN_PASSWORD")
     if db.count_users() == 0 and email and password:
         db.create_user(email, os.environ.get("ADMIN_NAME", "Admin"), password, role="admin")
@@ -37,8 +39,6 @@ def create_app(test_settings=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
-        LEADER_ACCESS_CODE=os.environ.get("LEADER_ACCESS_CODE", ""),
-        STAFF_PASSWORD=os.environ.get("STAFF_PASSWORD", ""),
         DATABASE=os.environ.get("DATABASE") or str(HERE / "data" / "reports.db"),
         ROSTER_EMAIL="activityreport@amcdv.org",
         SESSION_COOKIE_SAMESITE="Lax",
@@ -50,9 +50,8 @@ def create_app(test_settings=None):
     )
     app.config.update(test_settings or {})
 
-    missing = [name for name in ("SECRET_KEY", "LEADER_ACCESS_CODE", "STAFF_PASSWORD") if not app.config[name]]
-    if missing:
-        raise RuntimeError(f"Set these values in the .env file: {', '.join(missing)}")
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("Set SECRET_KEY in the .env file.")
 
     with open(HERE / "options.toml", "rb") as file:
         app.config["OPTIONS"] = tomllib.load(file)
@@ -65,6 +64,7 @@ def create_app(test_settings=None):
         db.init()
         seed_first_admin(app)
 
+    app.register_blueprint(auth.pages)
     app.register_blueprint(report.pages)
     app.register_blueprint(admin.pages)
 
@@ -78,20 +78,17 @@ def create_app(test_settings=None):
             "message.html", heading="This page expired", text="Go back. Reload the page. Then try again."
         ), 400
 
+    @app.errorhandler(403)
+    def not_allowed(error):
+        return render_template(
+            "message.html", heading="No access", text="Your account cannot open this page. Ask an admin."
+        ), 403
+
     @app.errorhandler(404)
     def not_found(error):
-        return render_template("message.html", heading="Page not found", text="Check the address. Then try again."), 404
-
-    @app.cli.command("backup")
-    def backup_command():
-        """Copy the database into the backups folder."""
-        from datetime import datetime
-
-        folder = HERE / "backups"
-        folder.mkdir(exist_ok=True)
-        destination = folder / f"reports-{datetime.now():%Y-%m-%d-%H%M%S}.db"
-        db.backup(destination)
-        print(f"Saved {destination}")
+        return render_template(
+            "message.html", heading="Page not found", text="Check the address. Then try again."
+        ), 404
 
     @app.cli.command("create-admin")
     @click.option("--email", prompt=True)
@@ -104,5 +101,28 @@ def create_app(test_settings=None):
         except (ValueError, sqlite3.IntegrityError) as error:
             raise click.ClickException(str(error)) from error
         print(f"Admin {email} saved.")
+
+    @app.cli.command("set-password")
+    @click.option("--email", prompt=True)
+    @click.password_option()
+    def set_password_command(email, password):
+        """Set a new password for an account. Use it if an admin forgets the password."""
+        user = db.get_user_by_email(email)
+        if not user:
+            raise click.ClickException(f"No account has the email address {email}.")
+        try:
+            db.set_password(user["id"], password)
+        except ValueError as error:
+            raise click.ClickException(str(error)) from error
+        print(f"Password saved for {email}.")
+
+    @app.cli.command("backup")
+    def backup_command():
+        """Copy the database into the backups folder."""
+        folder = HERE / "backups"
+        folder.mkdir(exist_ok=True)
+        destination = folder / f"reports-{datetime.now():%Y-%m-%d-%H%M%S}.db"
+        db.backup(destination)
+        print(f"Saved {destination}")
 
     return app

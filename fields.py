@@ -57,6 +57,9 @@ def parse_date(text):
     except ValueError:
         return None
 
+def looks_like_email(text):
+    """A simple check. It stops typing mistakes. It does not prove that the address exists."""
+    return "@" in text and "." in text.split("@")[-1] and " " not in text
 
 def _whole_number_at_least(text, minimum):
     return text.isascii() and text.isdigit() and len(text) <= 4 and int(text) >= minimum
@@ -91,7 +94,7 @@ def validate(step, data, options):
     if step == "leader":
         need("email", "Enter your email address.")
         email = data.get("email", "")
-        if email and ("@" not in email or "." not in email.split("@")[-1] or " " in email):
+        if email and not looks_like_email(email):
             errors["email"] = "Enter an email address such as name@example.org."
         need("title", "Enter the activity title.")
         need("start_date", "Enter the start date.")

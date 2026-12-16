@@ -1,45 +1,27 @@
 """The pages that activity leaders use.
 
-Flow: sign in -> leader -> details -> review -> done.
+Flow: sign in (auth.py) -> leader -> details -> review -> done.
 A canceled activity goes from leader to review.
 """
 
-import hmac
+from flask import Blueprint, abort, current_app, g, redirect, render_template, request, session, url_for
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
-
+import auth
 import db
 import fields
 
 pages = Blueprint("report", __name__)
+pages.before_request(auth.require_user)  # every page here needs a signed-in account
 
 
-@pages.before_request
-def require_access_code():
-    if request.endpoint != "report.sign_in" and not session.get("leader"):
-        return redirect(url_for("report.sign_in"))
-
-
-@pages.route("/sign-in", methods=["GET", "POST"])
-def sign_in():
-    # Leaders can type the code, or use a link: /sign-in?code=THE-CODE
-    code = request.values.get("code", "").strip()
-    error = None
-    if code:
-        if hmac.compare_digest(code.encode(), current_app.config["LEADER_ACCESS_CODE"].encode()):
-            session["leader"] = True
-            session.permanent = True
-            return redirect(url_for("report.leader"))
-        error = "That code is not correct. Check the code. Then try again."
-    elif request.method == "POST":
-        error = "Enter the access code."
-    return render_template("sign_in.html", error=error, heading="Leader sign in", action="report.sign_in",
-                           field="code", label="Access code")
+def own(report):
+    """Return the report only if the signed-in account made it."""
+    return report if report and report["user_id"] == g.user["id"] else None
 
 
 def current_draft():
     """Return the draft that this browser is working on, or None."""
-    report = db.get(session["draft_id"]) if "draft_id" in session else None
+    report = own(db.get(session["draft_id"])) if "draft_id" in session else None
     return report if report and report["status"] == "draft" else None
 
 
@@ -56,7 +38,7 @@ def save(data):
     if draft:
         db.save_draft(draft["id"], data)
     else:
-        session["draft_id"] = db.create_draft(data)
+        session["draft_id"] = db.create_draft(g.user["id"], data)
 
 
 def first_step_with_errors(data):
@@ -72,7 +54,12 @@ def show_step(step, data, errors):
 
 def handle_step(step, next_page):
     draft = current_draft()
-    data = draft["data"] if draft else {}
+    if draft:
+        data = draft["data"]
+    elif step == "leader":
+        data = {"email": g.user["email"], "leader_name": g.user["name"]}  # the leader can change them
+    else:
+        data = {}
     options = current_app.config["OPTIONS"]
 
     if request.method == "POST":
@@ -129,7 +116,7 @@ def review():
 
 @pages.route("/done")
 def done():
-    report = db.get(session["done_id"]) if "done_id" in session else None
+    report = own(db.get(session["done_id"])) if "done_id" in session else None
     if not report:
         return redirect(url_for("report.leader"))
     return render_template("done.html", step="done", report=report, data=report["data"], errors={})

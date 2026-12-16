@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}Users{% endblock %}
+
+{% block body %}
+<main class="page wide">
+  <h1>Users</h1>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  {% if category == "error" %}
+  <p class="alert alert-error" role="alert"><span aria-hidden="true">&#9888;</span> {{ message }}</p>
+  {% else %}
+  <p class="alert alert-success" role="status"><span aria-hidden="true">&#10003;</span> {{ message }}</p>
+  {% endif %}
+  {% endfor %}
+
+  <div class="table-box" tabindex="0">
+    <table>
+      <caption>Accounts: {{ users | length }}</caption>
+      <thead>
+        <tr><th>Name</th><th>Email address</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.name }}{% if user.id == g.user.id %} (you){% endif %}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role | capitalize }}</td>
+          <td>
+            {% if user.active %}
+            <span class="tag tag-ok"><span aria-hidden="true">&#10003;</span> Active</span>
+            {% else %}
+            <span class="tag tag-off"><span aria-hidden="true">&#8856;</span> Disabled</span>
+            {% endif %}
+          </td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('admin.reset_password', user_id=user.id) }}"
+                  data-confirm="Reset the password for {{ user.name }}? The old password stops working.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="secondary" type="submit" aria-label="Reset password for {{ user.name }}">Reset password</button>
+            </form>
+            {% if user.id != g.user.id %}
+            <form method="post" action="{{ url_for('admin.set_active', user_id=user.id) }}"
+                  data-confirm="{{ 'Disable' if user.active else 'Enable' }} the account for {{ user.name }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="active" value="{{ 0 if user.active else 1 }}">
+              <button class="secondary" type="submit"
+                      aria-label="{{ 'Disable' if user.active else 'Enable' }} account for {{ user.name }}">
+                {{ "Disable account" if user.active else "Enable account" }}
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-gap">Add a user</h2>
+  {{ f.error_summary(errors, labels) }}
+  <form class="user-form" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ f.text("name", "Name", data, errors) }}
+    {{ f.text("email", "Email address", data, errors, type="email") }}
+    {{ f.select("role", "Role", data, errors, roles, "Choose a role",
+                help="Leaders fill in reports. Admins also read reports and manage accounts.") }}
+    <p class="help">The app makes a password. You see it one time after you select "Add user".</p>
+    <button class="primary" type="submit">Add user</button>
+  </form>
+</main>
+{% endblock %}

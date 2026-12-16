@@ -5,10 +5,6 @@
     <h1>Submitted reports</h1>
     <div class="toolbar">
       <a class="button primary" href="{{ url_for('admin.export_csv') }}">Download CSV file</a>
-      <form method="post" action="{{ url_for('admin.sign_out') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="secondary" type="submit">Sign out</button>
-      </form>
     </div>
     {% if reports %}
       <div class="table-box" tabindex="0">
