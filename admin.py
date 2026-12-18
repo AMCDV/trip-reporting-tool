@@ -31,7 +31,7 @@ USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
 PASSWORD_LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"  # no letters that look alike (l, 1, o, 0, i)
 
 
-@pages.route("/")
+@pages.route("/reports/")
 def report_list():
     return render_template("report_list.html", reports=db.submitted_reports())
 

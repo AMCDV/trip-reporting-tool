@@ -274,7 +274,7 @@ class AdminTests(AppTestCase):
 
     def test_leaders_cannot_open_admin_pages(self):
         self.sign_in()
-        for path in ("/", "/users", "/reports.csv", "/report/1"):
+        for path in ("/reports/", "/users", "/reports.csv", "/report/1"):
             self.assertEqual(self.client.get(path).status_code, 403, path)
         self.assertEqual(self.client.post(f"/users/{self.sam_id}/reset-password").status_code, 403)
         self.assertEqual(self.client.post(f"/users/{self.sam_id}/active", data={"active": "0"}).status_code, 403)
@@ -288,7 +288,7 @@ class AdminTests(AppTestCase):
         self.client.post("/review")
         admin = self.app.test_client()
         self.sign_in_admin_on(admin)
-        self.assertIn("P. Rivera", admin.get("/").get_data(as_text=True))
+        self.assertIn("P. Rivera", admin.get("/reports/").get_data(as_text=True))
         csv_text = admin.get("/reports.csv").get_data(as_text=True)
         self.assertIn("'=1+1", csv_text)
         self.assertIn("Account email", csv_text)
