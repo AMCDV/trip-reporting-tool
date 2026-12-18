@@ -50,7 +50,7 @@ paddling_classes = [
     "Class II: Moderate. Medium-quick water, rapids with regular waves",
     "Class III: Moderately Difficult. High and irregular waves, rocks and eddies",
     "Class IV: Difficult. Long and powerful rapids and standing waves",
-    "Class V: Extremely Difficult. Long and violent rapids almost without interruption"
+    "Class V: Extremely Difficult. Long and violent rapids almost without interruption",
 ]
 
 # Mileage recognition choices for activities with no hike mileage.

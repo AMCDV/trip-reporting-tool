@@ -57,6 +57,16 @@ a {
     font: 700 24px/28px var(--amc-font-heading);
 }
 
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.brand img {
+    height: 32px;
+    width: auto;
+}
+
 /* Page layout: one column on small screens */
 .layout {
     display: grid;
@@ -368,4 +378,39 @@ tbody tr:hover {
 }
 .section-gap {
     margin-top: 32px;
+}
+
+/* Statistics page */
+.year-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.year-form .field {
+    margin: 0;
+    min-width: 160px;
+}
+.figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 0 0 16px;
+}
+.figures div {
+    padding: 16px;
+    background: var(--amc-bone-200);
+    border-radius: var(--amc-radius-card);
+}
+.figures dt {
+    font: 600 15px/20px var(--amc-font-body);
+}
+.figures dd {
+    margin: 0;
+    font: 700 32px/35px var(--amc-font-heading);
+    font-variant-numeric: tabular-nums;
+}
+.stats table {
+    min-width: 480px;
 }

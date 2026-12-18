@@ -13,12 +13,16 @@
   </head>
   <body>
       <header class="app-bar">
+        <div class="brand">
+        <img src="{{ url_for('static', filename='amc_dv_badge_250x250.png') }}" alt="" height="32">
         <span class="app-name">AMC-DV activity report</span>
+        </div>
         {% block save_state %}{% endblock %}
         {% if g.user %}
         <nav class="account" aria-label="Account">
           {% if g.user.role == "admin" %}
           <a href="{{ url_for('admin.report_list') }}">Staff reports</a>
+          <a href="{{ url_for('admin.statistics') }}">Statistics</a>
           <a href="{{ url_for('admin.users') }}">Users</a>
           {% endif %}
           <a href="{{ url_for('report.leader') }}">Report form</a>

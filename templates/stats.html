@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Statistics{% endblock %}
+
+{% block body %}
+<main class="page wide">
+  <h1>Statistics</h1>
+
+  {% if not years %}
+  <p>There are no submitted reports.</p>
+  {% else %}
+  <form class="year-form" method="get">
+    <div class="field">
+      <label for="year">Year</label>
+      <select id="year" name="year">
+        {% for choice in years %}
+        <option value="{{ choice }}" {% if choice == year %}selected{% endif %}>{{ choice }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="primary" type="submit">Show year</button>
+  </form>
+
+  <h2>Totals for {{ year }}</h2>
+  <dl class="figures">
+    <div><dt>Activities</dt><dd>{{ summary.overall.activities }}</dd></div>
+    <div><dt>Participants</dt><dd>{{ summary.overall.participants }}</dd></div>
+    <div><dt>Miles</dt><dd>{{ "%.1f" | format(summary.overall.miles) if summary.overall.with_miles else "—" }}</dd></div>
+    <div><dt>Canceled activities</dt><dd>{{ summary.canceled }}</dd></div>
+  </dl>
+  <p class="help">
+    A report belongs to the year of its start date. Activities do not include canceled activities.
+    Miles add only the miles that leaders entered: {{ summary.overall.with_miles }} of
+    {{ summary.overall.activities }} activities have miles. The others use a recognition distance.
+  </p>
+
+  {% set tables = [("committee", "Committee", summary.committee), ("region", "Region", summary.region),
+                   ("month", "Month", summary.month)] %}
+  {% for key, heading, rows in tables %}
+  <h2 class="section-gap">By {{ key }}</h2>
+  <div class="table-box stats" tabindex="0">
+    <table>
+      <caption>Activities, participants, and miles by {{ key }}, {{ year }}</caption>
+      <thead>
+        <tr>
+          <th>{{ heading }}</th>
+          <th class="number">Activities</th>
+          <th class="number">Participants</th>
+          <th class="number">Miles</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.name }}</td>
+          <td class="number">{{ row.activities }}</td>
+          <td class="number">{{ row.participants }}</td>
+          <td class="number">{{ "%.1f" | format(row.miles) if row.with_miles else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+  {% endif %}
+</main>
+{% endblock %}

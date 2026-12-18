@@ -35,7 +35,8 @@ def seed_first_admin(app):
 
 
 def create_app(test_settings=None):
-    load_dotenv(HERE / ".env")
+    if not test_settings:  # tests must not read the real .env file
+        load_dotenv(HERE / ".env")
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
@@ -86,9 +87,7 @@ def create_app(test_settings=None):
 
     @app.errorhandler(404)
     def not_found(error):
-        return render_template(
-            "message.html", heading="Page not found", text="Check the address. Then try again."
-        ), 404
+        return render_template("message.html", heading="Page not found", text="Check the address. Then try again."), 404
 
     @app.cli.command("create-admin")
     @click.option("--email", prompt=True)

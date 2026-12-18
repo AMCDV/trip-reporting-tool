@@ -21,8 +21,9 @@ from flask import (
 import auth
 import db
 import fields
+import stats
 
-pages = Blueprint("admin", __name__, url_prefix="/staff")
+pages = Blueprint("admin", __name__)
 pages.before_request(auth.require_admin)  # every page here needs an admin account
 
 ROLES = ["Leader", "Admin"]
@@ -32,7 +33,7 @@ PASSWORD_LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"  # no letters that look ali
 
 @pages.route("/")
 def report_list():
-    return render_template("staff_list.html", reports=db.submitted_reports())
+    return render_template("report_list.html", reports=db.submitted_reports())
 
 
 @pages.route("/report/<int:report_id>")
@@ -41,8 +42,19 @@ def one_report(report_id):
     if not report or report["status"] != "submitted":
         abort(404)
     return render_template(
-        "staff_report.html", report=report, data=report["data"], names=list(report["data"]), labels=fields.LABELS
+        "report.html", report=report, data=report["data"], names=list(report["data"]), labels=fields.LABELS
     )
+
+
+@pages.route("/stats")
+def statistics():
+    reports = db.submitted_reports()
+    years = stats.years_with_reports(reports)
+    requested = request.args.get("year", "")
+    # An unknown or missing year shows the newest year that has reports.
+    year = int(requested) if requested.isdigit() and int(requested) in years else (years[0] if years else None)
+    summary = stats.summarize(reports, year) if year else None
+    return render_template("stats.html", years=years, year=year, summary=summary)
 
 
 def safe_cell(value):
@@ -116,7 +128,9 @@ def users():
                 errors["email"] = "An account with this email address exists."
             else:
                 return show_password(data["name"], data["email"], password, "Account saved")
-    return render_template("users.html", users=db.list_users(), data=data, errors=errors, labels=USER_LABELS, roles=ROLES)
+    return render_template(
+        "users.html", users=db.list_users(), data=data, errors=errors, labels=USER_LABELS, roles=ROLES
+    )
 
 
 @pages.route("/users/<int:user_id>/reset-password", methods=["POST"])
