@@ -1,32 +1,43 @@
 {% extends "layout.html" %}
 {% import "macros.html" as f %}
 {% block title %}Activity details{% endblock %}
-{% block save_state %}<span id="save-state" role="status">All changes saved</span>{% endblock %}
-{# data-only="paddling" or "standard": app.js shows the field for that kind of committee. #}
+{# data-only lists when app.js shows a field: "paddling" or "standard" committee, or distance type "Custom" or "Fixed". #}
 {% block content %}
   <h1>Activity details</h1>
+  {{ f.saved_message() }}
   {{ f.error_summary(errors, labels) }}
-  <form method="post" novalidate data-autosave>
+  <form method="post"
+        novalidate
+        data-autosave="{{ url_for('report.autosave') }}"
+        data-check="{{ url_for('report.check') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="step" value="details">
-    {{ f.select("committee", "Sponsoring committee", data, errors, options.committees, "Choose a committee") }}
-    {{ f.text("duration_days", "Duration in days", data, errors, mode="numeric") }}
-    {{ f.text("participants", "Number of participants", data, errors, help="2 or more.", mode="numeric") }}
-    {{ f.select("region", "Location region", data, errors, options.regions, "Choose a region") }}
-    {{ f.text("region_other", "Other region", data, errors, help="Required if you select Other.", optional=true) }}
-    {{ f.select("pace", "Pace", data, errors, options.paces, "Choose a pace",
-      help="Use the same pace as the Outdoors Connector posting.", only="standard") }}
-    {{ f.select("terrain", "Terrain", data, errors, options.terrains, "Choose a terrain", only="standard") }}
-    {{ f.select("paddling_class", "Class", data, errors, options.paddling_classes, "Choose a class", only="paddling") }}
-    {% set miles = data.get("distance") or (options.paddling_default_distance if data.get("committee") == "Paddling" else "") %}
-    {{ f.text("distance", "Distance in miles", {"distance": miles}, errors, help="Example: 2.4", mode="decimal") }}
-    {{ f.select("distance_choice", "Distance from recognition guidelines", data, errors, options.distance_choices,
-      "Choose a distance", help="Use this if you do not enter miles.", optional=true, only="standard") }}
-    {{ f.textarea("report", "Activity report", data, errors) }}
-    <div class="action-bar">
-      <button type="submit" name="action" value="back" class="secondary">Back</button>
-      <button type="submit" name="action" value="next" class="primary">Next</button>
-    </div>
+    {{ f.enter_means_next() }}
+    {% call f.section("sec-group", "Committee and group") %}
+      {{ f.select("committee", "Sponsoring committee", data, errors, options.committees, "Choose a committee") }}
+      {{ f.text("duration_days", "Duration in days", data, errors, mode="numeric") }}
+      {{ f.text("participants", "Number of participants", data, errors, help="2 or more.", mode="numeric") }}
+    {% endcall %}
+    {% call f.section("sec-route", "Route") %}
+      {{ f.select("region", "Location region", data, errors, options.regions, "Choose a region") }}
+      {{ f.text("region_other", "Other region", data, errors, help="Required if you select Other.", optional=true) }}
+      {{ f.select("pace", "Pace", data, errors, options.paces, "Choose a pace",
+        help="Use the same pace as the Outdoors Connector posting.", only="standard") }}
+      {{ f.select("terrain", "Terrain", data, errors, options.terrains, "Choose a terrain", only="standard") }}
+      {{ f.select("paddling_class", "Class", data, errors, options.paddling_classes, "Choose a class", only="paddling") }}
+      {% set miles = data.get("distance") or (options.paddling_default_distance if data.get("committee") == "Paddling" else "") %}
+      {{ f.radios("distance_type", "How do you want to give the distance?", data, errors,
+        [("Custom", "Enter the miles"), ("Fixed", "Choose a fixed distance from the mileage recognition guidelines")],
+        only="standard", stacked=true) }}
+      {{ f.text("distance", "Distance in miles", {"distance": miles}, errors, help="Example: 2.4", mode="decimal",
+        only="paddling Custom") }}
+      {{ f.select("distance_choice", "Distance from recognition guidelines", data, errors, options.distance_choices,
+        "Choose a distance", only="Fixed") }}
+    {% endcall %}
+    {% call f.section("sec-report", "Report") %}
+      {{ f.textarea("report", "Activity report", data, errors) }}
+    {% endcall %}
+    {{ f.action_bar(back=true) }}
   </form>
   <span id="paddling-default"
         data-value="{{ options.paddling_default_distance }}"

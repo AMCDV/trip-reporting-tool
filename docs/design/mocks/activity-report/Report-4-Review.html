@@ -1,23 +1,29 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Activity report step 3</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity report step 3</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 :root{--o9:#293318;--o6:#4F6530;--g5:#E0BC24;--b0:#F8F4EC;--ink:#59604A;--bd:#7D7662;--bds:#D6C7AE}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Barlow',system-ui,sans-serif;font-size:16px;color:#293318;background:#F8F4EC}
-h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;margin:0}
+body{margin:0;font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;font-size:16px;color:#293318;background:#EADFCE}
+h1,h2,h3{font-synthesis:none;font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;margin:0}
 p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
 .help{font-size:14px;line-height:1.4;color:#59604A;margin:6px 0 0}
-.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none}
-.btn-p{background:#293318;color:#F8F4EC}.btn-a{background:#E0BC24;color:#293318}.btn-s{background:#fff;color:#293318;border-color:#293318}.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
-.alert{display:flex;gap:12px;padding:14px 16px;border-radius:6px;border:1px solid;font-size:16px;line-height:1.45;align-items:flex-start}
+.btn{height:44px;padding:0 20px;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none}
+.btn-p{background:#293318;color:#F8F4EC}.btn-l{background:#A7B238;color:#293318}.btn-a{background:#E0BC24;color:#293318}.btn-s{background:#fff;color:#293318;border-color:#293318}.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:4px;border:1px solid;font-size:16px;line-height:1.45;align-items:flex-start}
 .alert strong{display:block}.alert svg{flex:none;margin-top:2px}
 .a-info{background:#E4EFF7;border-color:#1F5F8B;color:#174A6E}
-.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:0;border-radius:0;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
 .card dl{margin:0;display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:12px 16px;font-size:16px;line-height:1.4}
 .card dt{color:#59604A}.card dd{margin:0;overflow-wrap:anywhere}
-.app-bar{background:#293318;color:#F8F4EC;min-height:64px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.app-bar{background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;min-height:64px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
 .shell{display:flex;flex-wrap:wrap}
 .steps{flex:1 1 230px;background:#fff;border-right:1px solid #D6C7AE;padding:20px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .step{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 12px;border-radius:4px;color:#293318;text-decoration:none;font-weight:500}
@@ -25,16 +31,33 @@ p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 .dot{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #293318;background:#fff}
 .form-area{flex:4 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px}
 .action-bar{background:#fff;border-top:1px solid #7D7662;padding:14px 20px;min-height:72px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.sec{background:#fff;display:flex;flex-direction:column}
+.sec-h{background:#293318;color:#E0BC24;min-height:56px;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.sec-h h2,.sec-h h3{font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;font-weight:600;font-size:20px;line-height:1.4;margin:0;color:#E0BC24;letter-spacing:0}
+.sec-h a{color:#F8F4EC;min-height:44px;display:inline-flex;align-items:center}
+.sec-h :focus-visible{box-shadow:0 0 0 2px #293318,0 0 0 5px #E0BC24}
+.sec-b{padding:20px;display:flex;flex-direction:column;gap:16px}
+.dg{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px 24px;font-size:16px;line-height:1.4}
+.dg dt{font-weight:600;font-size:15px;color:#293318;margin-bottom:2px}.dg dd{margin:0;overflow-wrap:anywhere}.dg .wide{grid-column:1/-1}
+.acc{background:#E5D6C1}
+.acc summary{list-style:none;cursor:pointer;background:#293318;color:#F8F4EC;min-height:56px;padding:8px 16px 8px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.acc summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;background:#A7B238;color:#293318;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.acc[open] summary::after{content:"\2212"}
+.acc-b{padding:16px 20px;font-size:16px;line-height:1.5;color:#293318}
 </style>
-</head><body>
+</head>
+<body>
 
-<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+
+<div style="background:#EADFCE;color:#293318;display:flex;flex-direction:column">
 
 <header class="app-bar">
-<div style="display:flex;align-items:center;gap:12px"><img src="../../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em">Activity report</span></div>
+<div style="display:flex;align-items:center;gap:12px"><img src="../../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px"><span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">Activity report</span></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px">
-<span style="display:flex;gap:8px;align-items:center;color:#EADFCE;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Draft saved 1 minute ago</span>
-<span style="color:#EADFCE">Chapter leader</span>
+<span style="display:flex;gap:8px;align-items:center;color:#293318;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Draft saved 1 minute ago</span>
+<span style="color:#293318">Chapter leader</span>
 </div>
 </header>
 
@@ -53,30 +76,34 @@ p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 <p class="help" style="font-size:15px;margin:0">Check your answers. Select “Edit” to change a section.</p>
 </div>
 
-<section class="card" aria-labelledby="rv-1">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="rv-1" style="font-size:26px">Leader and activity</h2><a class="btn btn-t" href="Report-1-Leader.html" aria-label="Edit leader and activity">Edit</a></div>
-<dl>
-<dt>Email address</dt><dd>leader@example.org</dd>
-<dt>Activity title</dt><dd>Ridge Loop Hike</dd>
-<dt>Activity start date</dt><dd class="mono">11/14/2026</dd>
-<dt>Activity leader</dt><dd>Alex Morgan</dd>
-<dt>Co-leader(s)</dt><dd>Sam Lee</dd>
-<dt>Canceled</dt><dd>No</dd>
+<section class="sec" aria-labelledby="rv-1">
+<div class="sec-h"><h2 id="rv-1">Leader and activity</h2><a href="Report-1-Leader.html" aria-label="Edit leader and activity">Edit</a></div>
+<div class="sec-b">
+<dl class="dg">
+<div><dt>Email address</dt><dd>leader@example.org</dd></div>
+<div><dt>Activity title</dt><dd>Ridge Loop Hike</dd></div>
+<div><dt>Activity start date</dt><dd class="mono">11/14/2026</dd></div>
+<div><dt>Activity leader</dt><dd>Alex Morgan</dd></div>
+<div><dt>Co-leader(s)</dt><dd>Sam Lee</dd></div>
+<div><dt>Canceled</dt><dd>No</dd></div>
 </dl>
+</div>
 </section>
 
-<section class="card" aria-labelledby="rv-2">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="rv-2" style="font-size:26px">Activity details</h2><a class="btn btn-t" href="Report-2-Details.html" aria-label="Edit activity details">Edit</a></div>
-<dl>
-<dt>Committee</dt><dd>[Committee from list]</dd>
-<dt>Duration</dt><dd class="mono">1 day</dd>
-<dt>Participants</dt><dd class="mono">8 people</dd>
-<dt>Location</dt><dd>[Region from list]</dd>
-<dt>Pace</dt><dd>[Pace from list]</dd>
-<dt>Terrain</dt><dd>[Terrain from list]</dd>
-<dt>Distance</dt><dd class="mono">7.5 miles</dd>
-<dt>Activity report</dt><dd>The group met at the trailhead at 8:30 AM. We hiked the full loop at a steady pace. The trail was dry. We saw no hazards.</dd>
+<section class="sec" aria-labelledby="rv-2">
+<div class="sec-h"><h2 id="rv-2">Activity details</h2><a href="Report-2-Details.html" aria-label="Edit activity details">Edit</a></div>
+<div class="sec-b">
+<dl class="dg">
+<div><dt>Committee</dt><dd>[Committee from list]</dd></div>
+<div><dt>Duration</dt><dd class="mono">1 day</dd></div>
+<div><dt>Participants</dt><dd class="mono">8 people</dd></div>
+<div><dt>Location</dt><dd>[Region from list]</dd></div>
+<div><dt>Pace</dt><dd>[Pace from list]</dd></div>
+<div><dt>Terrain</dt><dd>[Terrain from list]</dd></div>
+<div><dt>Distance</dt><dd class="mono">7.5 miles</dd></div>
+<div class="wide"><dt>Activity report</dt><dd>The group met at the trailhead at 8:30 AM. We hiked the full loop at a steady pace. The trail was dry. We saw no hazards.</dd></div>
 </dl>
+</div>
 </section>
 
 <div class="alert a-info" role="note">
@@ -94,4 +121,5 @@ p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 </div>
 </div>
 </div>
-</body></html>
+</body>
+</html>

@@ -154,10 +154,10 @@ class StatisticsPageTests(AppTestCase):
 
     def test_admin_link_in_header(self):
         self.sign_in_admin()
-        self.assertIn("/stats", self.client.get("/").get_data(as_text=True))
+        self.assertIn("/stats", self.client.get("/my-reports").get_data(as_text=True))
         other = self.app.test_client()
         self.sign_in(client=other)
-        self.assertNotIn("/stats", other.get("/").get_data(as_text=True))
+        self.assertNotIn("/stats", other.get("/my-reports").get_data(as_text=True))
 
 
 if __name__ == "__main__":

@@ -38,6 +38,7 @@ DETAILS = {
     "pace": "[Pace A]",
     "terrain": "[Terrain A]",
     "paddling_class": "",
+    "distance_type": "Custom",
     "distance": "5.5",
     "distance_choice": "",
     "report": "Good day.",
@@ -95,15 +96,23 @@ class AppTestCase(unittest.TestCase):
 
     def file_report(self, client=None):
         client = client or self.client
-        client.post("/", data=LEADER)
-        client.post("/details", data=DETAILS)
-        return client.post("/review")
+        client.post("/trip-report", data=LEADER)
+        client.post("/trip-report/details", data=DETAILS)
+        return client.post("/trip-report/review")
 
 
 class SignInTests(AppTestCase):
     def test_pages_need_sign_in(self):
-        for path in ("/", "/details", "/review", "/users", "/account/password"):
+        for path in ("/", "/trip-report", "/trip-report/details", "/my-reports", "/users", "/account/password"):
             self.assertIn("/sign-in", self.client.get(path).location, path)
+
+    def test_favicon_works_without_sign_in(self):
+        page = self.client.get("/sign-in").get_data(as_text=True)
+        for name in ("favicon.ico", "favicon-32.png", "apple-touch-icon.png"):
+            self.assertIn(f"/static/{name}", page)
+            reply = self.client.get(f"/static/{name}")
+            self.assertEqual(reply.status_code, 200, name)
+            reply.close()
 
     def test_wrong_password_and_unknown_email_look_the_same(self):
         wrong = self.sign_in(password="not-the-password").get_data(as_text=True)
@@ -114,32 +123,32 @@ class SignInTests(AppTestCase):
 
     def test_email_ignores_upper_and_lower_case(self):
         self.assertIn("/", self.sign_in(email="PAT@Example.ORG").location)
-        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/my-reports").status_code, 200)
 
     def test_empty_fields(self):
         self.assertIn("Enter your email address and password.", self.sign_in("", "").get_data(as_text=True))
 
     def test_each_role_goes_to_its_own_page(self):
-        self.assertTrue(self.sign_in().location.endswith("/"))
+        self.assertTrue(self.sign_in().location.endswith("/my-reports"))
         other = self.app.test_client()
         self.assertTrue(self.sign_in("boss@example.org", "admin-password-1", other).location.endswith("/"))
 
     def test_sign_out(self):
         self.sign_in()
-        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/my-reports").status_code, 200)
         self.client.post("/sign-out")
         self.assertIn("/sign-in", self.client.get("/").location)
 
     def test_new_sign_in_clears_the_old_draft(self):
         self.sign_in()
-        self.client.post("/", data=LEADER)
+        self.client.post("/trip-report", data=LEADER)
         self.sign_in("sam@example.org", "leader-password-2")
         with self.client.session_transaction() as session:
             self.assertNotIn("draft_id", session)
 
     def test_disabled_account_loses_access_at_once(self):
         self.sign_in()
-        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/my-reports").status_code, 200)
         with self.app.app_context():
             db.set_active(self.pat_id, False)
         self.assertIn("/sign-in", self.client.get("/").location)
@@ -154,7 +163,7 @@ class SignInTests(AppTestCase):
 
     def test_old_failures_do_not_block(self):
         auth._failures["pat@example.org"] = [time.monotonic() - auth.WINDOW_SECONDS - 5] * auth.MAX_FAILURES
-        self.assertTrue(self.sign_in().location.endswith("/"))
+        self.assertTrue(self.sign_in().location.endswith("/my-reports"))
 
     def test_sign_in_needs_the_csrf_token_when_checks_are_on(self):
         app = create_app({"TESTING": True, "SECRET_KEY": "x", "DATABASE": self.app.config["DATABASE"]})
@@ -179,7 +188,7 @@ class ChangePasswordTests(AppTestCase):
         self.assertIn("Password saved.", self.change())
         other = self.app.test_client()
         self.assertIn("not correct", self.sign_in(client=other).get_data(as_text=True))
-        self.assertTrue(self.sign_in(password="a-new-password-1", client=other).location.endswith("/"))
+        self.assertTrue(self.sign_in(password="a-new-password-1", client=other).location.endswith("/my-reports"))
 
     def test_mistakes_are_refused(self):
         self.sign_in()
@@ -187,7 +196,7 @@ class ChangePasswordTests(AppTestCase):
         self.assertIn("do not match", self.change(again="something-else-1"))
         self.assertIn("12 characters or more", self.change(new="short", again="short"))
         other = self.app.test_client()
-        self.assertTrue(self.sign_in(client=other).location.endswith("/"))  # the old password still works
+        self.assertTrue(self.sign_in(client=other).location.endswith("/my-reports"))  # the old password still works
 
     def test_page_needs_sign_in(self):
         self.assertIn("/sign-in", self.client.post("/account/password", data={}).location)
@@ -199,59 +208,157 @@ class ReportTests(AppTestCase):
         self.sign_in()
 
     def test_first_page_starts_with_the_account_details(self):
-        page = self.client.get("/").get_data(as_text=True)
+        page = self.client.get("/trip-report").get_data(as_text=True)
         self.assertIn('value="pat@example.org"', page)
         self.assertIn('value="Pat Rivera"', page)
 
     def test_full_report(self):
-        self.assertIn("/details", self.client.post("/", data=LEADER).location)
-        self.assertIn("/review", self.client.post("/details", data=DETAILS).location)
-        self.assertIn("/done", self.client.post("/review").location)
-        self.client.post("/review")  # a double click must not make a second report
+        self.assertIn("/trip-report/details", self.client.post("/trip-report", data=LEADER).location)
+        self.assertIn("/trip-report/review", self.client.post("/trip-report/details", data=DETAILS).location)
+        self.assertIn("/trip-report/done", self.client.post("/trip-report/review").location)
+        self.client.post("/trip-report/review")  # a double click must not make a second report
         [report] = self.reports()
         self.assertEqual(report["data"]["participants"], "6")
         self.assertEqual(report["user_id"], self.pat_id)
         self.assertNotIn("paddling_class", report["data"])
-        self.assertIn(report["record_id"], self.client.get("/done").get_data(as_text=True))
+        self.assertIn(report["record_id"], self.client.get("/trip-report/done").get_data(as_text=True))
+
+    def test_review_groups_answers_in_sections(self):
+        self.client.post("/trip-report", data=LEADER)
+        self.client.post("/trip-report/details", data=DETAILS)
+        page = self.client.get("/trip-report/review").get_data(as_text=True)
+        leader, details = page.split('id="sec-details"')
+        self.assertIn('href="/trip-report"', leader)  # Edit link for the leader section
+        self.assertIn("Activity leader name", leader)
+        self.assertNotIn("Number of participants", leader)
+        self.assertIn('href="/trip-report/details"', details)
+        self.assertIn("Number of participants", details)
+
+    def test_canceled_review_has_no_details_section(self):
+        self.client.post("/trip-report", data=LEADER | {"canceled": "Yes"})
+        page = self.client.get("/trip-report/review").get_data(as_text=True)
+        self.assertIn('id="sec-leader"', page)
+        self.assertNotIn('id="sec-details"', page)
+
+    def test_fixed_distance_keeps_only_the_guideline_choice(self):
+        self.client.post("/trip-report", data=LEADER)
+        page = self.client.post("/trip-report/details", data=DETAILS | {"distance_type": "Fixed"}).get_data(as_text=True)
+        self.assertIn("Select a distance from the guidelines.", page)
+        fixed = DETAILS | {"distance_type": "Fixed", "distance_choice": "[Distance A]"}
+        self.assertIn("/trip-report/review", self.client.post("/trip-report/details", data=fixed).location)
+        self.client.post("/trip-report/review")
+        data = self.reports()[0]["data"]
+        self.assertEqual((data["distance_type"], data["distance_choice"]), ("Fixed", "[Distance A]"))
+        self.assertNotIn("distance", data)  # the typed miles are not kept
+
+    def test_custom_distance_needs_the_miles(self):
+        self.client.post("/trip-report", data=LEADER)
+        page = self.client.post("/trip-report/details", data=DETAILS | {"distance": ""}).get_data(as_text=True)
+        self.assertIn("Enter the distance in miles.", page)
+        page = self.client.post("/trip-report/details", data=DETAILS | {"distance_type": ""}).get_data(as_text=True)
+        self.assertIn("Select how you want to give the distance.", page)
+
+    def test_save_draft_stays_on_the_page_without_errors(self):
+        self.client.post("/trip-report", data=LEADER)
+        reply = self.client.post("/trip-report/details", data=DETAILS | {"participants": "1", "action": "save"})
+        self.assertIn("/trip-report/details?saved=1", reply.location)
+        page = self.client.get(reply.location).get_data(as_text=True)
+        self.assertIn("Draft saved", page)
+        self.assertIn('value="1"', page)
+        self.assertNotIn("error-summary", page)
+
+    def test_clear_form_asks_first(self):
+        self.client.post("/trip-report", data=LEADER)
+        reply = self.client.post("/trip-report/details", data=DETAILS | {"action": "clear"})
+        self.assertIn("/trip-report/clear?step=details", reply.location)
+        page = self.client.get(reply.location).get_data(as_text=True)
+        self.assertIn("Clear the Activity details page", page)
+        self.assertIn("Delete draft", page)
+        self.assertIn("deletes the draft “Ridge hike” and all its answers", page)
+        self.assertIn("Good day.", self.client.get("/trip-report/details").get_data(as_text=True))  # nothing cleared yet
+
+    def test_clear_one_page_keeps_the_other_answers(self):
+        self.client.post("/trip-report", data=LEADER | {"email": "other@example.org"})
+        self.client.post("/trip-report/details", data=DETAILS)
+        self.client.post("/trip-report/clear", data={"step": "details", "choice": "page"})
+        self.assertNotIn("Good day.", self.client.get("/trip-report/details").get_data(as_text=True))
+        self.assertIn("Ridge hike", self.client.get("/trip-report").get_data(as_text=True))
+        self.client.post("/trip-report/clear", data={"step": "leader", "choice": "page"})
+        page = self.client.get("/trip-report").get_data(as_text=True)
+        self.assertNotIn("Ridge hike", page)
+        self.assertIn('value="pat@example.org"', page)  # the account email comes back
+
+    def test_delete_draft_from_the_form(self):
+        self.client.post("/trip-report", data=LEADER)
+        self.client.post("/trip-report/details", data=DETAILS)
+        reply = self.client.post("/trip-report/clear", data={"step": "details", "choice": "delete"})
+        self.assertIn("/my-reports?deleted=1", reply.location)
+        self.assertIn("Draft deleted.", self.client.get(reply.location).get_data(as_text=True))
+        self.assertNotIn("Ridge hike", self.client.get("/trip-report").get_data(as_text=True))
+        self.assertTrue(self.client.get("/trip-report/details").location.endswith("/trip-report"))  # no draft now
+
+    def test_save_state_is_in_the_action_bar(self):
+        page = self.client.get("/trip-report").get_data(as_text=True)
+        header, rest = page.split("</header>")
+        self.assertNotIn('id="save-state"', header)
+        self.assertIn('id="save-state"', rest.split('class="action-bar"')[1])
+
+    def test_header_shows_the_role(self):
+        page = self.client.get("/trip-report").get_data(as_text=True)
+        self.assertIn("Activity leader", page)
+        self.assertNotIn("Admin tools", page)  # leaders do not see the admin navigation
+
+    def test_admin_navigation_marks_the_current_area(self):
+        self.client.post("/sign-out")
+        self.sign_in_admin()
+        form = self.client.get("/trip-report").get_data(as_text=True)
+        self.assertIn("Admin tools", form)
+        self.assertIn('href="/trip-report" aria-current="page"', form)
+        mine = self.client.get("/my-reports").get_data(as_text=True)
+        self.assertIn('href="/my-reports" aria-current="page"', mine)
+        self.assertNotIn('href="/trip-report" aria-current="page"', mine)
+        users = self.client.get("/users").get_data(as_text=True)
+        self.assertIn('href="/users" aria-current="page"', users)
+        self.assertNotIn('href="/trip-report" aria-current="page"', users)
 
     def test_paddling_report(self):
-        self.client.post("/", data=LEADER)
+        self.client.post("/trip-report", data=LEADER)
         paddling = DETAILS | {"committee": "Paddling", "paddling_class": "[Class A]", "pace": "", "terrain": ""}
-        self.client.post("/details", data=paddling)
-        self.client.post("/review")
+        self.client.post("/trip-report/details", data=paddling)
+        self.client.post("/trip-report/review")
         self.assertNotIn("pace", self.reports()[0]["data"])
 
     def test_canceled_activity_skips_details(self):
-        self.assertIn("/review", self.client.post("/", data=LEADER | {"canceled": "Yes"}).location)
-        self.assertIn("/done", self.client.post("/review").location)
+        self.assertIn("/trip-report/review", self.client.post("/trip-report", data=LEADER | {"canceled": "Yes"}).location)
+        self.assertIn("/trip-report/done", self.client.post("/trip-report/review").location)
         self.assertNotIn("report", self.reports()[0]["data"])
 
     def test_bad_answers_show_errors(self):
-        page = self.client.post("/", data=LEADER | {"start_date": "2026-11-14"}).get_data(as_text=True)
+        page = self.client.post("/trip-report", data=LEADER | {"start_date": "2026-11-14"}).get_data(as_text=True)
         self.assertIn("Enter the date as MM/DD/YYYY.", page)
-        self.client.post("/", data=LEADER)
+        self.client.post("/trip-report", data=LEADER)
         bad = DETAILS | {"participants": "1", "region": "Other", "distance": "2.45"}
-        page = self.client.post("/details", data=bad).get_data(as_text=True)
+        page = self.client.post("/trip-report/details", data=bad).get_data(as_text=True)
         self.assertIn("2 or more", page)
         self.assertIn("Enter the correct region.", page)
         self.assertIn("one decimal", page)
 
     def test_review_cannot_skip_details(self):
-        self.client.post("/", data=LEADER)
-        self.assertIn("/details", self.client.post("/review").location)
+        self.client.post("/trip-report", data=LEADER)
+        self.assertIn("/trip-report/details", self.client.post("/trip-report/review").location)
         self.assertEqual(self.reports(), [])
 
     def test_a_draft_belongs_to_one_account(self):
-        self.client.post("/", data=LEADER)
+        self.client.post("/trip-report", data=LEADER)
         with self.client.session_transaction() as session:
             pat_draft = session["draft_id"]
         sam = self.app.test_client()
         self.sign_in("sam@example.org", "leader-password-2", sam)
         with sam.session_transaction() as session:  # Sam tries to use Pat's draft
             session["draft_id"] = pat_draft
-        self.assertTrue(sam.get("/details").location.endswith("/"))  # no draft for Sam: back to step 1
-        self.assertNotIn("pat@example.org", sam.get("/").get_data(as_text=True))
-        sam.post("/review")
+        self.assertTrue(sam.get("/trip-report/details").location.endswith("/trip-report"))  # no draft for Sam: back to step 1
+        self.assertNotIn("pat@example.org", sam.get("/trip-report").get_data(as_text=True))
+        sam.post("/trip-report/review")
         self.assertEqual(self.reports(), [])
         with self.app.app_context():
             self.assertEqual(db.get(pat_draft)["status"], "draft")
@@ -264,7 +371,90 @@ class ReportTests(AppTestCase):
         self.sign_in("sam@example.org", "leader-password-2", sam)
         with sam.session_transaction() as session:
             session["done_id"] = done_id
-        self.assertNotIn("REC-", sam.get("/done", follow_redirects=True).get_data(as_text=True))
+        self.assertNotIn("REC-", sam.get("/trip-report/done", follow_redirects=True).get_data(as_text=True))
+
+
+class MyReportsTests(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        self.sign_in()
+
+    def draft_ids(self):
+        return [report["id"] for report in self.all_reports() if report["status"] == "draft"]
+
+    def all_reports(self):
+        with self.app.app_context():
+            return db.reports_for_user(self.pat_id)
+
+    def test_home_goes_to_my_reports(self):
+        self.assertTrue(self.client.get("/").location.endswith("/my-reports"))
+        page = self.client.get("/trip-report").get_data(as_text=True)
+        self.assertIn('data-autosave="/trip-report/autosave"', page)
+        self.assertIn('data-check="/trip-report/check"', page)
+
+    def test_lists_drafts_and_submitted_reports(self):
+        self.client.post("/trip-report", data=LEADER)
+        self.client.post("/trip-report/details", data=DETAILS)
+        self.client.post("/trip-report/review")
+        self.client.post("/trip-report/new")
+        self.client.post("/trip-report", data=LEADER | {"title": "River paddle"})
+        page = self.client.get("/my-reports").get_data(as_text=True)
+        drafts, submitted = page.split('id="sec-submitted"')
+        self.assertIn("River paddle", drafts)
+        self.assertIn("Open now", drafts)
+        self.assertIn("Ridge hike", submitted)
+        self.assertIn("REC-", submitted)
+
+    def test_draft_comes_back_after_a_new_sign_in(self):
+        self.client.post("/trip-report", data=LEADER)
+        [draft_id] = self.draft_ids()
+        self.client.post("/sign-out")
+        self.sign_in()
+        page = self.client.get("/trip-report").get_data(as_text=True)
+        self.assertNotIn("Ridge hike", page)
+        self.assertIn("You have saved drafts", page)
+        self.assertTrue(self.client.post(f"/my-reports/{draft_id}/continue").location.endswith("/trip-report"))
+        self.assertIn("Ridge hike", self.client.get("/trip-report").get_data(as_text=True))
+
+    def test_delete_draft(self):
+        self.client.post("/trip-report", data=LEADER)
+        [draft_id] = self.draft_ids()
+        reply = self.client.post(f"/my-reports/{draft_id}/delete")
+        self.assertIn("deleted=1", reply.location)
+        self.assertEqual(self.draft_ids(), [])
+        self.assertIn("Draft deleted.", self.client.get(reply.location).get_data(as_text=True))
+        self.assertNotIn("Ridge hike", self.client.get("/trip-report").get_data(as_text=True))  # the open draft is gone
+
+    def test_submitted_report_cannot_be_deleted_or_continued(self):
+        self.client.post("/trip-report", data=LEADER)
+        self.client.post("/trip-report/details", data=DETAILS)
+        self.client.post("/trip-report/review")
+        [report] = self.all_reports()
+        self.assertEqual(self.client.post(f"/my-reports/{report['id']}/delete").status_code, 404)
+        self.assertEqual(self.client.post(f"/my-reports/{report['id']}/continue").status_code, 404)
+        page = self.client.get(f"/my-reports/{report['id']}").get_data(as_text=True)
+        self.assertIn("Back to my reports", page)
+        self.assertIn("Good day.", page)
+
+    def test_other_leaders_reports_are_private(self):
+        self.client.post("/trip-report", data=LEADER)
+        [draft_id] = self.draft_ids()
+        sam = self.app.test_client()
+        self.sign_in("sam@example.org", "leader-password-2", sam)
+        self.assertNotIn("Ridge hike", sam.get("/my-reports").get_data(as_text=True))
+        self.assertEqual(sam.post(f"/my-reports/{draft_id}/continue").status_code, 404)
+        self.assertEqual(sam.post(f"/my-reports/{draft_id}/delete").status_code, 404)
+        self.assertEqual(self.draft_ids(), [draft_id])
+
+    def test_delete_from_the_form_removes_the_draft(self):
+        self.client.post("/trip-report", data=LEADER)
+        self.client.post("/trip-report/clear", data={"step": "leader", "choice": "delete"})
+        self.assertEqual(self.all_reports(), [])
+
+    def test_times_show_in_local_time(self):
+        show = self.app.jinja_env.filters["local_time"]
+        self.assertEqual(show("2026-12-22T01:30:00+00:00"), "12/21/2026 8:30 PM")
+        self.assertEqual(show(None), "—")
 
 
 class AdminTests(AppTestCase):
@@ -284,8 +474,8 @@ class AdminTests(AppTestCase):
 
     def test_report_list_and_csv(self):
         self.sign_in()
-        self.client.post("/", data=LEADER | {"title": "=1+1", "canceled": "Yes"})
-        self.client.post("/review")
+        self.client.post("/trip-report", data=LEADER | {"title": "=1+1", "canceled": "Yes"})
+        self.client.post("/trip-report/review")
         admin = self.app.test_client()
         self.sign_in_admin_on(admin)
         self.assertIn("P. Rivera", admin.get("/reports/").get_data(as_text=True))
@@ -309,7 +499,7 @@ class AdminTests(AppTestCase):
         self.assertEqual((user["role"], user["active"]), ("leader", 1))
         self.assertNotIn(password, user["password_hash"])
         newcomer = self.app.test_client()
-        self.assertTrue(self.sign_in("new@example.org", password, newcomer).location.endswith("/"))
+        self.assertTrue(self.sign_in("new@example.org", password, newcomer).location.endswith("/my-reports"))
 
     def test_admin_adds_an_admin(self):
         self.sign_in_admin()
@@ -332,7 +522,7 @@ class AdminTests(AppTestCase):
         [password] = PASSWORD_PATTERN.findall(page)
         other = self.app.test_client()
         self.assertIn("not correct", self.sign_in(client=other).get_data(as_text=True))
-        self.assertTrue(self.sign_in(password=password, client=other).location.endswith("/"))
+        self.assertTrue(self.sign_in(password=password, client=other).location.endswith("/my-reports"))
 
     def test_admin_disables_and_enables(self):
         self.sign_in_admin()
@@ -340,7 +530,7 @@ class AdminTests(AppTestCase):
         other = self.app.test_client()
         self.assertIn("not correct", self.sign_in(client=other).get_data(as_text=True))
         self.client.post(f"/users/{self.pat_id}/active", data={"active": "1"})
-        self.assertTrue(self.sign_in(client=other).location.endswith("/"))
+        self.assertTrue(self.sign_in(client=other).location.endswith("/my-reports"))
 
     def test_admin_cannot_disable_self(self):
         self.sign_in_admin()
@@ -400,7 +590,7 @@ class SetupTests(AppTestCase):
     def test_set_password_command(self):
         run = self.app.test_cli_runner().invoke
         run(args=["set-password", "--email", "pat@example.org"], input="brand-new-password\nbrand-new-password\n")
-        self.assertTrue(self.sign_in(password="brand-new-password").location.endswith("/"))
+        self.assertTrue(self.sign_in(password="brand-new-password").location.endswith("/my-reports"))
         missing = run(
             args=["set-password", "--email", "who@example.org"], input="brand-new-password\nbrand-new-password\n"
         )

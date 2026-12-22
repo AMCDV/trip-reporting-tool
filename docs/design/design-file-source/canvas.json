@@ -1,40 +1,147 @@
 {
-  "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-12-11T22:40:00Z" },
-  "title": "AMC data entry design library",
-  "launch": { "view": "canvas" },
-  "pages": [],
-  "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 3360, "title": "01 Overview and color", "expand": "fill" },
-    "Type-Spacing.dc.html": { "x": 1360, "y": 0, "w": 1280, "h": 3260, "title": "02 Type, space and layout", "expand": "fill" },
-    "Form-Controls.dc.html": { "x": 2720, "y": 0, "w": 1280, "h": 2520, "title": "03 Buttons and form controls", "expand": "fill" },
-    "Feedback-Data.dc.html": { "x": 0, "y": 3480, "w": 1280, "h": 2260, "title": "04 Feedback and data display", "expand": "fill" },
-    "Pattern-Form.dc.html": { "x": 1360, "y": 3480, "w": 1280, "h": 1870, "title": "05 Pattern: record entry form", "expand": "fill" },
-    "Guidelines.dc.html": { "x": 2720, "y": 3480, "w": 1280, "h": 2800, "title": "06 Writing and accessibility", "expand": "fill" },
-    "Report-1-Leader.dc.html": { "x": 0, "y": 6700, "w": 1280, "h": 1030, "title": "Report 1 Leader and activity", "expand": "fill", "is_interactive": true },
-    "Report-2-Details.dc.html": { "x": 1360, "y": 6700, "w": 1280, "h": 1470, "title": "Report 2 Activity details", "expand": "fill", "is_interactive": true },
-    "Report-3-Paddling.dc.html": { "x": 2720, "y": 6700, "w": 1280, "h": 1080, "title": "Report 3 Paddling variant", "expand": "fill", "is_interactive": true },
-    "Report-4-Review.dc.html": { "x": 0, "y": 8290, "w": 1280, "h": 1190, "title": "Report 4 Review and submit", "expand": "fill", "is_interactive": true },
-    "Report-5-Done.dc.html": { "x": 1360, "y": 8290, "w": 1280, "h": 1160, "title": "Report 5 Email roster and waiver", "expand": "fill", "is_interactive": true },
-    "Report-6-Phone.dc.html": { "x": 2720, "y": 8290, "w": 390, "h": 1560, "title": "Report 6 Phone view", "expand": "fill", "is_interactive": true }
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T22:40:00Z"
+ },
+ "title": "AMC data entry design library",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 3770,
+   "title": "01 Overview and color",
+   "expand": "fill"
   },
-  "order": [
-    "Main.dc.html",
-    "Type-Spacing.dc.html",
-    "Form-Controls.dc.html",
-    "Feedback-Data.dc.html",
-    "Pattern-Form.dc.html",
-    "Guidelines.dc.html",
-    "Report-1-Leader.dc.html",
-    "Report-2-Details.dc.html",
-    "Report-3-Paddling.dc.html",
-    "Report-4-Review.dc.html",
-    "Report-5-Done.dc.html",
-    "Report-6-Phone.dc.html"
-  ],
-  "notes": {
-    "t1": { "x": 0, "y": -300, "text": "AMC data entry design library", "kind": "title1", "maxW": 4000 },
-    "t2": { "x": 0, "y": 6400, "text": "AMC-DV activity report mockup", "kind": "title1", "maxW": 4000 }
+  "Type-Spacing.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 3390,
+   "title": "02 Type, space and layout",
+   "expand": "fill"
   },
-  "designSystems": []
+  "Form-Controls.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 2590,
+   "title": "03 Buttons and form controls",
+   "expand": "fill"
+  },
+  "Feedback-Data.dc.html": {
+   "x": 0,
+   "y": 3890,
+   "w": 1280,
+   "h": 2680,
+   "title": "04 Feedback and data display",
+   "expand": "fill"
+  },
+  "Pattern-Form.dc.html": {
+   "x": 1360,
+   "y": 3890,
+   "w": 1280,
+   "h": 1990,
+   "title": "05 Pattern: record entry form",
+   "expand": "fill"
+  },
+  "Guidelines.dc.html": {
+   "x": 2720,
+   "y": 3890,
+   "w": 1280,
+   "h": 2850,
+   "title": "06 Writing and accessibility",
+   "expand": "fill"
+  },
+  "Report-1-Leader.dc.html": {
+   "x": 0,
+   "y": 7260,
+   "w": 1280,
+   "h": 1120,
+   "title": "Report 1 Leader and activity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Report-2-Details.dc.html": {
+   "x": 1360,
+   "y": 7260,
+   "w": 1280,
+   "h": 1800,
+   "title": "Report 2 Activity details",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Report-3-Paddling.dc.html": {
+   "x": 2720,
+   "y": 7260,
+   "w": 1280,
+   "h": 1370,
+   "title": "Report 3 Paddling variant",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Report-4-Review.dc.html": {
+   "x": 0,
+   "y": 9180,
+   "w": 1280,
+   "h": 1070,
+   "title": "Report 4 Review and submit",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Report-5-Done.dc.html": {
+   "x": 1360,
+   "y": 9180,
+   "w": 1280,
+   "h": 1190,
+   "title": "Report 5 Email roster and waiver",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Report-6-Phone.dc.html": {
+   "x": 2720,
+   "y": 9180,
+   "w": 390,
+   "h": 1790,
+   "title": "Report 6 Phone view",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Type-Spacing.dc.html",
+  "Form-Controls.dc.html",
+  "Feedback-Data.dc.html",
+  "Pattern-Form.dc.html",
+  "Guidelines.dc.html",
+  "Report-1-Leader.dc.html",
+  "Report-2-Details.dc.html",
+  "Report-3-Paddling.dc.html",
+  "Report-4-Review.dc.html",
+  "Report-5-Done.dc.html",
+  "Report-6-Phone.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "AMC data entry design library",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "t2": {
+   "x": 0,
+   "y": 6960,
+   "text": "AMC-DV activity report mockup",
+   "kind": "title1",
+   "maxW": 4000
+  }
+ },
+ "designSystems": []
 }

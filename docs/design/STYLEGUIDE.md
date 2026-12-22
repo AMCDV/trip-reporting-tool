@@ -1,8 +1,8 @@
 # AMC data entry style guide
 
-Version 1.0. This guide applies to data entry tools for AMC staff and volunteers.
+Version 1.2. This guide applies to data entry tools for AMC staff and volunteers.
 
-**Status of the source.** The three core colors come from public AMC brand information. Fonts and support colors are proposals. Confirm them with AMC brand staff before release.
+**Status of the source.** The core colors and lime were sampled from screenshots of outdoors.org. Gelica and Benton Sans are the fonts in the 2025 Year in Review. The support colors are proposals. Confirm them with AMC brand staff before release.
 
 **How to use this guide.** Each rule has an ID. Use the ID in review comments and in `CHECKLIST.md`. Use the values in `tokens/tokens.css` and `tokens/tokens.json`. Do not type color, size, or font values by hand.
 
@@ -12,31 +12,35 @@ Version 1.0. This guide applies to data entry tools for AMC staff and volunteers
 2. **Be fast for experts.** Let users do each task with the keyboard.
 3. **Show every state.** Show if data is saved, unsaved, or in error.
 4. **Protect the work.** Save drafts often. Ask for confirmation before data is deleted.
-5. **Look like AMC.** Use olive, gold, and bone. Use sturdy type and calm, plain words.
+5. **Look like AMC.** Use olive, gold, and bone. Use soft serif headings and calm, plain words.
 
 ## 2. Color rules
 
 | ID | Rule |
 |---|---|
 | COL-01 | Use only colors from `tokens.css`. |
-| COL-02 | Body text uses Olive 900 on White, Bone 50, or Bone 200. |
+| COL-02 | Body text uses Olive 900 on White, Bone 200, or Bone 50. |
 | COL-03 | Text contrast is 4.5 : 1 or more. Large text (24 px and up) is 3 : 1 or more. Use the pairs in `tokens.json` > `approved-text-pairs`. |
 | COL-04 | Never use Gold 500 as text on a light background. Use Gold 700. |
 | COL-05 | Control borders have 3 : 1 contrast or more. Use `--amc-border`. |
 | COL-06 | Never use color alone to show a status. Add an icon and a word. |
-| COL-07 | Use olive for actions. Use gold for emphasis and selection. |
+| COL-07 | Use olive for the main action. Use lime for a second-level action. Use gold for the one top call to action, emphasis, and selection. |
 | COL-08 | Colors that must be told apart differ in lightness, not only in hue. |
+| COL-09 | The page background is Bone 200. Cards, fields, and tables are White. |
+| COL-10 | Use only Olive 900 text on Lime 500. |
+| COL-11 | On Olive 900 sections, headings are Gold 500. Body text is Bone 50. Do not put form fields in these sections. The body of a form section is White, so its fields are correct. |
 
 ## 3. Type rules
 
 | ID | Rule |
 |---|---|
-| TYP-01 | Headings use Barlow Condensed 700. Body text uses Barlow. Data uses IBM Plex Mono. |
+| TYP-01 | Page, section, and item headings use Gelica 600 (stand-in: Young Serif). Body text uses Benton Sans (stand-in: Libre Franklin). Data uses IBM Plex Mono. |
 | TYP-02 | Use the type scale in `tokens.json`. Do not use text smaller than 14 px. |
 | TYP-03 | Align numbers to the right in tables. Use tabular figures. |
 | TYP-04 | Use sentence case for labels, buttons, and titles. Do not use all capital letters for more than three words. |
 | TYP-05 | Keep a line of text under 75 characters. |
 | TYP-06 | Show record IDs, codes, and coordinates in the mono font. |
+| TYP-07 | Titles on olive bands and bars use the body font: 20 px for bands, 16 px for expanding sections. |
 
 ## 4. Space and layout rules
 
@@ -49,6 +53,13 @@ Version 1.0. This guide applies to data entry tools for AMC staff and volunteers
 | LAY-05 | Under 640 px: one column, steps become a drop-down, summary moves below the form. |
 | LAY-06 | The action bar stays in view. The main action is on the right. |
 | LAY-07 | Wide tables scroll sideways inside their own box. |
+| LAY-08 | The header bar is Bone 300 with Olive 900 text. |
+| LAY-09 | Put the Delaware Valley Chapter badge at the left of the header bar. Use 52 px (48 px under 640 px). Alt text: “AMC Delaware Valley Chapter”. Do not recolor or stretch it. |
+| LAY-10 | Cards have square corners and no border. |
+| LAY-11 | Group related fields in a form section: an Olive 900 band, a Gold 500 title, and a White body. |
+| LAY-12 | Show read-only values with a bold label above each value. Use one to three columns. |
+| LAY-13 | Use an expanding section for help that not all users need. Use `details` and `summary`. Never hide an error or a required field in it. |
+| LAY-14 | On an olive band, the focus ring is a 2 px olive gap and a 3 px gold ring. |
 
 ## 5. Control rules
 

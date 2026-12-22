@@ -42,7 +42,8 @@ def one_report(report_id):
     if not report or report["status"] != "submitted":
         abort(404)
     return render_template(
-        "report.html", report=report, data=report["data"], names=list(report["data"]), labels=fields.LABELS
+        "report.html", report=report, data=report["data"], names=list(report["data"]), labels=fields.LABELS,
+        back_url=url_for("admin.report_list"), back_text="Back to all reports",
     )
 
 

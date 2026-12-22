@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% import "macros.html" as f %}
 {% block title %}Report saved{% endblock %}
 {% block content %}
   <h1>{% if data.canceled == "Yes" %}Cancellation saved{% else %}Email your roster and waiver{% endif %}</h1>
@@ -7,17 +8,21 @@
   </p>
   {% if data.canceled != "Yes" %}
     <p>Your report is not complete until you send these files.</p>
-    <ol>
-      <li>Scan the waiver and roster. Use PDF or image files.</li>
-      <li>Attach the files to an email.</li>
-      <li>Send the email to <strong>{{ roster_email }}</strong>.</li>
-      <li>Use this subject: <strong>{{ data.title }}</strong></li>
-    </ol>
-    <p><a class="button accent"
-          href="mailto:{{ roster_email }}?subject={{ data.title | urlencode }}">Open email</a></p>
+    {% call f.section("sec-email", "Send one email") %}
+      <ol>
+        <li>Scan the waiver and roster. Use PDF or image files.</li>
+        <li>Attach the files to an email.</li>
+        <li>Send the email to <strong>{{ roster_email }}</strong>.</li>
+        <li>Use this subject: <strong>{{ data.title }}</strong></li>
+      </ol>
+      <p>
+        <a class="button primary"
+           href="mailto:{{ roster_email }}?subject={{ data.title | urlencode }}">Open email</a>
+      </p>
+    {% endcall %}
   {% endif %}
   <form method="post" action="{{ url_for('report.new') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button class="secondary" type="submit">Start a new report</button>
+    <button class="lime" type="submit">Start a new report</button>
   </form>
 {% endblock %}

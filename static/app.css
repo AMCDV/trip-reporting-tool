@@ -10,15 +10,16 @@ html {
 } /* keeps focused fields above the action bar */
 body {
     margin: 0;
-    background: var(--amc-bone-50);
-    color: var(--amc-olive-900);
+    background: var(--amc-page-bg);
+    color: var(--amc-text);
     font: 400 16px/24px var(--amc-font-body);
     overflow-wrap: anywhere;
 }
 h1,
 h2 {
     font-family: var(--amc-font-heading);
-    font-weight: 700;
+    font-weight: 600;
+    font-synthesis: none;
 }
 h1 {
     font-size: 44px;
@@ -48,13 +49,16 @@ a {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 12px 16px;
-    background: var(--amc-olive-900);
-    color: var(--amc-bone-50);
+    gap: 8px 20px;
+    min-height: 64px;
+    padding: 12px 20px;
+    background: var(--amc-header-bg);
+    color: var(--amc-text);
+    border-bottom: 1px solid var(--amc-border-soft);
 }
 .app-name {
-    font: 700 24px/28px var(--amc-font-heading);
+    font: 600 22px/28px var(--amc-font-heading);
+    font-synthesis: none;
 }
 
 .brand {
@@ -63,8 +67,15 @@ a {
     gap: 12px;
 }
 .brand img {
-    height: 32px;
-    width: auto;
+    display: block;
+    width: 52px;
+    height: 52px;
+}
+@media (max-width: 639px) {
+    .brand img {
+        width: 48px;
+        height: 48px;
+    }
 }
 
 /* Page layout: one column on small screens */
@@ -88,6 +99,11 @@ a {
     max-width: 720px;
     width: 100%;
 }
+.steps {
+    background: var(--amc-surface);
+    padding: 8px 12px;
+    align-self: start;
+}
 .steps ol {
     margin: 8px 0 0;
     padding-left: 24px;
@@ -100,13 +116,13 @@ a {
     font-weight: 600;
 }
 .steps summary {
-    min-height: var(--amc-control);
+    min-height: var(--amc-control-height);
     padding: 10px 0;
     font-weight: 600;
     cursor: pointer;
 }
 .summary {
-    background: var(--amc-bone-200);
+    background: var(--amc-surface);
     border-radius: var(--amc-radius-card);
     padding: 16px;
     align-self: start;
@@ -114,13 +130,8 @@ a {
 .summary dd {
     margin: 0 0 12px;
 }
-.summary dt,
-.answers dt {
-    font: 600 15px/20px var(--amc-font-body);
-    color: var(--amc-ink-2);
-}
 .summary dt {
-    color: var(--amc-olive-900);
+    font: 600 15px/20px var(--amc-font-body);
 }
 @media (min-width: 640px) {
     .steps summary {
@@ -156,7 +167,7 @@ input,
 select,
 textarea {
     width: 100%;
-    min-height: var(--amc-control);
+    min-height: var(--amc-control-height);
     padding: 8px 12px;
     font: inherit;
     color: inherit;
@@ -174,10 +185,14 @@ textarea {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: var(--amc-control);
-    min-width: var(--amc-control);
+    min-height: var(--amc-control-height);
+    min-width: var(--amc-control-height);
     margin-right: 24px;
     font-weight: 400;
+}
+.radio.stacked {
+    display: flex;
+    margin-right: 0;
 }
 .radio input {
     width: 20px;
@@ -204,8 +219,8 @@ button,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: var(--amc-control);
-    min-width: var(--amc-control);
+    min-height: var(--amc-control-height);
+    min-width: var(--amc-control-height);
     padding: 8px 20px;
     font: 600 16px/24px var(--amc-font-body);
     cursor: pointer;
@@ -235,21 +250,45 @@ button,
 .accent:hover {
     background: var(--amc-gold-hover);
 }
+.lime {
+    background: var(--amc-secondary-action);
+    color: var(--amc-text);
+    border-color: var(--amc-secondary-action);
+}
+.lime:hover {
+    background: var(--amc-lime-hover);
+}
+.danger {
+    background: var(--amc-error);
+    color: var(--amc-white);
+    border-color: var(--amc-error);
+}
+.danger:hover {
+    background: var(--amc-error-text);
+}
+.link-button {
+    padding: 8px 10px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--amc-link);
+    text-decoration: underline;
+}
 .action-bar {
     position: sticky;
     bottom: 0;
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 12px;
     padding: 16px 0;
-    background: var(--amc-bone-50);
-    border-top: 1px solid var(--amc-border-soft);
+    background: var(--amc-page-bg);
+    border-top: 1px solid var(--amc-border);
 }
 
 /* Messages */
 .alert {
     padding: 12px 16px;
-    border-radius: var(--amc-radius-card);
+    border-radius: var(--amc-radius-field);
     border: 1px solid currentColor;
 }
 .alert-error {
@@ -268,10 +307,6 @@ button,
     background: var(--amc-info-bg);
     color: var(--amc-info-text);
 }
-.answers dd {
-    margin: 0 0 16px;
-    white-space: pre-wrap;
-}
 
 /* Staff table */
 .toolbar {
@@ -284,7 +319,6 @@ button,
     overflow: auto;
     max-height: 70vh;
     background: var(--amc-white);
-    border: 1px solid var(--amc-border-soft);
 }
 table {
     width: 100%;
@@ -325,16 +359,72 @@ tbody tr:hover {
 .account a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--amc-control);
+    min-height: var(--amc-control-height);
     padding: 0 4px;
-    color: var(--amc-bone-50);
+    color: var(--amc-text);
 }
 .account form {
     margin: 0;
 }
-.app-bar a:focus-visible,
-.app-bar button:focus-visible {
-    box-shadow: 0 0 0 3px var(--amc-gold-500);
+.role {
+    font-weight: 600;
+}
+
+/* Admin navigation: the report form apart from the admin tools */
+.main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    padding: 0 20px;
+    background: var(--amc-surface);
+    border-bottom: 1px solid var(--amc-border-soft);
+}
+.nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+}
+.nav-admin {
+    padding-left: 32px;
+    border-left: 1px solid var(--amc-border-soft);
+}
+.nav-label {
+    font-size: var(--amc-text-help);
+    font-weight: 600;
+    color: var(--amc-text-secondary);
+}
+.main-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.main-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 8px;
+    border-bottom: 4px solid transparent;
+    color: var(--amc-text);
+    text-decoration: none;
+}
+.main-nav a:hover {
+    text-decoration: underline;
+}
+.main-nav a[aria-current="page"] {
+    font-weight: 600;
+    border-bottom-color: var(--amc-gold-500);
+}
+@media (max-width: 639px) {
+    .nav-admin {
+        width: 100%;
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--amc-border-soft);
+    }
 }
 
 /* Account pages */
@@ -400,7 +490,7 @@ tbody tr:hover {
 }
 .figures div {
     padding: 16px;
-    background: var(--amc-bone-200);
+    background: var(--amc-surface);
     border-radius: var(--amc-radius-card);
 }
 .figures dt {
@@ -408,9 +498,110 @@ tbody tr:hover {
 }
 .figures dd {
     margin: 0;
-    font: 700 32px/35px var(--amc-font-heading);
+    font: 600 32px/35px var(--amc-font-heading);
+    font-synthesis: none;
     font-variant-numeric: tabular-nums;
 }
 .stats table {
     min-width: 480px;
+}
+
+/* Form section: olive band, gold title, white body (LAY-11, TYP-07, LAY-14) */
+.sec {
+    background: var(--amc-surface);
+    margin: 0 0 var(--amc-space-6);
+}
+.sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-height: 56px;
+    padding: 8px 20px;
+    background: var(--amc-olive-900);
+    color: var(--amc-accent);
+}
+.sec-head h2 {
+    margin: 0;
+    font: 600 var(--amc-text-band-title) / 1.4 var(--amc-font-body);
+    color: var(--amc-accent);
+}
+.sec-head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--amc-control-height);
+    color: var(--amc-bone-50);
+}
+.sec-head :focus-visible {
+    box-shadow: 0 0 0 2px var(--amc-olive-900), 0 0 0 5px var(--amc-gold-500);
+}
+.sec-body {
+    padding: 20px;
+}
+.sec-body > :last-child {
+    margin-bottom: 0;
+}
+
+/* Read-only values: bold label above value (LAY-12) */
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 16px 24px;
+    margin: 0;
+    line-height: 1.4;
+}
+.details dt {
+    margin-bottom: 2px;
+    font: 600 var(--amc-text-label) / 20px var(--amc-font-body);
+}
+.details dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+.details .wide {
+    grid-column: 1 / -1;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* "Clear form" and the save status stay at the left of the action bar. The main action is on the right (LAY-06). */
+.save-state {
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+    font-weight: 600;
+}
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.choices form {
+    margin: 0;
+}
+
+/* My reports */
+.my-reports table {
+    min-width: 560px;
+}
+.my-reports td {
+    vertical-align: middle;
+}
+.tag-current {
+    margin-left: 8px;
+    background: var(--amc-gold-100);
+    color: var(--amc-olive-900);
+}
+.danger-text {
+    color: var(--amc-error);
+}
+.section-gap-bottom {
+    margin-bottom: 24px;
 }

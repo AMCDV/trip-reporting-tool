@@ -22,12 +22,17 @@ if (form) {
   let savedChanges = 0;  // value of "changes" at the last good save
   let leavingByButton = false;
 
-  // Show only the questions for the selected committee.
+  // Show only the questions that apply. data-only lists the cases, for example "paddling Custom":
+  // the committee kind, and on standard reports the distance type that the leader selected.
   const committee = document.getElementById("committee");
-  function showCommitteeFields() {
+  function showRelevantFields() {
     const kind = committee.value === "Paddling" ? "paddling" : "standard";
+    const active = [kind];
+    if (kind === "standard") {
+      active.push(form.querySelector("input[name=distance_type]:checked")?.value);
+    }
     for (const field of document.querySelectorAll("[data-only]")) {
-      field.hidden = field.dataset.only !== kind;
+      field.hidden = !field.dataset.only.split(" ").some((name) => active.includes(name));
     }
     const distance = document.getElementById("distance");
     if (kind === "paddling" && !distance.value) {
@@ -35,8 +40,10 @@ if (form) {
     }
   }
   if (committee) {
-    committee.addEventListener("change", showCommitteeFields);
-    showCommitteeFields();
+    form.addEventListener("change", (event) => {
+      if (event.target === committee || event.target.name === "distance_type") showRelevantFields();
+    });
+    showRelevantFields();
   }
 
   form.addEventListener("input", () => {
@@ -49,7 +56,7 @@ if (form) {
     const sending = changes;
     state.textContent = "Saving";
     try {
-      const reply = await fetch("/autosave", { method: "POST", body: new FormData(form), redirect: "error" });
+      const reply = await fetch(form.dataset.autosave, { method: "POST", body: new FormData(form), redirect: "error" });
       if (!reply.ok) throw new Error(reply.status);
       savedChanges = sending;
       state.textContent = changes === sending ? "All changes saved" : "Unsaved changes";
@@ -65,7 +72,7 @@ if (form) {
     const message = document.getElementById(`${name}-error`);
     if (!message || event.target.type === "radio" || !event.target.value) return;
     try {
-      const reply = await fetch("/check", { method: "POST", body: new FormData(form), redirect: "error" });
+      const reply = await fetch(form.dataset.check, { method: "POST", body: new FormData(form), redirect: "error" });
       const errors = await reply.json();
       message.querySelector(".error-text").textContent = errors[name] || "";
       message.hidden = !errors[name];

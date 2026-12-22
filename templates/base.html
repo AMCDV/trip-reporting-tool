@@ -4,8 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Activity report{% endblock %} | AMC-DV</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+    <link rel="icon"
+          href="{{ url_for('static', filename='favicon-32.png') }}"
+          type="image/png"
+          sizes="32x32">
+    <link rel="apple-touch-icon"
+          href="{{ url_for('static', filename='apple-touch-icon.png') }}">
     <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+          href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='tokens.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
@@ -14,18 +21,16 @@
   <body>
       <header class="app-bar">
         <div class="brand">
-        <img src="{{ url_for('static', filename='amc_dv_badge_250x250.png') }}" alt="" height="32">
-        <span class="app-name">AMC-DV activity report</span>
+        <img src="{{ url_for('static', filename='amc_dv_badge_250x250.png') }}" alt="AMC Delaware Valley Chapter" width="52" height="52">
+        <span class="app-name">AMC-DV Trip Reporting Tool</span>
         </div>
-        {% block save_state %}{% endblock %}
         {% if g.user %}
         <nav class="account" aria-label="Account">
-          {% if g.user.role == "admin" %}
-          <a href="{{ url_for('admin.report_list') }}">Staff reports</a>
-          <a href="{{ url_for('admin.statistics') }}">Statistics</a>
-          <a href="{{ url_for('admin.users') }}">Users</a>
+          <span class="role">{% if g.user.role == "admin" %}Admin{% else %}Activity leader{% endif %}</span>
+          {% if g.user.role != "admin" %}
+          <a href="{{ url_for('report.my_reports') }}">My reports</a>
+          <a href="{{ url_for('report.leader') }}">Trip report form</a>
           {% endif %}
-          <a href="{{ url_for('report.leader') }}">Report form</a>
           <a href="{{ url_for('auth.change_password') }}">Change password</a>
           <form method="post" action="{{ url_for('auth.sign_out') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -34,6 +39,32 @@
         </nav>
         {% endif %}
       </header>
+      {% if g.user and g.user.role == "admin" %}
+      {# Admins do two kinds of work. Keep the report form apart from the admin tools. #}
+      {% set admin_links = [
+        ("admin.report_list", "Submitted reports", ["admin.report_list", "admin.one_report"]),
+        ("admin.statistics", "Statistics", ["admin.statistics"]),
+        ("admin.users", "Users", ["admin.users"]),
+      ] %}
+      <nav class="main-nav" aria-label="Main">
+        <div class="nav-group">
+          <span class="nav-label" id="nav-report">Report an activity</span>
+          <ul aria-labelledby="nav-report">
+            {% set my_pages = ["report.my_reports", "report.my_report"] %}
+            <li><a href="{{ url_for('report.leader') }}" {% if request.blueprint == "report" and request.endpoint not in my_pages %}aria-current="page"{% endif %}>Trip report form</a></li>
+            <li><a href="{{ url_for('report.my_reports') }}" {% if request.endpoint in my_pages %}aria-current="page"{% endif %}>My reports</a></li>
+          </ul>
+        </div>
+        <div class="nav-group nav-admin">
+          <span class="nav-label" id="nav-admin">Admin tools</span>
+          <ul aria-labelledby="nav-admin">
+            {% for endpoint, text, current in admin_links %}
+            <li><a href="{{ url_for(endpoint) }}" {% if request.endpoint in current %}aria-current="page"{% endif %}>{{ text }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </nav>
+      {% endif %}
     {% block body %}
       <main class="page">
         {% block content %}{% endblock %}

@@ -8,22 +8,23 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
-h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+body{margin:0;font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;color:#293318;background:#EADFCE}
+h1,h2,h3,h4{font-synthesis:none;font-family:'Gelica','Young Serif',Georgia,serif;margin:0;font-weight:600}
 p{margin:0}
 a{color:#4F6530}a:hover{color:#293318}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
-.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;gap:18px}
 .cap{font-size:14px;line-height:1.5;color:#59604A}
-.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-.btn-p{background:#293318;color:#F8F4EC}
+.btn{height:44px;padding:0 20px;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn-p{background:#293318;color:#F8F4EC}.btn-l{background:#A7B238;color:#293318}
 .btn-p.hov{background:#3E4F26}
 .btn-a{background:#E0BC24;color:#293318}
 .btn-a.hov{background:#C9A512}
+.btn-l.hov{background:#97A130}
 .btn-s{background:#fff;color:#293318;border-color:#293318}
 .btn-s.hov{background:#E4E9DA}
 .btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
@@ -33,7 +34,7 @@ a{color:#4F6530}a:hover{color:#293318}
 .btn:disabled{background:#F3ECDF;color:#6E6757;border-color:#D6C7AE;cursor:not-allowed;text-decoration:none}
 .lbl{display:block;font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.3}
 .req{font-weight:400;color:#59604A;font-size:14px}
-.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Barlow',sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
+.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
 .inp::placeholder{color:#59604A}
 .inp.foc{border:2px solid #293318;padding:0 11px;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .inp.bad{border:2px solid #B3261E;padding:0 11px}
@@ -53,22 +54,22 @@ a{color:#4F6530}a:hover{color:#293318}
 </style>
 </helmet>
 
-<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+<div style="background:#EADFCE;color:#293318;display:flex;flex-direction:column">
 
-<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<header style="background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;padding:12px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:12px">
-<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
-<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+<img src="/_blob/dcd3d902c39a9d6d2a055e6a65a9315d" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px">
+<span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">Data entry design library</span>
 </div>
-<span style="font-size:15px;color:#EADFCE">03 · Buttons and form controls</span>
+<span style="font-size:15px;color:#293318">03 · Buttons and form controls</span>
 </header>
 
 <div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:56px;width:100%">
 
 <section style="display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;flex-direction:column;gap:8px">
-<h1 style="font-size:64px;line-height:1">Buttons</h1>
-<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Each screen has one main action. Make that action a primary or accent button. All buttons are 44 px high.</p>
+<h1 style="font-size:52px;line-height:1.1">Buttons</h1>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Each screen has one main action. Make it olive (primary) or gold (accent). Use lime for a second-level action. All buttons are 44 px high.</p>
 </div>
 <div class="card">
 <div style="overflow-x:auto"><div style="display:grid;grid-template-columns:110px repeat(4,minmax(150px,1fr));gap:16px 12px;align-items:center;min-width:780px">
@@ -83,6 +84,12 @@ a{color:#4F6530}a:hover{color:#293318}
 <span><button class="btn btn-a hov" type="button">Hover</button></span>
 <span><button class="btn btn-a ring" type="button">Focus</button></span>
 <span><button class="btn btn-a" type="button" disabled>Disabled</button></span>
+
+<span class="cap" style="font-weight:600">Lime</span>
+<span><button class="btn btn-l" type="button">Save draft</button></span>
+<span><button class="btn btn-l hov" type="button">Hover</button></span>
+<span><button class="btn btn-l ring" type="button">Focus</button></span>
+<span><button class="btn btn-l" type="button" disabled>Disabled</button></span>
 
 <span class="cap" style="font-weight:600">Secondary</span>
 <span><button class="btn btn-s" type="button">Save draft</button></span>
@@ -148,7 +155,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <input class="inp foc" id="c1" type="text" role="combobox" aria-expanded="true" aria-controls="c1l" value="Tuck" style="padding-left:40px">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" style="position:absolute;left:12px;top:12px"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
 </div>
-<ul id="c1l" role="listbox" aria-label="Trail suggestions" style="list-style:none;margin:6px 0 0;padding:4px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;box-shadow:0 4px 16px rgba(41,51,24,.18)">
+<ul id="c1l" role="listbox" aria-label="Trail suggestions" style="list-style:none;margin:6px 0 0;padding:4px;background:#fff;border:0;border-radius:0;box-shadow:0 4px 16px rgba(41,51,24,.18)">
 <li role="option" aria-selected="true" style="min-height:44px;display:flex;align-items:center;padding:0 12px;background:#E4E9DA;border-radius:4px;font-weight:600">Tuckerman Ravine Trail</li>
 <li role="option" aria-selected="false" style="min-height:44px;display:flex;align-items:center;padding:0 12px">Tuckerman Crossover</li>
 <li role="option" aria-selected="false" style="min-height:44px;display:flex;align-items:center;padding:0 12px;color:#59604A">Add “Tuck” as a new trail</li>
@@ -164,7 +171,7 @@ a{color:#4F6530}a:hover{color:#293318}
 </fieldset>
 <div>
 <span class="lbl">Upload a photo <span class="req">(optional)</span></span>
-<div style="border:2px dashed #7D7662;border-radius:6px;background:#F8F4EC;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+<div style="border:2px dashed #7D7662;border-radius:4px;background:#F8F4EC;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
 <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg>
 <div style="display:flex;flex-direction:column;gap:2px;flex:1 1 160px"><span style="font-weight:600">Drop a photo here</span><span class="cap">JPG or PNG. Up to 10 MB.</span></div>
 <button class="btn btn-s" type="button">Choose file</button>

@@ -2,6 +2,8 @@
 
 [tool.ruff]
 line-length = 120
+# docs/design is a copied design package; its tools are replaced on each update.
+extend-exclude = ["docs/design"]
 
 [tool.djlint]
 profile = "jinja"

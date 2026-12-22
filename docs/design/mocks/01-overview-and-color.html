@@ -5,47 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AMC data entry: Overview and color</title>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-:root{--o9:#293318;--o7:#3E4F26;--o6:#4F6530;--o1:#E4E9DA;--o0:#F1F4EB;--g5:#E0BC24;--g7:#7A6200;--g1:#FBF3D0;--b2:#EADFCE;--b1:#F3ECDF;--b0:#F8F4EC;--ink2:#59604A;--bd:#7D7662;--bds:#D6C7AE;--err:#B3261E;--errbg:#FBE9E7;--ok:#2B6B3A;--okbg:#E3F1E4;--info:#1F5F8B;--infobg:#E4EFF7;--warnbg:#FFF6D6}
+:root{--o9:#293318;--o7:#3E4F26;--o6:#4F6530;--o1:#E4E9DA;--o0:#F1F4EB;--g5:#E0BC24;--g7:#735C00;--g1:#FBF3D0;--b2:#EADFCE;--b1:#F3ECDF;--b0:#F8F4EC;--ink2:#59604A;--bd:#7D7662;--bds:#D6C7AE;--err:#B3261E;--errbg:#FBE9E7;--ok:#2B6B3A;--okbg:#E3F1E4;--info:#1F5F8B;--infobg:#E4EFF7;--warnbg:#FFF6D6}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
-h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+body{margin:0;font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;color:#293318;background:#EADFCE}
+h1,h2,h3,h4{font-synthesis:none;font-family:'Gelica','Young Serif',Georgia,serif;margin:0;font-weight:600}
 p{margin:0}
 a{color:#4F6530}a:hover{color:#293318}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
-.sw{display:flex;flex-direction:column;border:1px solid #D6C7AE;background:#fff;border-radius:6px;overflow:hidden}
+.sw{display:flex;flex-direction:column;border:1px solid #D6C7AE;background:#fff;border-radius:4px;overflow:hidden}
 .sw .chip{height:88px;display:flex;align-items:flex-end;padding:10px 12px;font-weight:600;font-size:14px}
 .sw .meta{padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}
 </style>
-
 </head>
 <body>
 
 
-<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+<div style="background:#EADFCE;color:#293318;display:flex;flex-direction:column">
 
-<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<header style="background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;padding:12px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:12px">
-<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
-<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+<img src="../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px">
+<span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">Data entry design library</span>
 </div>
-<span style="font-size:15px;color:#EADFCE">01 · Overview and color</span>
+<span style="font-size:15px;color:#293318">01 · Overview and color</span>
 </header>
 
 <section style="background:#EADFCE;padding:72px 0 64px">
 <div style="max-width:1184px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:28px">
-<p class="mono" style="font-size:14px;color:#3E4F26;text-transform:uppercase;letter-spacing:.08em">Version 1.0 · December 2026</p>
-<h1 style="font-size:84px;line-height:.95;max-width:900px">Data entry tools that work as hard as AMC people do.</h1>
+<p class="mono" style="font-size:14px;color:#3E4F26;text-transform:uppercase;letter-spacing:.08em">Version 1.1 · December 2026</p>
+<h1 style="font-size:64px;line-height:1.08;max-width:900px">Data entry tools that work as hard as AMC people do.</h1>
 <p style="font-size:20px;line-height:1.5;max-width:720px;color:#293318">This library gives staff and volunteers one set of rules and parts for data entry. Use it to build forms and tables that are fast, clear, and safe.</p>
 <nav aria-label="Library sections" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin-top:8px">
-<a href="01-overview-and-color.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">01</span><span style="font-weight:600">Overview and color</span></a>
-<a href="02-type-space-layout.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">02</span><span style="font-weight:600">Type, space, layout</span></a>
-<a href="03-buttons-and-form-controls.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">03</span><span style="font-weight:600">Buttons and controls</span></a>
-<a href="04-feedback-and-data-display.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">04</span><span style="font-weight:600">Feedback and data</span></a>
-<a href="05-record-entry-form.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">05</span><span style="font-weight:600">Record entry form</span></a>
-<a href="06-writing-and-accessibility.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid #D6C7AE;border-radius:6px;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">06</span><span style="font-weight:600">Writing and access</span></a>
+<a href="01-overview-and-color.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:0;border-radius:0;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">01</span><span style="font-weight:600">Overview and color</span></a>
+<a href="02-type-space-layout.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:0;border-radius:0;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">02</span><span style="font-weight:600">Type, space, layout</span></a>
+<a href="03-buttons-and-form-controls.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:0;border-radius:0;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">03</span><span style="font-weight:600">Buttons and controls</span></a>
+<a href="04-feedback-and-data-display.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:0;border-radius:0;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">04</span><span style="font-weight:600">Feedback and data</span></a>
+<a href="05-record-entry-form.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:0;border-radius:0;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">05</span><span style="font-weight:600">Record entry form</span></a>
+<a href="06-writing-and-accessibility.html" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:0;border-radius:0;text-decoration:none;color:#293318;min-height:44px"><span class="mono" style="font-size:14px;color:#59604A">06</span><span style="font-weight:600">Writing and access</span></a>
 </nav>
 </div>
 </section>
@@ -57,30 +56,30 @@ a{color:#4F6530}a:hover{color:#293318}
 <p style="font-size:18px;line-height:1.5;max-width:680px;color:#59604A">Use these five rules when you make a choice that this library does not cover.</p>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px">
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px">
-<span class="mono" style="color:#7A6200;font-size:14px">1</span>
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:10px">
+<span class="mono" style="color:#735C00;font-size:14px">1</span>
 <h3 style="font-size:26px">Keep data correct</h3>
 <p style="font-size:16px;line-height:1.5">Check input while the user types. Show each error next to its field.</p>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px">
-<span class="mono" style="color:#7A6200;font-size:14px">2</span>
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:10px">
+<span class="mono" style="color:#735C00;font-size:14px">2</span>
 <h3 style="font-size:26px">Be fast for experts</h3>
 <p style="font-size:16px;line-height:1.5">Let users do each task with the keyboard. Use Tab, Enter, and arrow keys.</p>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px">
-<span class="mono" style="color:#7A6200;font-size:14px">3</span>
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:10px">
+<span class="mono" style="color:#735C00;font-size:14px">3</span>
 <h3 style="font-size:26px">Show every state</h3>
 <p style="font-size:16px;line-height:1.5">Show if data is saved, unsaved, or in error. Do not hide the state.</p>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px">
-<span class="mono" style="color:#7A6200;font-size:14px">4</span>
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:10px">
+<span class="mono" style="color:#735C00;font-size:14px">4</span>
 <h3 style="font-size:26px">Protect the work</h3>
 <p style="font-size:16px;line-height:1.5">Save drafts often. Ask the user to confirm before they delete data.</p>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px">
-<span class="mono" style="color:#7A6200;font-size:14px">5</span>
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:10px">
+<span class="mono" style="color:#735C00;font-size:14px">5</span>
 <h3 style="font-size:26px">Look like AMC</h3>
-<p style="font-size:16px;line-height:1.5">Use olive, gold, and bone. Use sturdy type and calm, plain words.</p>
+<p style="font-size:16px;line-height:1.5">Use olive, gold, and bone. Use soft serif headings and calm, plain words.</p>
 </div>
 </div>
 </div>
@@ -90,14 +89,16 @@ a{color:#4F6530}a:hover{color:#293318}
 <div style="max-width:1184px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:32px">
 <div style="display:flex;flex-direction:column;gap:8px">
 <h2 style="font-size:44px">Color</h2>
-<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Three core colors come from the AMC brand. Support colors are added for data entry. Each support color passes the contrast rules in this library.</p>
+<p style="font-size:18px;line-height:1.5;max-width:720px;color:#59604A">Core colors match the outdoors.org site. Support colors are added for data entry. Each support color passes the contrast rules in this library.</p>
 </div>
 
 <h3 style="font-size:26px">Core brand colors</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px">
-<div class="sw"><div class="chip" style="background:#293318;color:#F8F4EC">Olive 900</div><div class="meta"><span class="mono">#293318</span><span style="color:#59604A">Text, headers, primary buttons</span></div></div>
+<div class="sw"><div class="chip" style="background:#293318;color:#F8F4EC">Olive 900</div><div class="meta"><span class="mono">#293318</span><span style="color:#59604A">Text, primary buttons, dark sections</span></div></div>
 <div class="sw"><div class="chip" style="background:#E0BC24;color:#293318">Gold 500</div><div class="meta"><span class="mono">#E0BC24</span><span style="color:#59604A">Accent, highlights, selected items</span></div></div>
-<div class="sw"><div class="chip" style="background:#EADFCE;color:#293318">Bone 200</div><div class="meta"><span class="mono">#EADFCE</span><span style="color:#59604A">Panels, table headers, hero areas</span></div></div>
+<div class="sw"><div class="chip" style="background:#EADFCE;color:#293318">Bone 200</div><div class="meta"><span class="mono">#EADFCE</span><span style="color:#59604A">Page background, table headers</span></div></div>
+<div class="sw"><div class="chip" style="background:#A7B238;color:#293318">Lime 500</div><div class="meta"><span class="mono">#A7B238</span><span style="color:#59604A">Second-level buttons. Olive text only.</span></div></div>
+<div class="sw"><div class="chip" style="background:#E5D6C1;color:#293318">Bone 300</div><div class="meta"><span class="mono">#E5D6C1</span><span style="color:#59604A">Header bar</span></div></div>
 </div>
 
 <h3 style="font-size:26px;margin-top:8px">Support scales</h3>
@@ -106,10 +107,10 @@ a{color:#4F6530}a:hover{color:#293318}
 <div class="sw"><div class="chip" style="background:#4F6530;color:#fff">Olive 600</div><div class="meta"><span class="mono">#4F6530</span><span style="color:#59604A">Links, secondary actions</span></div></div>
 <div class="sw"><div class="chip" style="background:#E4E9DA;color:#293318">Olive 100</div><div class="meta"><span class="mono">#E4E9DA</span><span style="color:#59604A">Selected row, saved state</span></div></div>
 <div class="sw"><div class="chip" style="background:#F1F4EB;color:#293318">Olive 50</div><div class="meta"><span class="mono">#F1F4EB</span><span style="color:#59604A">Row hover</span></div></div>
-<div class="sw"><div class="chip" style="background:#7A6200;color:#fff">Gold 700</div><div class="meta"><span class="mono">#7A6200</span><span style="color:#59604A">Gold used as text</span></div></div>
+<div class="sw"><div class="chip" style="background:#735C00;color:#fff">Gold 700</div><div class="meta"><span class="mono">#735C00</span><span style="color:#59604A">Gold used as text</span></div></div>
 <div class="sw"><div class="chip" style="background:#FBF3D0;color:#293318">Gold 100</div><div class="meta"><span class="mono">#FBF3D0</span><span style="color:#59604A">Unsaved or warning area</span></div></div>
 <div class="sw"><div class="chip" style="background:#F3ECDF;color:#293318">Bone 100</div><div class="meta"><span class="mono">#F3ECDF</span><span style="color:#59604A">Disabled fill</span></div></div>
-<div class="sw"><div class="chip" style="background:#F8F4EC;color:#293318;border-bottom:1px solid #D6C7AE">Bone 50</div><div class="meta"><span class="mono">#F8F4EC</span><span style="color:#59604A">Page background</span></div></div>
+<div class="sw"><div class="chip" style="background:#F8F4EC;color:#293318;border-bottom:1px solid #D6C7AE">Bone 50</div><div class="meta"><span class="mono">#F8F4EC</span><span style="color:#59604A">Read-only fields</span></div></div>
 <div class="sw"><div class="chip" style="background:#fff;color:#293318;border-bottom:1px solid #D6C7AE">White</div><div class="meta"><span class="mono">#FFFFFF</span><span style="color:#59604A">Fields, cards, tables</span></div></div>
 <div class="sw"><div class="chip" style="background:#59604A;color:#fff">Ink 2</div><div class="meta"><span class="mono">#59604A</span><span style="color:#59604A">Help text, labels</span></div></div>
 <div class="sw"><div class="chip" style="background:#7D7662;color:#fff">Border</div><div class="meta"><span class="mono">#7D7662</span><span style="color:#59604A">Field borders</span></div></div>
@@ -119,38 +120,41 @@ a{color:#4F6530}a:hover{color:#293318}
 <h3 style="font-size:26px;margin-top:8px">Status colors</h3>
 <p style="font-size:16px;line-height:1.5;max-width:720px;color:#59604A">Never use color alone. Always add an icon and a text label.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px">
-<div style="background:#E3F1E4;border:1px solid #2B6B3A;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#2B6B3A">Success</span><span class="mono" style="font-size:14px">#2B6B3A on #E3F1E4</span><span style="font-size:14px">Contrast 5.5 : 1</span></div>
-<div style="background:#FFF6D6;border:1px solid #7A6200;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#7A6200">Warning</span><span class="mono" style="font-size:14px">#7A6200 on #FFF6D6</span><span style="font-size:14px">Contrast 5.4 : 1</span></div>
-<div style="background:#FBE9E7;border:1px solid #B3261E;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#B3261E">Error</span><span class="mono" style="font-size:14px">#B3261E on #FBE9E7</span><span style="font-size:14px">Contrast 5.6 : 1</span></div>
-<div style="background:#E4EFF7;border:1px solid #1F5F8B;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#1F5F8B">Information</span><span class="mono" style="font-size:14px">#1F5F8B on #E4EFF7</span><span style="font-size:14px">Contrast 5.9 : 1</span></div>
+<div style="background:#E3F1E4;border:1px solid #2B6B3A;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#2B6B3A">Success</span><span class="mono" style="font-size:14px">#2B6B3A on #E3F1E4</span><span style="font-size:14px">Contrast 5.5 : 1</span></div>
+<div style="background:#FFF6D6;border:1px solid #735C00;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#735C00">Warning</span><span class="mono" style="font-size:14px">#735C00 on #FFF6D6</span><span style="font-size:14px">Contrast 6.0 : 1</span></div>
+<div style="background:#FBE9E7;border:1px solid #B3261E;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#B3261E">Error</span><span class="mono" style="font-size:14px">#B3261E on #FBE9E7</span><span style="font-size:14px">Contrast 5.6 : 1</span></div>
+<div style="background:#E4EFF7;border:1px solid #1F5F8B;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;color:#1F5F8B">Information</span><span class="mono" style="font-size:14px">#1F5F8B on #E4EFF7</span><span style="font-size:14px">Contrast 5.9 : 1</span></div>
 </div>
 
 <h3 style="font-size:26px;margin-top:8px">Approved color pairs</h3>
 <p style="font-size:16px;line-height:1.5;max-width:720px;color:#59604A">Use only these pairs for text. Text must reach 4.5 : 1. Large text (24 px and up) must reach 3 : 1.</p>
-<div style="overflow-x:auto;border:1px solid #D6C7AE;border-radius:6px;background:#fff">
+<div style="overflow-x:auto;border:0;border-radius:0;background:#fff">
 <table style="width:100%;border-collapse:collapse;min-width:640px;font-size:15px">
 <thead><tr style="background:#EADFCE;text-align:left"><th style="padding:12px 16px">Sample</th><th style="padding:12px 16px">Text on background</th><th style="padding:12px 16px">Ratio</th><th style="padding:12px 16px">Use</th></tr></thead>
 <tbody>
 <tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#fff;color:#293318;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 900 on White</td><td class="mono" style="padding:10px 16px">13.3 : 1</td><td style="padding:10px 16px">Body text in fields and tables</td></tr>
-<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#F8F4EC;color:#293318;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 900 on Bone 50</td><td class="mono" style="padding:10px 16px">12.1 : 1</td><td style="padding:10px 16px">Body text on the page</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#EADFCE;color:#293318;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 900 on Bone 200</td><td class="mono" style="padding:10px 16px">10.1 : 1</td><td style="padding:10px 16px">Body text on the page</td></tr>
 <tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#E0BC24;color:#293318;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 900 on Gold 500</td><td class="mono" style="padding:10px 16px">7.2 : 1</td><td style="padding:10px 16px">Accent buttons and tags</td></tr>
-<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#293318;color:#F8F4EC;font-weight:600">Aa</span></td><td style="padding:10px 16px">Bone 50 on Olive 900</td><td class="mono" style="padding:10px 16px">12.1 : 1</td><td style="padding:10px 16px">Primary buttons, header bar</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#293318;color:#F8F4EC;font-weight:600">Aa</span></td><td style="padding:10px 16px">Bone 50 on Olive 900</td><td class="mono" style="padding:10px 16px">12.1 : 1</td><td style="padding:10px 16px">Primary buttons, dark sections</td></tr>
 <tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#fff;color:#4F6530;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 600 on White</td><td class="mono" style="padding:10px 16px">6.5 : 1</td><td style="padding:10px 16px">Links</td></tr>
 <tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#fff;color:#59604A;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Ink 2 on White</td><td class="mono" style="padding:10px 16px">6.6 : 1</td><td style="padding:10px 16px">Help text and table labels</td></tr>
-<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#FBF3D0;color:#7A6200;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Gold 700 on Gold 100</td><td class="mono" style="padding:10px 16px">5.3 : 1</td><td style="padding:10px 16px">Unsaved-change notes</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#FBF3D0;color:#735C00;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Gold 700 on Gold 100</td><td class="mono" style="padding:10px 16px">5.8 : 1</td><td style="padding:10px 16px">Unsaved-change notes</td></tr>
 <tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#fff;color:#B3261E;border:1px solid #D6C7AE;font-weight:600">Aa</span></td><td style="padding:10px 16px">Error on White</td><td class="mono" style="padding:10px 16px">6.5 : 1</td><td style="padding:10px 16px">Field error messages</td></tr>
 <tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#fff;color:#7D7662;border:1px solid #7D7662;font-weight:600">Aa</span></td><td style="padding:10px 16px">Border on White (not text)</td><td class="mono" style="padding:10px 16px">4.5 : 1</td><td style="padding:10px 16px">Field borders. The minimum is 3 : 1.</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#A7B238;color:#293318;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 900 on Lime 500</td><td class="mono" style="padding:10px 16px">5.7 : 1</td><td style="padding:10px 16px">Second-level buttons</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#293318;color:#E0BC24;font-weight:600">Aa</span></td><td style="padding:10px 16px">Gold 500 on Olive 900</td><td class="mono" style="padding:10px 16px">7.2 : 1</td><td style="padding:10px 16px">Headings on dark sections</td></tr>
+<tr style="border-top:1px solid #D6C7AE"><td style="padding:10px 16px"><span style="display:inline-block;padding:6px 14px;background:#E5D6C1;color:#293318;font-weight:600">Aa</span></td><td style="padding:10px 16px">Olive 900 on Bone 300</td><td class="mono" style="padding:10px 16px">9.3 : 1</td><td style="padding:10px 16px">Header bar</td></tr>
 </tbody>
 </table>
 </div>
-<p style="font-size:16px;line-height:1.5;max-width:720px;background:#FBF3D0;border:1px solid #7A6200;border-radius:6px;padding:14px 16px;color:#293318"><strong>Rule:</strong> Never use Gold 500 as text on a light background. Its contrast is too low. Use Gold 700 for gold text.</p>
+<p style="font-size:16px;line-height:1.5;max-width:720px;background:#FBF3D0;border:1px solid #735C00;border-radius:4px;padding:14px 16px;color:#293318"><strong>Rule:</strong> Never use Gold 500 as text on a light background. Its contrast is too low. Use Gold 700 for gold text.</p>
 </div>
 </section>
 
-<footer style="margin-top:auto;padding:28px 48px;background:#EADFCE;font-size:14px;color:#293318;line-height:1.5">
-Core colors are taken from AMC brand information that is public. Fonts and support colors are proposals. Confirm them with AMC brand staff before release.
+<footer style="margin-top:auto;padding:40px 48px;background:#293318;color:#F8F4EC;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:8px">
+<h2 style="font-size:28px;color:#E0BC24">About these colors and fonts</h2>
+<p style="max-width:720px">Core colors and lime were sampled from a screenshot of outdoors.org. Headings use Gelica and body text uses Benton Sans, as in the 2025 Year in Review. Without those licensed fonts, Young Serif and Libre Franklin show. Support and status colors are proposals. Confirm them with AMC brand staff before release.</p>
 </footer>
 </div>
-
 </body>
 </html>

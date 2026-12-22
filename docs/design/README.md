@@ -1,8 +1,10 @@
 # AMC data entry design package
 
-Version 1.0, December 2026. A design library and style guide for AMC data entry tools.
+Version 1.2, December 2026. A design library and style guide for AMC data entry tools.
 
-**Source note.** The three core colors (olive `#293318`, gold `#E0BC24`, bone `#EADFCE`) come from public AMC brand information. The fonts and the support and status colors are proposals. Confirm them with AMC brand staff before release. The package does not include the AMC logo.
+**Source note.** The core colors (olive `#293318`, gold `#E0BC24`, bone `#EADFCE`, lime `#A7B238`) were sampled from a screenshot of outdoors.org. The support and status colors are proposals. Confirm them with AMC brand staff before release. The logo is the AMC Delaware Valley Chapter badge in `assets/`.
+
+**Fonts.** Headings use Gelica and body text uses Benton Sans. Both need a license, so they are not in this package. To use it, add the web project from your Adobe Fonts account (or a self-hosted license) to the app. The CSS already names both fonts first. Without them, Young Serif and Libre Franklin show.
 
 ## What is in this package
 
@@ -18,7 +20,7 @@ Version 1.0, December 2026. A design library and style guide for AMC data entry 
 | `HANDOFF.md` | Agents and people | Context, decisions, open items, and how to continue in a new session. Read this first. |
 | `mocks/` | People | The original design boards as HTML and PNG |
 | `mocks/activity-report/` | People | The six AMC-DV activity report screens as HTML and PNG |
-| `assets/amc-dv-badge.png` | People and code | The AMC Delaware Valley Chapter badge, used in the report mockups |
+| `assets/amc-dv-badge.png` | People and code | The AMC Delaware Valley Chapter badge, used in the header of all screens |
 | `design-file-source/` | Backup | Source of the Claude Design canvas (needs the Design runtime to open) |
 
 ## Add it to a project

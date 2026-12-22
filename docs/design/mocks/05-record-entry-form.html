@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMC data entry: Pattern record entry form</title>
+<title>AMC data entry: Record entry form</title>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
-h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+body{margin:0;font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;color:#293318;background:#EADFCE}
+h1,h2,h3,h4{font-synthesis:none;font-family:'Gelica','Young Serif',Georgia,serif;margin:0;font-weight:600}
 p{margin:0}
 a{color:#4F6530}a:hover{color:#293318}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
 .cap{font-size:14px;line-height:1.5;color:#59604A}
-.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-.btn-p{background:#293318;color:#F8F4EC}
+.btn{height:44px;padding:0 20px;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn-p{background:#293318;color:#F8F4EC}.btn-l{background:#A7B238;color:#293318}
 .btn-a{background:#E0BC24;color:#293318}
 .btn-s{background:#fff;color:#293318;border-color:#293318}
 .btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
 .lbl{display:block;font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.3}
 .req{font-weight:400;color:#59604A;font-size:14px}
-.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Barlow',sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
+.inp{display:block;width:100%;height:44px;padding:0 12px;font:400 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif;color:#293318;background:#fff;border:1px solid #7D7662;border-radius:4px}
 .inp.bad{border:2px solid #B3261E;padding:0 11px}
 .hlp{font-size:14px;line-height:1.4;color:#59604A;margin-top:6px}
 .msg{display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.4;font-weight:500;margin-top:6px;color:#B3261E}
@@ -34,36 +34,50 @@ a{color:#4F6530}a:hover{color:#293318}
 .opt input{width:22px;height:22px;margin:0;accent-color:#293318;flex:none}
 .step{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 12px;border-radius:4px;font-weight:500;text-decoration:none;color:#293318}
 .dot{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #293318;background:#fff}
+.sec{background:#fff;display:flex;flex-direction:column}
+.sec-h{background:#293318;color:#E0BC24;min-height:56px;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.sec-h h2,.sec-h h3{font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;font-weight:600;font-size:20px;line-height:1.4;margin:0;color:#E0BC24;letter-spacing:0}
+.sec-h a{color:#F8F4EC;min-height:44px;display:inline-flex;align-items:center}
+.sec-h :focus-visible{box-shadow:0 0 0 2px #293318,0 0 0 5px #E0BC24}
+.sec-b{padding:20px;display:flex;flex-direction:column;gap:16px}
+.dg{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px 24px;font-size:16px;line-height:1.4}
+.dg dt{font-weight:600;font-size:15px;color:#293318;margin-bottom:2px}.dg dd{margin:0;overflow-wrap:anywhere}.dg .wide{grid-column:1/-1}
+.acc{background:#E5D6C1}
+.acc summary{list-style:none;cursor:pointer;background:#293318;color:#F8F4EC;min-height:56px;padding:8px 16px 8px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.acc summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;background:#A7B238;color:#293318;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.acc[open] summary::after{content:"\2212"}
+.acc-b{padding:16px 20px;font-size:16px;line-height:1.5;color:#293318}
 </style>
-
 </head>
 <body>
 
 
-<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+<div style="background:#EADFCE;color:#293318;display:flex;flex-direction:column">
 
-<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<header style="background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;padding:12px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:12px">
-<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
-<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+<img src="../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px">
+<span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">Data entry design library</span>
 </div>
-<span style="font-size:15px;color:#EADFCE">05 · Pattern: record entry form</span>
+<span style="font-size:15px;color:#293318">05 · Pattern: record entry form</span>
 </header>
 
 <div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:40px;width:100%">
 
 <div style="display:flex;flex-direction:column;gap:8px">
-<h1 style="font-size:64px;line-height:1">Record entry form</h1>
+<h1 style="font-size:52px;line-height:1.1">Record entry form</h1>
 <p style="font-size:18px;line-height:1.5;max-width:760px;color:#59604A">This pattern joins the parts of this library into one screen. The sample task is a trail work record with four steps. Copy the structure for other data entry tasks.</p>
 </div>
 
 <div style="border:1px solid #7D7662;border-radius:8px;overflow:hidden;background:#F8F4EC;display:flex;flex-direction:column">
 
-<div style="background:#293318;color:#F8F4EC;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;min-height:64px">
-<div style="display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="width:14px;height:14px;background:#E0BC24;display:block"></span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em">New trail work record</span></div>
+<div style="background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;min-height:64px">
+<div style="display:flex;align-items:center;gap:12px"><img src="../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="44" height="44" style="display:block;width:44px;height:44px"><span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">New trail work record</span></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px">
-<span style="display:flex;gap:8px;align-items:center;color:#E0BC24;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Unsaved changes</span>
-<span style="color:#EADFCE">J. Rivera</span>
+<span style="display:flex;gap:8px;align-items:center;color:#293318;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Unsaved changes</span>
+<span style="color:#293318">J. Rivera</span>
 </div>
 </div>
 
@@ -76,19 +90,21 @@ a{color:#4F6530}a:hover{color:#293318}
 <a class="step" href="#s4"><span class="dot" style="border-color:#7D7662;color:#59604A">4</span><span>Review<br><span class="cap">Not started</span></span></a>
 </nav>
 
-<main id="s2" style="flex:3 1 460px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px;background:#F8F4EC">
+<main id="s2" style="flex:3 1 460px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px;background:#EADFCE">
 <div style="display:flex;flex-direction:column;gap:6px">
 <span class="mono" style="font-size:14px;color:#59604A">STEP 2 OF 4</span>
 <h2 style="font-size:36px;line-height:1.05">Location and crew</h2>
 <p class="cap" style="font-size:15px">Fields marked “optional” can stay empty. All other fields are required.</p>
 </div>
 
-<div class="alert" role="alert" style="display:flex;gap:12px;padding:12px 14px;border-radius:6px;border:1px solid #B3261E;background:#FBE9E7;color:#8F1D17;font-size:15px;line-height:1.45;align-items:flex-start">
+<div class="alert" role="alert" style="display:flex;gap:12px;padding:12px 14px;border-radius:4px;border:1px solid #B3261E;background:#FBE9E7;color:#8F1D17;font-size:15px;line-height:1.45;align-items:flex-start">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
 <div><strong>1 field needs your attention</strong><br><a href="#p-date" style="color:#8F1D17">Date of work: enter the date as MM/DD/YYYY</a></div>
 </div>
 
-<div style="display:flex;flex-direction:column;gap:16px">
+<section class="sec" aria-labelledby="p-sec">
+<div class="sec-h"><h3 id="p-sec">Crew and trail</h3></div>
+<div class="sec-b">
 <div>
 <label class="lbl" for="p-trail">Trail</label>
 <div class="sel"><select class="inp" id="p-trail"><option>Crawford Path</option><option>Jewell Trail</option></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#293318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
@@ -122,6 +138,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <textarea class="inp" id="p-notes" rows="3" style="height:auto;padding:10px 12px;line-height:1.5;resize:vertical">Park at the lower lot. The gate is open after 7:00 AM.</textarea>
 </div>
 </div>
+</section>
 </main>
 
 <aside aria-label="Summary" style="flex:1 1 260px;min-width:0;background:#fff;border-left:1px solid #D6C7AE;padding:24px 20px;display:flex;flex-direction:column;gap:16px">
@@ -143,7 +160,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <div style="background:#fff;border-top:1px solid #7D7662;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:72px">
 <button class="btn btn-t" type="button" style="color:#B3261E">Discard draft</button>
 <div style="display:flex;flex-wrap:wrap;gap:12px">
-<button class="btn btn-s" type="button">Save draft</button>
+<button class="btn btn-l" type="button">Save draft</button>
 <button class="btn btn-s" type="button">Back</button>
 <button class="btn btn-p" type="button">Next: Hours and tools<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
@@ -153,7 +170,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <section style="display:flex;flex-direction:column;gap:20px">
 <h2 style="font-size:44px">Pattern rules</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px">
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:8px">
 <h3 style="font-size:24px">Structure</h3>
 <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
 <li>Split long forms into steps of 5 to 8 fields.</li>
@@ -162,7 +179,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <li>Put the main action on the right.</li>
 </ul>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:8px">
 <h3 style="font-size:24px">Steps</h3>
 <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
 <li>Mark each step: done, in progress, error, or not started.</li>
@@ -171,7 +188,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <li>On a phone, show the steps as a drop-down list.</li>
 </ul>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:8px">
 <h3 style="font-size:24px">Errors</h3>
 <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
 <li>Check a field when the user leaves it. Do not check while the user types the first time.</li>
@@ -180,7 +197,7 @@ a{color:#4F6530}a:hover{color:#293318}
 <li>Keep the data the user typed. Never clear a field after an error.</li>
 </ul>
 </div>
-<div style="background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="background:#fff;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;gap:8px">
 <h3 style="font-size:24px">Drafts</h3>
 <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5">
 <li>Save a draft every 30 seconds and when the user changes step.</li>
@@ -194,6 +211,5 @@ a{color:#4F6530}a:hover{color:#293318}
 
 </div>
 </div>
-
 </body>
 </html>

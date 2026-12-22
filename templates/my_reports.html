@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+  <h1>My reports</h1>
+  {% if request.args.deleted %}
+    <p class="alert alert-success" role="status">
+      <span aria-hidden="true">✓</span> Draft deleted.
+    </p>
+  {% endif %}
+  <form method="post" action="{{ url_for('report.new') }}" class="section-gap-bottom">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="primary" type="submit">Start a new report</button>
+  </form>
+  {% call f.section("sec-drafts", "Drafts") %}
+    {% if drafts %}
+      <div class="table-box my-reports" tabindex="0">
+        <table>
+          <caption>{{ drafts | length }} {{ "draft" if drafts | length == 1 else "drafts" }}, last saved first</caption>
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Start date</th>
+              <th>Last saved</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in drafts %}
+              {% set title = report.data.get("title") or "" %}
+              {% set item = "draft “" ~ title ~ "”" if title else "draft with no title" %}
+              <tr>
+                <td>
+                  {{ title or "—" }}
+                  {% if report.id == current_id %}<span class="tag tag-current">Open now</span>{% endif %}
+                </td>
+                <td>{{ report.data.get("start_date") or "—" }}</td>
+                <td>{{ report.updated_at | local_time }}</td>
+                <td class="actions">
+                  <form method="post" action="{{ url_for('report.continue_draft', report_id=report.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="secondary" type="submit">
+                      Continue<span class="visually-hidden"> {{ item }}</span>
+                    </button>
+                  </form>
+                  <form method="post"
+                        action="{{ url_for('report.delete_draft', report_id=report.id) }}"
+                        data-confirm="Delete the {{ item }} and all its answers? You cannot undo this.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="link-button danger-text" type="submit">
+                      Delete<span class="visually-hidden"> {{ item }}</span>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>You have no drafts.</p>
+    {% endif %}
+  {% endcall %}
+  {% call f.section("sec-submitted", "Submitted reports") %}
+    {% if submitted %}
+      <div class="table-box my-reports" tabindex="0">
+        <table>
+          <caption>{{ submitted | length }} submitted, last submitted first</caption>
+          <thead>
+            <tr>
+              <th>Record</th>
+              <th>Activity</th>
+              <th>Start date</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in submitted %}
+              <tr>
+                <td class="mono">
+                  <a href="{{ url_for('report.my_report', report_id=report.id) }}">{{ report.record_id }}</a>
+                </td>
+                <td>{{ report.data.get("title") or "—" }}</td>
+                <td>{{ report.data.get("start_date") or "—" }}</td>
+                <td>{{ report.submitted_at | local_time }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>You have not submitted a report.</p>
+    {% endif %}
+  {% endcall %}
+{% endblock %}

@@ -48,20 +48,26 @@
     {{ _notes(name, help, errors.get(name)) }}
   </div>
 {% endmacro %}
-{% macro yes_no(name, label, data, errors) %}
-  <fieldset class="field" aria-describedby="{{ name }}-error">
+{# choices: a list of (value, text) pairs. stacked=true puts each choice on its own line. #}
+{% macro radios(name, label, data, errors, choices, help="", only="", stacked=false) %}
+  <fieldset class="field"
+            aria-describedby="{% if help %}{{ name }}-help {% endif %}{{ name }}-error"
+            {% if only %}data-only="{{ only }}"{% endif %}>
     <legend>{{ label }}</legend>
-    {% for choice in ["No", "Yes"] %}
-      <label class="radio">
+    {% for value, text in choices %}
+      <label class="radio{% if stacked %} stacked{% endif %}">
         <input {% if loop.first %}id="{{ name }}"{% endif %}
                type="radio"
                name="{{ name }}"
-               value="{{ choice }}"
-               {% if data.get(name) == choice %}checked{% endif %}> {{ choice }}
+               value="{{ value }}"
+               {% if data.get(name) == value %}checked{% endif %}> {{ text }}
       </label>
     {% endfor %}
-    {{ _notes(name, "", errors.get(name)) }}
+    {{ _notes(name, help, errors.get(name)) }}
   </fieldset>
+{% endmacro %}
+{% macro yes_no(name, label, data, errors) %}
+  {{ radios(name, label, data, errors, [("No", "No"), ("Yes", "Yes")]) }}
 {% endmacro %}
 {% macro error_summary(errors, labels) %}
   {% if errors %}
@@ -78,13 +84,62 @@
     </div>
   {% endif %}
 {% endmacro %}
+{# A form section: olive band with a gold title, white body. Use it with {% call %}. #}
+{% macro section(id, title, edit_url="", edit_name="") %}
+  <section class="sec" aria-labelledby="{{ id }}">
+    <div class="sec-head">
+      <h2 id="{{ id }}">{{ title }}</h2>
+      {% if edit_url %}
+        <a href="{{ edit_url }}">Edit<span class="visually-hidden"> {{ edit_name or title | lower }}</span></a>
+      {% endif %}
+    </div>
+    <div class="sec-body">{{ caller() }}</div>
+  </section>
+{% endmacro %}
+{# Read-only answers: bold label above each value. The long report text uses the full width. #}
 {% macro answers(names, data, labels) %}
-  <dl class="answers">
+  <dl class="details">
     {% for name in names %}
-      <dt>{{ labels.get(name, name) }}</dt>
-      <dd>
-        {{ data.get(name) or "—" }}
-      </dd>
+      <div {% if name == "report" %}class="wide"{% endif %}>
+        <dt>{{ labels.get(name, name) }}</dt>
+        <dd>{{ data.get(name) or "—" }}</dd>
+      </div>
     {% endfor %}
   </dl>
+{% endmacro %}
+{# Enter in a field submits the first submit button of the form. This hidden button makes that "Next". #}
+{% macro enter_means_next() %}
+  <button type="submit"
+          name="action"
+          value="next"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-hidden="true">Next</button>
+{% endmacro %}
+{% macro action_bar(back=false) %}
+  <div class="action-bar">
+    <button type="submit" name="action" value="clear" class="link-button">Clear form</button>
+    {{ save_state() }}
+    <button type="submit" name="action" value="save" class="lime">Save draft</button>
+    {% if back %}
+      <button type="submit" name="action" value="back" class="secondary">Back</button>
+    {% endif %}
+    <button type="submit" name="action" value="next" class="primary">Next</button>
+  </div>
+{% endmacro %}
+{% macro save_state() %}
+  <span id="save-state" class="save-state" role="status">
+    {% if request.args.saved %}
+      Draft saved
+    {% else %}
+      All changes saved
+    {% endif %}
+  </span>
+{% endmacro %}
+{% macro saved_message() %}
+  {% if request.args.saved %}
+    <p class="alert alert-success" role="status">
+      <span aria-hidden="true">✓</span> Draft saved.
+    </p>
+  {% endif %}
 {% endmacro %}

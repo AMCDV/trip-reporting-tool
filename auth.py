@@ -92,7 +92,7 @@ def sign_in():
                 session.clear()  # start a new session for this sign-in
                 session["user_id"] = user["id"]
                 session.permanent = True
-                return redirect(url_for("admin.report_list" if user["role"] == "admin" else "report.leader"))
+                return redirect(url_for("admin.report_list" if user["role"] == "admin" else "report.my_reports"))
             record_failure(email)
             error = "The email address or password is not correct. Check them. Then try again."
     return render_template("sign_in.html", error=error, email=email)

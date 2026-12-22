@@ -100,6 +100,8 @@ Install the packages with `pip install -r requirements.txt`. Make the `.env` fil
 
 Do not use `make run` or `flask run` on a real server.
 
+The app shows times, such as "Last saved" on the My reports page, in US Eastern time. To use a different time zone, set `TIME_ZONE` in `.env`, for example `TIME_ZONE=America/Chicago`.
+
 ## Change the database
 
 The table layout is in the numbered files in `migrations/`. The app runs each new file at startup.

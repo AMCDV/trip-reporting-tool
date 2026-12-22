@@ -155,6 +155,22 @@ def submit(report_id, data):
     return changed == 1
 
 
+def reports_for_user(user_id):
+    """Return the drafts and submitted reports of one account, last changed first."""
+    rows, _, _ = _run(
+        "SELECT * FROM reports WHERE user_id = ? ORDER BY updated_at DESC, id DESC", (user_id,)
+    )
+    return [_to_report(row) for row in rows]
+
+
+def delete_draft(report_id, user_id):
+    """Delete a draft of this account. A submitted report is never deleted. Return True if one was deleted."""
+    _, _, changed = _run(
+        "DELETE FROM reports WHERE id = ? AND user_id = ? AND status = 'draft'", (report_id, user_id)
+    )
+    return changed == 1
+
+
 def submitted_reports():
     """Return all submitted reports, newest first. Each has the email of the account that made it."""
     rows, _, _ = _run(

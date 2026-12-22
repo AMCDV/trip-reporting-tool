@@ -22,6 +22,7 @@ FIELDS = [
     ("pace", "Pace", "details"),
     ("terrain", "Terrain", "details"),
     ("paddling_class", "Class", "details"),
+    ("distance_type", "Distance type", "details"),
     ("distance", "Distance in miles", "details"),
     ("distance_choice", "Distance from recognition guidelines", "details"),
     ("report", "Activity report", "details"),
@@ -29,9 +30,13 @@ FIELDS = [
 
 LABELS = {name: label for name, label, _ in FIELDS}
 
-STANDARD_ONLY = {"pace", "terrain", "distance_choice"}
+STANDARD_ONLY = {"pace", "terrain", "distance_type", "distance_choice"}
 PADDLING_ONLY = {"paddling_class"}
 PADDLING = "Paddling"
+
+# On standard reports the leader enters the miles ("Custom") or picks a guideline distance ("Fixed").
+CUSTOM = "Custom"
+FIXED = "Fixed"
 
 MAX_SHORT_TEXT = 200
 MAX_REPORT_TEXT = 20000
@@ -46,7 +51,13 @@ def relevant_fields(data):
     names = step_fields("leader")
     if data.get("canceled") == "Yes":
         return names  # A canceled activity gets no full report.
-    unused = STANDARD_ONLY if data.get("committee") == PADDLING else PADDLING_ONLY
+    if data.get("committee") == PADDLING:
+        unused = STANDARD_ONLY
+    else:
+        unused = PADDLING_ONLY | {
+            CUSTOM: {"distance_choice"},
+            FIXED: {"distance"},
+        }.get(data.get("distance_type"), {"distance", "distance_choice"})
     return names + [name for name in step_fields("details") if name not in unused]
 
 
@@ -127,12 +138,12 @@ def validate(step, data, options):
         need("paddling_class", "Select the class.")
         must_be_listed("paddling_class", options["paddling_classes"], "Select a class from the list.")
 
-        if data.get("distance") and not _miles(data["distance"]):
+        need("distance_type", "Select how you want to give the distance.")
+        must_be_listed("distance_type", (CUSTOM, FIXED), "Select how you want to give the distance.")
+        need("distance", "Enter the distance in miles.")
+        if "distance" in wanted and data.get("distance") and not _miles(data["distance"]):
             errors["distance"] = "Enter the miles with one decimal, such as 2.4."
-        elif data.get("committee") == PADDLING:
-            need("distance", "Enter the distance in miles.")
-        elif not data.get("distance") and not data.get("distance_choice"):
-            errors["distance"] = "Enter the miles, or select a distance from the guidelines."
+        need("distance_choice", "Select a distance from the guidelines.")
         must_be_listed("distance_choice", options["distance_choices"], "Select a distance from the list.")
 
         need("report", "Write the activity report.")

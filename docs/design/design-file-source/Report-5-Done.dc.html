@@ -8,26 +8,26 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 :root{--o9:#293318;--o6:#4F6530;--g5:#E0BC24;--b0:#F8F4EC;--ink:#59604A;--bd:#7D7662;--bds:#D6C7AE}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Barlow',system-ui,sans-serif;font-size:16px;color:#293318;background:#F8F4EC}
-h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;margin:0}
+body{margin:0;font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;font-size:16px;color:#293318;background:#EADFCE}
+h1,h2,h3{font-synthesis:none;font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;margin:0}
 p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
 .help{font-size:14px;line-height:1.4;color:#59604A;margin:6px 0 0}
-.btn{height:44px;padding:0 20px;font:600 16px 'Barlow',sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none}
-.btn-p{background:#293318;color:#F8F4EC}.btn-s{background:#fff;color:#293318;border-color:#293318}.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
-.alert{display:flex;gap:12px;padding:14px 16px;border-radius:6px;border:1px solid;font-size:16px;line-height:1.45;align-items:flex-start}
+.btn{height:44px;padding:0 20px;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif;border-radius:4px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none}
+.btn-p{background:#293318;color:#F8F4EC}.btn-l{background:#A7B238;color:#293318}.btn-s{background:#fff;color:#293318;border-color:#293318}.btn-t{background:transparent;color:#4F6530;text-decoration:underline;padding:0 10px}
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:4px;border:1px solid;font-size:16px;line-height:1.45;align-items:flex-start}
 .alert strong{display:block}.alert svg{flex:none;margin-top:2px}
 .a-ok{background:#E3F1E4;border-color:#2B6B3A;color:#1F4D29}
 .tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid;white-space:nowrap}
 .t-ok{background:#E3F1E4;color:#1F4D29;border-color:#2B6B3A}
-.t-wait{background:#FBF3D0;color:#5E4C00;border-color:#7A6200}
-.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
-.app-bar{background:#293318;color:#F8F4EC;min-height:64px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.t-wait{background:#FBF3D0;color:#5E4C00;border-color:#735C00}
+.card{background:#fff;border:0;border-radius:0;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.app-bar{background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;min-height:64px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
 .shell{display:flex;flex-wrap:wrap}
 .steps{flex:1 1 230px;background:#fff;border-right:1px solid #D6C7AE;padding:20px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .step{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 12px;border-radius:4px;color:#293318;text-decoration:none;font-weight:500}
@@ -35,16 +35,31 @@ p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 .dot{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #293318;background:#fff}
 .form-area{flex:4 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px}
 .row{display:grid;grid-template-columns:minmax(90px,120px) 1fr auto;gap:10px 14px;align-items:center;padding:10px 0;border-top:1px solid #D6C7AE}
+.sec{background:#fff;display:flex;flex-direction:column}
+.sec-h{background:#293318;color:#E0BC24;min-height:56px;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.sec-h h2,.sec-h h3{font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;font-weight:600;font-size:20px;line-height:1.4;margin:0;color:#E0BC24;letter-spacing:0}
+.sec-h a{color:#F8F4EC;min-height:44px;display:inline-flex;align-items:center}
+.sec-h :focus-visible{box-shadow:0 0 0 2px #293318,0 0 0 5px #E0BC24}
+.sec-b{padding:20px;display:flex;flex-direction:column;gap:16px}
+.dg{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px 24px;font-size:16px;line-height:1.4}
+.dg dt{font-weight:600;font-size:15px;color:#293318;margin-bottom:2px}.dg dd{margin:0;overflow-wrap:anywhere}.dg .wide{grid-column:1/-1}
+.acc{background:#E5D6C1}
+.acc summary{list-style:none;cursor:pointer;background:#293318;color:#F8F4EC;min-height:56px;padding:8px 16px 8px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:600 16px 'Benton Sans','Libre Franklin',system-ui,sans-serif}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
+.acc summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;background:#A7B238;color:#293318;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.acc[open] summary::after{content:"\2212"}
+.acc-b{padding:16px 20px;font-size:16px;line-height:1.5;color:#293318}
 </style>
 </helmet>
 
-<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+<div style="background:#EADFCE;color:#293318;display:flex;flex-direction:column">
 
 <header class="app-bar">
-<div style="display:flex;align-items:center;gap:12px"><img src="/_blob/dcd3d902c39a9d6d2a055e6a65a9315d" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em">Activity report</span></div>
+<div style="display:flex;align-items:center;gap:12px"><img src="/_blob/dcd3d902c39a9d6d2a055e6a65a9315d" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px"><span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">Activity report</span></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:15px">
-<span style="display:flex;gap:8px;align-items:center;color:#EADFCE;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Report submitted</span>
-<span style="color:#EADFCE">Chapter leader</span>
+<span style="display:flex;gap:8px;align-items:center;color:#293318;font-weight:600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Report submitted</span>
+<span style="color:#293318">Chapter leader</span>
 </div>
 </header>
 
@@ -68,8 +83,9 @@ p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 <p class="help" style="font-size:16px;margin:0;max-width:640px;line-height:1.5">Your report is not complete until you email these files. The form cannot take attachments.</p>
 </div>
 
-<section class="card" aria-labelledby="em-h">
-<h2 id="em-h" style="font-size:26px">Send one email</h2>
+<section class="sec" aria-labelledby="em-h">
+<div class="sec-h"><h2 id="em-h">Send one email</h2></div>
+<div class="sec-b">
 <div>
 <div class="row" style="border-top:0;padding-top:0"><span style="color:#59604A">To</span><span class="mono" style="font-size:15px;overflow-wrap:anywhere">activityreport@amcdv.org</span><button class="btn btn-s" type="button" style="height:44px">Copy</button></div>
 <div class="row"><span style="color:#59604A">Subject</span><span class="mono" style="font-size:15px">Ridge Loop Hike</span><button class="btn btn-s" type="button">Copy</button></div>
@@ -79,23 +95,28 @@ p{margin:0}a{color:#4F6530}a:hover{color:#293318}
 <a class="btn btn-p" href="mailto:activityreport@amcdv.org?subject=Ridge%20Loop%20Hike">Open email with subject filled in</a>
 </div>
 <p class="help">The subject must match the Outdoors Connector title. We filled it in for you.</p>
+</div>
 </section>
 
-<section class="card" aria-labelledby="st-h">
-<h2 id="st-h" style="font-size:26px">Filing status</h2>
+<section class="sec" aria-labelledby="st-h">
+<div class="sec-h"><h2 id="st-h">Filing status</h2></div>
+<div class="sec-b">
 <div>
 <div class="row" style="border-top:0;padding-top:0"><span style="font-weight:600">Form</span><span style="color:#59604A">Submitted 12/14/2026</span><span class="tag t-ok"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</span></div>
 <div class="row"><span style="font-weight:600">Email</span><span style="color:#59604A">Roster and waiver not sent yet</span><span class="tag t-wait"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Waiting for you</span></div>
 </div>
+</div>
 </section>
 
-<section class="card" aria-labelledby="hp-h" style="gap:8px">
-<h2 id="hp-h" style="font-size:26px">Cannot find the receipt?</h2>
+<section class="sec" aria-labelledby="hp-h">
+<div class="sec-h"><h2 id="hp-h">Cannot find the receipt?</h2></div>
+<div class="sec-b">
 <p style="line-height:1.5">Check your spam folder. If it is not there, email <a href="mailto:activityreport@amcdv.org">activityreport@amcdv.org</a>.</p>
+</div>
 </section>
 
 <div style="display:flex;flex-wrap:wrap;gap:12px">
-<a class="btn btn-s" href="Report-1-Leader.dc.html">Start a new report</a>
+<a class="btn btn-l" href="Report-1-Leader.dc.html">Start a new report</a>
 </div>
 </main>
 </div>

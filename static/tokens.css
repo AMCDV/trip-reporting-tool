@@ -1,35 +1,87 @@
-/* Design values from claude/tokens.json, version 1.0.
-   Change a value here to change it in the whole app.
-   Fonts and support colors are proposals. Confirm them with AMC brand staff. */
+/* Copied from docs/design/tokens/tokens.css, version 1.2. Fonts are linked in templates/base.html. */
+
 :root {
+  /* Core brand */
   --amc-olive-900: #293318;
+  --amc-gold-500: #E0BC24;
+  --amc-bone-200: #EADFCE;
+  --amc-bone-300: #E5D6C1;
+  --amc-lime-500: #A7B238;
+  --amc-lime-hover: #97A130;
+
+  /* Support */
   --amc-olive-700: #3E4F26;
   --amc-olive-600: #4F6530;
   --amc-olive-100: #E4E9DA;
   --amc-olive-50: #F1F4EB;
-  --amc-gold-500: #E0BC24;
-  --amc-gold-hover: #C9A512;
-  --amc-gold-700: #7A6200;
+  --amc-gold-700: #735C00;
   --amc-gold-100: #FBF3D0;
-  --amc-bone-200: #EADFCE;
+  --amc-gold-hover: #C9A512;
   --amc-bone-100: #F3ECDF;
   --amc-bone-50: #F8F4EC;
   --amc-white: #FFFFFF;
   --amc-ink-2: #59604A;
   --amc-border: #7D7662;
   --amc-border-soft: #D6C7AE;
+  --amc-disabled-text: #6E6757;
+
+  /* Status */
+  --amc-success: #2B6B3A;
+  --amc-success-bg: #E3F1E4;
+  --amc-success-text: #1F4D29;
+  --amc-warning: #735C00;
+  --amc-warning-bg: #FFF6D6;
+  --amc-warning-text: #5E4C00;
   --amc-error: #B3261E;
   --amc-error-bg: #FBE9E7;
   --amc-error-text: #8F1D17;
-  --amc-success-bg: #E3F1E4;
-  --amc-success-text: #1F4D29;
+  --amc-info: #1F5F8B;
   --amc-info-bg: #E4EFF7;
   --amc-info-text: #174A6E;
-  --amc-font-heading: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --amc-font-body: 'Barlow', system-ui, sans-serif;
+
+  /* Semantic roles */
+  --amc-page-bg: var(--amc-bone-200);
+  --amc-header-bg: var(--amc-bone-300);
+  --amc-secondary-action: var(--amc-lime-500);
+  --amc-surface: var(--amc-white);
+  --amc-text: var(--amc-olive-900);
+  --amc-text-secondary: var(--amc-ink-2);
+  --amc-link: var(--amc-olive-600);
+  --amc-action: var(--amc-olive-900);
+  --amc-action-hover: var(--amc-olive-700);
+  --amc-accent: var(--amc-gold-500);
+
+  /* Type */
+  --amc-font-heading: 'Gelica', 'Young Serif', Georgia, serif;
+  --amc-font-body: 'Benton Sans', 'Libre Franklin', system-ui, sans-serif;
   --amc-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --amc-text-page-title: 44px;
+  --amc-text-section-title: 32px;
+  --amc-text-card-title: 24px;
+  --amc-text-band-title: 20px;
+  --amc-text-body-large: 18px;
+  --amc-text-body: 16px;
+  --amc-text-label: 15px;
+  --amc-text-help: 14px; /* minimum text size */
+
+  /* Space (4 px base) */
+  --amc-space-1: 4px;
+  --amc-space-2: 8px;
+  --amc-space-3: 12px;
+  --amc-space-4: 16px;
+  --amc-space-6: 24px;
+  --amc-space-8: 32px;
+  --amc-space-12: 48px;
+  --amc-space-16: 64px;
+
+  /* Shape and size */
   --amc-radius-field: 4px;
-  --amc-radius-card: 6px;
-  --amc-control: 44px;
+  --amc-radius-card: 0px;
+  --amc-radius-pill: 999px;
+  --amc-control-height: 44px;
   --amc-focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 5px #293318;
+  --amc-shadow-raised: 0 4px 16px rgba(41, 51, 24, .18);
+  --amc-shadow-overlay: 0 12px 32px rgba(41, 51, 24, .28);
 }
+
+:focus-visible { outline: none; box-shadow: var(--amc-focus-ring); }

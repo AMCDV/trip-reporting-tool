@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AMC data entry: Writing and accessibility</title>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:#293318;background:#F8F4EC}
-h1,h2,h3,h4{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;font-weight:700;letter-spacing:.01em}
+body{margin:0;font-family:'Benton Sans','Libre Franklin',system-ui,sans-serif;color:#293318;background:#EADFCE}
+h1,h2,h3,h4{font-synthesis:none;font-family:'Gelica','Young Serif',Georgia,serif;margin:0;font-weight:600}
 p{margin:0}
 a{color:#4F6530}a:hover{color:#293318}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #293318}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
-.card{background:#fff;border:1px solid #D6C7AE;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:0;border-radius:0;padding:22px;display:flex;flex-direction:column;gap:10px}
 .cap{font-size:14px;line-height:1.5;color:#59604A}
 th{font-size:14px;font-weight:600;text-align:left;padding:12px 14px;background:#EADFCE;white-space:nowrap}
 td{padding:12px 14px;font-size:16px;line-height:1.45;border-top:1px solid #D6C7AE;vertical-align:top}
@@ -22,26 +22,25 @@ kbd{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;font-size
 ul.l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5}
 .bad{color:#8F1D17}.good{color:#1F4D29}
 </style>
-
 </head>
 <body>
 
 
-<div style="background:#F8F4EC;color:#293318;display:flex;flex-direction:column">
+<div style="background:#EADFCE;color:#293318;display:flex;flex-direction:column">
 
-<header style="background:#293318;color:#F8F4EC;padding:20px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
+<header style="background:#E5D6C1;color:#293318;border-bottom:1px solid #D6C7AE;padding:12px 48px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:12px">
-<span aria-hidden="true" style="width:16px;height:16px;background:#E0BC24;display:block"></span>
-<span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase">AMC Data Entry Design Library</span>
+<img src="../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="52" height="52" style="display:block;width:52px;height:52px">
+<span style="font-family:'Gelica','Young Serif',Georgia,serif;font-weight:600;font-size:22px;">Data entry design library</span>
 </div>
-<span style="font-size:15px;color:#EADFCE">06 · Writing and accessibility</span>
+<span style="font-size:15px;color:#293318">06 · Writing and accessibility</span>
 </header>
 
 <div style="max-width:1184px;margin:0 auto;padding:64px 48px;display:flex;flex-direction:column;gap:56px;width:100%">
 
 <section style="display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;flex-direction:column;gap:8px">
-<h1 style="font-size:64px;line-height:1">Writing rules</h1>
+<h1 style="font-size:52px;line-height:1.1">Writing rules</h1>
 <p style="font-size:18px;line-height:1.5;max-width:760px;color:#59604A">Staff and volunteers read in a hurry, often outside and often in a second language. Write text that a new user can read once and understand. These rules follow Simplified Technical English (ASD-STE100).</p>
 </div>
 
@@ -76,7 +75,7 @@ ul.l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-
 </div>
 
 <h3 style="font-size:28px">Before and after</h3>
-<div style="border:1px solid #D6C7AE;border-radius:6px;background:#fff;overflow-x:auto">
+<div style="border:0;border-radius:0;background:#fff;overflow-x:auto">
 <table style="width:100%;border-collapse:collapse;min-width:720px">
 <thead><tr><th style="width:18%">Where</th><th style="width:41%">Avoid</th><th style="width:41%">Use</th></tr></thead>
 <tbody>
@@ -146,17 +145,17 @@ ul.l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-
 <section style="display:flex;flex-direction:column;gap:20px">
 <h2 style="font-size:44px">Do and do not</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px">
-<div style="background:#E3F1E4;border:1px solid #2B6B3A;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<div style="background:#E3F1E4;border:1px solid #2B6B3A;border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:10px">
 <h3 style="font-size:24px;color:#1F4D29;display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Do</h3>
 <ul class="l" style="color:#1F4D29">
 <li>Put the label above the field.</li>
 <li>Show help text before the user makes an error.</li>
 <li>Keep the user’s data after an error.</li>
-<li>Use olive for actions and gold for emphasis.</li>
+<li>Use olive for the main action. Use lime for a second-level action.</li>
 <li>Use the real data in sample screens.</li>
 </ul>
 </div>
-<div style="background:#FBE9E7;border:1px solid #B3261E;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<div style="background:#FBE9E7;border:1px solid #B3261E;border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:10px">
 <h3 style="font-size:24px;color:#8F1D17;display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Do not</h3>
 <ul class="l" style="color:#8F1D17">
 <li>Use a placeholder as a label.</li>
@@ -171,6 +170,5 @@ ul.l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-
 
 </div>
 </div>
-
 </body>
 </html>

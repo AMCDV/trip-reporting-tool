@@ -12,6 +12,7 @@ import sqlite3
 import tomllib
 from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import click
 from dotenv import load_dotenv
@@ -42,6 +43,7 @@ def create_app(test_settings=None):
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
         DATABASE=os.environ.get("DATABASE") or str(HERE / "data" / "reports.db"),
         ROSTER_EMAIL="activityreport@amcdv.org",
+        TIME_ZONE=os.environ.get("TIME_ZONE", "America/New_York"),  # for times shown to people
         SESSION_COOKIE_SAMESITE="Lax",
         # Set HTTPS_ONLY=yes on the real server.
         SESSION_COOKIE_SECURE=os.environ.get("HTTPS_ONLY", "").lower() == "yes",
@@ -72,6 +74,14 @@ def create_app(test_settings=None):
     @app.context_processor
     def shared_values():
         return {"options": app.config["OPTIONS"], "roster_email": app.config["ROSTER_EMAIL"]}
+
+    @app.template_filter("local_time")
+    def local_time(stamp):
+        """Show a stored UTC time as local time, for example 12/21/2026 8:30 PM."""
+        if not stamp:
+            return "—"
+        moment = datetime.fromisoformat(stamp).astimezone(ZoneInfo(app.config["TIME_ZONE"]))
+        return f"{moment:%m/%d/%Y} {moment.hour % 12 or 12}:{moment:%M %p}"
 
     @app.errorhandler(CSRFError)
     def expired_page(error):

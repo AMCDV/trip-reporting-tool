@@ -11,8 +11,8 @@
 <!-- Rules: LAY-02 to LAY-06, FBK-06, FBK-03.
      Zones: app bar, step list, form area, summary, action bar. -->
 <header class="app-bar">
-<span style="font-family:var(--amc-font-heading);font-weight:700;font-size:22px">New trail work record</span>
-<span role="status" style="font-weight:600;color:var(--amc-gold-500)">Unsaved changes</span>
+<span class="app-brand"><img src="../assets/amc-dv-badge.png" alt="AMC Delaware Valley Chapter" width="52" height="52">New trail work record</span>
+<span role="status" style="font-weight:600;color:var(--amc-text)">Unsaved changes</span>
 </header>
 
 <div class="shell">
@@ -34,7 +34,9 @@
 <div><strong>1 field needs your attention</strong><a href="#date" style="color:inherit">Date of work: enter the date as MM/DD/YYYY</a></div>
 </div>
 
-<div class="field-group">
+<section class="sec" aria-labelledby="sec-loc">
+<div class="sec-head"><h2 id="sec-loc">Date and leader</h2></div>
+<div class="sec-body">
 <div>
 <label class="label" for="date">Date of work</label>
 <input class="input" id="date" type="text" value="12/31" aria-invalid="true" aria-describedby="date-error">
@@ -45,6 +47,7 @@
 <input class="input" id="lead" type="text" value="M. Okafor">
 </div>
 </div>
+</section>
 </main>
 
 <aside class="summary" aria-label="Summary">
@@ -59,7 +62,7 @@
 <div class="action-bar">
 <button class="btn btn-text" type="button" style="color:var(--amc-error)">Discard draft</button>
 <div style="display:flex;flex-wrap:wrap;gap:12px">
-<button class="btn btn-secondary" type="button">Save draft</button>
+<button class="btn btn-lime" type="button">Save draft</button>
 <button class="btn btn-secondary" type="button">Back</button>
 <button class="btn btn-primary" type="button">Next: Hours and tools</button>
 </div>
