@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}Participant miles {{ report.record_id }}{% endblock %}
+{% block content %}
+  <p><a href="{{ back_url }}">Back to the report</a></p>
+  <h1>Correct participant miles</h1>
+  <p><span class="mono">{{ report.record_id }}</span> {{ report.data.get("title") or "—" }}</p>
+  {{ f.error_summary(errors, labels) }}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% call f.section("sec-miles", "Miles for each participant") %}
+      <p>
+        The activity has <strong>{{ "%.1f" | format(activity_miles) if activity_miles is not none else "no" }} miles</strong>.
+        Enter miles only for a person who has a different distance. Leave the others empty.
+      </p>
+      {% for name in names %}
+        <input type="hidden" name="name-{{ loop.index0 }}" value="{{ name }}">
+        {{ f.text("miles-" ~ loop.index0, name, data, errors, mode="decimal", optional=true) }}
+      {% endfor %}
+    {% endcall %}
+    <div class="action-bar">
+      <a class="button secondary" href="{{ back_url }}">Cancel</a>
+      <button class="primary" type="submit">Save miles</button>
+    </div>
+  </form>
+{% endblock %}

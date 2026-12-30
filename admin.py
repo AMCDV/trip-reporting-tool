@@ -1,0 +1,277 @@
+"""The pages for data coordinators and admins.
+
+Both roles read, edit, and export all reports, and see the statistics. Only admins manage accounts.
+"""
+
+import csv
+import difflib
+import io
+import secrets
+import sqlite3
+
+from flask import (
+    Blueprint,
+    Response,
+    abort,
+    flash,
+    g,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+
+import auth
+import db
+import fields
+import stats
+from report import edit_answers
+
+pages = Blueprint("admin", __name__)
+
+# Data coordinators can open these pages. All other pages here are only for admins.
+COORDINATOR_PAGES = {
+    "admin.report_list", "admin.one_report", "admin.edit_report", "admin.edit_miles",
+    "admin.correct_name", "admin.statistics", "admin.export_csv",
+}
+
+
+@pages.before_request
+def check_access():
+    return auth.require_coordinator() if request.endpoint in COORDINATOR_PAGES else auth.require_admin()
+
+
+USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
+
+
+@pages.route("/reports/")
+def report_list():
+    return render_template(
+        "report_list.html", reports=db.submitted_reports(), waiver_counts=db.waiver_counts()
+    )
+
+
+@pages.route("/report/<int:report_id>")
+def one_report(report_id):
+    report = submitted_report(report_id)
+    return render_template(
+        "report.html", report=report, data=report["data"], names=fields.answered_fields(report["data"]),
+        labels=fields.LABELS,
+        back_url=url_for("admin.report_list"), back_text="Back to all reports",
+        edit_url=url_for("admin.edit_report", report_id=report_id), last_edit=db.last_edit(report_id),
+        people=fields.participants_with_miles(report["data"]),
+        miles_url=url_for("admin.edit_miles", report_id=report_id),
+        waivers=db.list_waivers(report_id), waiver_page="admin",
+    )
+
+
+def submitted_report(report_id):
+    report = db.get(report_id)
+    if not report or report["status"] != "submitted":
+        abort(404)
+    return report
+
+
+@pages.route("/report/<int:report_id>/edit", methods=["GET", "POST"])
+def edit_report(report_id):
+    return edit_answers(submitted_report(report_id), url_for("admin.one_report", report_id=report_id))
+
+
+@pages.route("/report/<int:report_id>/miles", methods=["GET", "POST"])
+def edit_miles(report_id):
+    """Correct the miles of some participants. The others get the miles of the activity."""
+    report = submitted_report(report_id)
+    people = fields.participants_with_miles(report["data"])
+    if not people:
+        abort(404)
+    names = [person["name"] for person in people]
+    data = {f"miles-{n}": f"{person['miles']:g}" for n, person in enumerate(people) if person["corrected"]}
+    errors = {}
+    back_url = url_for("admin.one_report", report_id=report_id, _anchor="sec-people")
+    if request.method == "POST":
+        data = {name: value.strip() for name, value in request.form.items() if name.startswith("miles-")}
+        for name, value in data.items():
+            if value and not fields.valid_miles(value, zero=True):
+                errors[name] = "Enter the miles with one decimal, such as 2.4. Enter 0 for no miles."
+        if not errors:
+            miles = {request.form.get("name" + name[5:], ""): value for name, value in data.items() if value}
+            saved = db.correct_reports(
+                g.user["id"], lambda now: fields.finish(now | {fields.MILES: miles}), report_id
+            )
+            flash("Participant miles changed." if saved else "Nothing changed.", "report")
+            return redirect(url_for("admin.one_report", report_id=report_id))
+    return render_template("edit_miles.html", report=report, names=names, data=data, errors=errors,
+                           labels={f"miles-{n}": name for n, name in enumerate(names)},
+                           activity_miles=fields.activity_miles(report["data"]), back_url=back_url)
+
+
+@pages.route("/participants/correct", methods=["GET", "POST"])
+def correct_name():
+    """Correct the name of one participant in all reports that have it."""
+    name = " ".join(request.values.get("name", "").split())
+    year = request.values.get("year", "")
+    key = fields.person_key(name)
+    submitted = db.submitted_reports()
+    reports = [
+        report for report in submitted
+        if key in map(fields.person_key, fields.split_names(report["data"].get("participant_names")))
+    ]
+    if not reports:
+        abort(404)
+    data, errors = {"new_name": name}, {}
+    if request.method == "POST":
+        new = " ".join(request.form.get("new_name", "").split())
+        data["new_name"] = new
+        if " " not in new:
+            errors["new_name"] = "Enter a first and last name."
+        elif fields.split_names(new) != [new]:
+            errors["new_name"] = "Enter one name. Do not use a comma or a semicolon."
+        elif len(new) > fields.MAX_SHORT_TEXT:
+            errors["new_name"] = f"Use {fields.MAX_SHORT_TEXT} characters or fewer."
+        else:
+            count = db.correct_reports(g.user["id"], lambda now: fields.rename_in_report(now, name, new))
+            flash(f"{name} is now {new} in {count} {'report' if count == 1 else 'reports'}.", "participant")
+            return redirect(url_for("admin.statistics", year=year, _anchor="participants"))
+    people = {row["name"]: row for row in stats.participant_rows(submitted) if fields.person_key(row["name"]) != key}
+    similar = [people[match] for match in difflib.get_close_matches(name, people, n=5, cutoff=0.75)]
+    return render_template("correct_name.html", name=name, year=year, reports=reports, similar=similar,
+                           data=data, errors=errors, labels={"new_name": "Correct name"})
+
+
+@pages.route("/stats")
+def statistics():
+    reports = db.submitted_reports()
+    years = stats.years_with_reports(reports)
+    requested = request.args.get("year", "")
+    # An unknown or missing year shows the newest year that has reports.
+    year = int(requested) if requested.isdigit() and int(requested) in years else (years[0] if years else None)
+    summary = stats.summarize(reports, year) if year else None
+    return render_template("stats.html", years=years, year=year, summary=summary)
+
+
+def safe_cell(value):
+    """Stop spreadsheet programs from running typed text as a formula."""
+    text = str(value)
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
+def waiver_cells(count):
+    if not count:
+        return ["No", "", ""]
+    return ["Yes", "No" if count["unsent"] else "Yes", count["sent_at"] or ""]
+
+
+@pages.route("/reports.csv")
+def export_csv():
+    names = [name for name, _, _ in fields.FIELDS]
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Record ID", "Submitted (UTC)", "Account email"] + [fields.LABELS[name] for name in names]
+                    + ["Corrected participant miles", "Waiver uploaded", "All waiver files sent", "Waiver last sent (UTC)"])
+    counts = db.waiver_counts()
+    for report in db.submitted_reports():
+        answers = [safe_cell(report["data"].get(name, "")) for name in names]
+        corrected = report["data"].get(fields.MILES, {})
+        writer.writerow([report["record_id"], report["submitted_at"], safe_cell(report["account_email"])] + answers
+                        + [safe_cell("; ".join(f"{name}: {miles}" for name, miles in corrected.items()))]
+                        + waiver_cells(counts.get(report["id"])))
+    return Response(
+        "\ufeff" + output.getvalue(),  # the first character helps Excel read accents
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=activity-reports.csv"},
+    )
+
+
+# ---- Accounts ----
+
+
+def unknown_password():
+    """Make a random password that nobody sees. It locks the account until the person chooses one."""
+    return secrets.token_urlsafe(32)
+
+
+def show_password_link(user_id, heading):
+    """Show the link that lets this person choose a password."""
+    user = db.get_user(user_id)
+    page = render_template(
+        "user_link.html", heading=heading, user=user, link=auth.make_password_link(user), days=auth.LINK_DAYS
+    )
+    response = make_response(page)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def role_key(text):
+    """Return the role for the text that people see, for example "coordinator" for "Data Coordinator"."""
+    return next(key for key, name in auth.ROLES.items() if name == text)
+
+
+def check_new_user(data):
+    errors = {}
+    if not data["name"]:
+        errors["name"] = "Enter the name."
+    elif len(data["name"]) > fields.MAX_SHORT_TEXT:
+        errors["name"] = f"Use {fields.MAX_SHORT_TEXT} characters or fewer."
+    if not data["email"]:
+        errors["email"] = "Enter the email address."
+    elif not fields.looks_like_email(data["email"]):
+        errors["email"] = "Enter an email address such as name@example.org."
+    if data["role"] not in auth.ROLES.values():
+        errors["role"] = "Select a role."
+    return errors
+
+
+@pages.route("/users", methods=["GET", "POST"])
+def users():
+    data = {"role": "Leader"}
+    errors = {}
+    if request.method == "POST":
+        data = {name: request.form.get(name, "").strip() for name in USER_LABELS}
+        errors = check_new_user(data)
+        if not errors:
+            try:
+                user_id = db.create_user(
+                    data["email"], data["name"], unknown_password(), role=role_key(data["role"])
+                )
+            except sqlite3.IntegrityError:
+                errors["email"] = "An account with this email address exists."
+            else:
+                return show_password_link(user_id, "Account saved")
+    return render_template(
+        "users.html", users=db.list_users(), data=data, errors=errors, labels=USER_LABELS,
+        roles=list(auth.ROLES.values()),
+    )
+
+
+@pages.route("/users/<int:user_id>/reset-password", methods=["POST"])
+def reset_password(user_id):
+    user = db.get_user(user_id) or abort(404)
+    db.set_password(user["id"], unknown_password())
+    return show_password_link(user["id"], "Password reset")
+
+
+@pages.route("/users/<int:user_id>/role", methods=["POST"])
+def set_role(user_id):
+    user = db.get_user(user_id) or abort(404)
+    role = request.form.get("role")
+    if role not in auth.ROLES:
+        abort(400)
+    if user["id"] == g.user["id"]:
+        flash("You cannot change your own role. Ask another admin.", "error")
+    else:
+        db.set_role(user["id"], role)
+        flash(f"{user['name']} now has the role {auth.ROLES[role]}.", "success")
+    return redirect(url_for("admin.users"))
+
+
+@pages.route("/users/<int:user_id>/active", methods=["POST"])
+def set_active(user_id):
+    user = db.get_user(user_id) or abort(404)
+    active = request.form.get("active") == "1"
+    if not active and user["id"] == g.user["id"]:
+        flash("You cannot disable your own account. Ask another admin.", "error")
+    else:
+        db.set_active(user["id"], active)
+        flash(f"Account for {user['name']} {'enabled' if active else 'disabled'}.", "success")
+    return redirect(url_for("admin.users"))

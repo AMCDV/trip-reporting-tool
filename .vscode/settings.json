@@ -1,0 +1,5 @@
+{
+  "files.associations": { "**/templates/*.html": "jinja-html" },
+  "[jinja-html]": { "editor.defaultFormatter": "monosans.djlint" },
+  "[html]": { "editor.formatOnSave": false },
+}

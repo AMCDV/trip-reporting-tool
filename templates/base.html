@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Activity report{% endblock %} | AMC-DV</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+    <link rel="icon"
+          href="{{ url_for('static', filename='favicon-32.png') }}"
+          type="image/png"
+          sizes="32x32">
+    <link rel="apple-touch-icon"
+          href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+      <header class="app-bar">
+        <div class="brand">
+        <img src="{{ url_for('static', filename='amc_dv_badge_250x250.png') }}" alt="AMC Delaware Valley Chapter" width="52" height="52">
+        <span class="app-name">AMC-DV Trip Reporting Tool</span>
+        </div>
+        {% if g.user %}
+        <nav class="account" aria-label="Account">
+          <span class="role">{% if is_coordinator %}{{ role_names[g.user.role] }}{% else %}Activity leader{% endif %}</span>
+          {% if not is_coordinator %}
+          <a href="{{ url_for('report.my_reports') }}">My reports</a>
+          <a href="{{ url_for('report.leader') }}">Trip report form</a>
+          {% endif %}
+          <a href="{{ url_for('auth.change_password') }}">Change password</a>
+          <form method="post" action="{{ url_for('auth.sign_out') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="secondary" type="submit">Sign out</button>
+          </form>
+        </nav>
+        {% endif %}
+      </header>
+      {% if is_coordinator %}
+      {# Admins and data coordinators do two kinds of work. Keep the report form apart from the other tools. #}
+      {% set admin_links = [
+        ("admin.report_list", "Submitted reports", ["admin.report_list", "admin.one_report", "admin.edit_report", "admin.edit_miles"]),
+        ("admin.statistics", "Statistics", ["admin.statistics", "admin.correct_name"]),
+      ] %}
+      {% if g.user.role == "admin" %}{% set admin_links = admin_links + [("admin.users", "Users", ["admin.users"])] %}{% endif %}
+      <nav class="main-nav" aria-label="Main">
+        <div class="nav-group">
+          <span class="nav-label" id="nav-report">Report an activity</span>
+          <ul aria-labelledby="nav-report">
+            {% set my_pages = ["report.my_reports", "report.my_report", "report.edit_report"] %}
+            <li><a href="{{ url_for('report.leader') }}" {% if request.blueprint == "report" and request.endpoint not in my_pages %}aria-current="page"{% endif %}>Trip report form</a></li>
+            <li><a href="{{ url_for('report.my_reports') }}" {% if request.endpoint in my_pages %}aria-current="page"{% endif %}>My reports</a></li>
+          </ul>
+        </div>
+        <div class="nav-group nav-admin">
+          <span class="nav-label" id="nav-admin">{{ "Admin tools" if g.user.role == "admin" else "Data tools" }}</span>
+          <ul aria-labelledby="nav-admin">
+            {% for endpoint, text, current in admin_links %}
+            <li><a href="{{ url_for(endpoint) }}" {% if request.endpoint in current %}aria-current="page"{% endif %}>{{ text }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </nav>
+      {% endif %}
+    {% block body %}
+      <main class="page">
+        {% block content %}{% endblock %}
+      </main>
+    {% endblock %}
+  </body>
+</html>

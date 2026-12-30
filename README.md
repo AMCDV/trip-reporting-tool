@@ -1,1 +1,254 @@
-# trip-reporting-tool
+# AMC-DV activity report
+
+A small web app that saves activity reports. It replaces the Google Form.
+Leaders sign in and fill in the report. Admins read the reports, download them as a CSV file, and manage accounts.
+
+**Status: draft. Read "Before real use" first.**
+
+## Run it on your computer
+
+You need Python 3.11 or newer and `make`.
+
+1. Copy `.env.example` to `.env`. Open it. Fill in `SECRET_KEY` and the `ADMIN_*` values (see "Accounts").
+2. Start the app: `make run`
+3. Open `http://127.0.0.1:5000`. Sign in with the admin email and password from `.env`.
+
+`make help` shows all commands. The first `make` command makes the virtual environment and installs the packages.
+
+| Command | What it does |
+|---|---|
+| `make run` | Starts the app on your computer (debug mode) |
+| `make test` | Runs the automatic tests |
+| `make lint` | Checks the Python files and the HTML templates |
+| `make admin` | Adds an admin account |
+| `make shell` | Opens a shell with the virtual environment on |
+
+## Accounts
+
+Every person has an account with an email address and a password. There are three roles:
+
+- **Leader:** submits reports, and edits their own reports.
+- **Data Coordinator:** does the same, and also reads and edits all reports, corrects participant names and miles,
+  sees the statistics, and downloads the CSV file.
+- **Admin:** does the same, and also manages accounts and sends the waivers of all reports.
+
+### Make the first admin
+
+Use one of these ways:
+
+- **From `.env`:** Fill in `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD`. Start the app. The app makes the admin only if the database has no accounts. Then delete `ADMIN_PASSWORD` from `.env`.
+- **With a command:** Run `make admin`. It asks for the email, name, and password.
+
+### Add leaders
+
+1. Sign in as an admin. Select "Users".
+2. Fill in "Add a user". Select "Add user".
+3. The page shows a link. Send it to the leader. The app does not email this link.
+4. The leader opens the link and chooses a password. The app then signs the leader in.
+
+The link works one time and expires after 7 days. Anyone who has the link can set the password, so send it only to the leader.
+To make a new link, select "Reset password". A change to `SECRET_KEY` stops all links.
+
+The "Users" page can also reset a password (it makes a new link) change a role, and disable or enable an account. A new role works at once. A disabled account cannot sign in. It loses access at once, and its reports stay.
+
+A password change or reset signs the account out of all other browsers. Saved drafts stay.
+
+### If an admin forgets the password
+
+Another admin can reset it on the "Users" page. If no other admin exists, run this on the server:
+
+    flask --app app set-password
+
+## Waivers
+
+After a leader submits a report, the next page asks for the signed waiver. A person can choose several files at once.
+The app saves them and sends them in one email. Files that are added later go in a new email.
+The leader and all admins can also upload a file or select "Resend" on the page of the report, at any time.
+"Resend" works after a failure and after a success. The report lists and the CSV file show if a waiver was uploaded and sent.
+
+To set up email, add these lines to `.env`. Then restart the app.
+
+| Setting | Meaning |
+|---|---|
+| `SMTP_HOST` | The email server, for example `smtp.gmail.com`. Without it, the app saves files but cannot send them |
+| `SMTP_PORT` | Optional. The default is `587` |
+| `SMTP_USER`, `SMTP_PASSWORD` | The sign-in for the email server. Gmail needs an "app password" |
+| `MAIL_FROM` | Optional. The sender address. The default is `SMTP_USER` |
+| `WAIVER_EMAIL` | Optional. Who gets the waivers. The default is `activityreport@amcdv.org` |
+| `SMTP_SECURITY` | Optional. `starttls`, `ssl`, or `none`. The default is `ssl` for port 465 and `starttls` for all others. Use `none` only for tests |
+
+The files are in the database, so each backup has them. They contain signatures. Keep the backups private.
+
+## Statistics
+
+Data Coordinators and Admins select "Statistics" in the header. Select a year. The page shows activities, participants, and miles
+for that year, in total and by committee, region, and month. It also shows the number of canceled activities.
+
+- A report belongs to the year of its activity start date.
+- Activities do not include canceled activities.
+- Miles add only the miles that leaders typed. Some activities use a recognition distance and have no miles.
+  The page shows how many activities have miles, and a dash where a row has none.
+- Region "Other" is one row. The text that leaders typed for it is in the CSV file.
+- "By participant" shows the activities and miles of each person. Each person gets the miles of the activity.
+  Here a recognition distance counts, for example 15 miles for a half day of trail work.
+- The app finds a person by name. The order of the words does not matter. A spelling mistake makes a second person,
+  and two people with the same name are one row. Names with the word "Illegible" are left out.
+- The counting is in `stats.py`. To add a table, add a key to `groups` in `summarize` and a line to `tables` in `templates/stats.html`.
+
+## Edit a submitted report
+
+Leaders edit their own reports. Data Coordinators and Admins edit all reports.
+The statistics, the CSV file, and the pages of the report show the change at once.
+
+- **One report:** Open the report. Select "Edit" next to "Answers". You can change all answers.
+  The app checks only the answers that you change, because old reports can break newer rules.
+
+Only Data Coordinators and Admins can do these:
+
+- **Miles of one participant:** Open the report. Select "Edit" next to "Participant miles". Enter miles for a person
+  with a different distance, or 0 for no miles. This changes the statistics of that person, not the miles of the activity.
+- **Name of one participant in all reports:** Select "Statistics". Find the person in "By participant". Select "Correct".
+  The page shows similar names and the reports that change. If the correct name exists, the two rows become one.
+
+The table `report_edits` keeps the old answers, the time, and the person. An email that was already sent does not change.
+
+## Change the drop-down lists
+
+1. Open `options.toml`.
+2. Edit the words between the quotation marks.
+3. Save the file.
+4. Restart the app.
+
+## Back up the reports
+
+All data is in one file: `data/reports.db`.
+
+1. Run: `flask --app app backup`
+2. Copy the new file in `backups/` to a different computer or drive.
+
+Do this each week, and before each update. The file contains names, email addresses, and password hashes. Keep it private.
+
+To restore a backup:
+
+1. Stop the app.
+2. Copy the backup file to `data/reports.db`.
+3. Start the app.
+
+## Load the old Google Form reports
+
+Do this one time for each real database. The file `docs/existing-reports/seed.sql` has the old reports and the leader accounts.
+It is private and is not in git. Get it from the person who has it.
+
+1. Start the app and make the first admin (see "Accounts").
+2. Run: `flask --app app seed docs/existing-reports/seed.sql`
+
+In a container, run this for step 2:
+
+    docker compose exec -T app flask seed - < docs/existing-reports/seed.sql
+
+The command makes a backup first. If there is an error, it adds nothing. If you run it again, it skips what exists. It adds participant names to old reports that do not have them.
+The leaders cannot sign in yet. Select "Reset password" on the "Users" page to make a link for each leader.
+
+## Put it on a server
+
+The server must have:
+
+- Python 3.11 or newer
+- HTTPS
+- A disk that keeps files after a restart. Some free hosts erase files. Do not use them.
+
+Install the packages with `pip install -r requirements.txt`. Make the `.env` file. Set `HTTPS_ONLY=yes`. Then start the app with:
+
+    waitress-serve --port=8080 --call app:create_app
+
+Do not use `make run` or `flask run` on a real server.
+
+The app shows times, such as "Last saved" on the My reports page, in US Eastern time. To use a different time zone, set `TIME_ZONE` in `.env`, for example `TIME_ZONE=America/Chicago`.
+
+## Run it in a container
+
+You need Docker or Podman, with Compose. You do not need Python.
+
+1. Make the `.env` file (see "Run it on your computer").
+2. Start the app: `docker compose up -d --build`
+3. Open `http://127.0.0.1:8080`. To use a different port, put `PORT=9000` before the command.
+
+| Command | What it does |
+|---|---|
+| `docker compose logs app` | Shows the messages from the app |
+| `docker compose exec app flask create-admin` | Adds an admin account |
+| `docker compose exec app flask set-password` | Sets a new password for an account |
+| `docker compose exec app flask backup` | Makes a backup in the `backups` volume |
+| `docker compose cp app:/app/backups/. ./backups/` | Copies the backups to this computer (first run `mkdir -p backups`) |
+| `docker compose down` | Stops the app. The reports stay |
+
+- The reports are in a volume named `data`, not in the `data/` folder. A new volume starts empty.
+- **`docker compose down -v` deletes all reports and backups.**
+- After a change to the code or `options.toml`, run `docker compose up -d --build` again.
+- After a change to `.env`, run `docker compose up -d --force-recreate`.
+- On a real server, put an HTTPS proxy (for example Caddy) in front of port 8080. The proxy must send the original `Host` header, or password links are wrong. Set `HTTPS_ONLY=yes` in `.env`. With this setting, sign-in does not work on plain `http://`.
+
+## Change the database
+
+The table layout is in the numbered files in `migrations/`. The app runs each new file at startup.
+
+1. Add a file with the next number, for example `migrations/002_name.sql`.
+2. Write the SQL change in it.
+3. Restart the app.
+
+Never edit a file that has run on a real database. Back up first.
+
+## What each file does
+
+| File | Purpose |
+|---|---|
+| `app.py` | Starts the app, reads the settings, and has the command-line commands |
+| `auth.py` | Sign in, sign out, password links, change password, and who may open which page |
+| `report.py` | Pages for leaders, and the edit page for all roles |
+| `admin.py` | Pages for Data Coordinators and Admins: all reports, statistics, CSV file. Accounts are only for Admins |
+| `waiver.py` | Waiver files: upload, email, and resend |
+| `stats.py` | The counting for the statistics page |
+| `fields.py` | The questions and the rules for each answer |
+| `db.py` | All database code |
+| `migrations/` | The database layout, as numbered SQL files |
+| `options.toml` | Drop-down lists |
+| `templates/` | Page HTML |
+| `static/` | Colors (`tokens.css`), layout (`app.css`), script (`app.js`) |
+| `tests/` | Automatic checks |
+| `Makefile` | Short commands |
+| `Dockerfile`, `compose.yaml` | Run the app in a container |
+
+## Add a question
+
+Example: add "Weather" to the details step.
+
+1. In `fields.py`, add `("weather", "Weather", "details"),` to `FIELDS`.
+2. In `templates/details_fields.html`, add `{{ f.text("weather", "Weather", data, errors) }}`.
+3. If the answer is required, add `need("weather", "Enter the weather.")` in `validate`.
+4. Run `make test`.
+
+The database does not need a change.
+
+## Before real use
+
+- Check the lists and the paddling default distance in `options.toml`.
+- Confirm the fonts and support colors with AMC brand staff.
+- Test with a keyboard, a screen reader, and a phone.
+- Choose who owns the server, the admin accounts, and the backups.
+
+## Known limits
+
+- The app does not send a receipt email. It shows a record number.
+- Waiver files are PDF, JPG, or PNG. One upload has 10 MB or less in total. A report has 10 files or fewer. A person cannot delete an uploaded file in the app.
+- "Sent" means that the email server accepted the email. The app does not know if the email arrived.
+- Leaders cannot reset their own forgotten password. An admin must send a new link.
+- Too many wrong passwords (10 in 10 minutes) block that email address for a while. The count is in memory. It resets when the app restarts. Someone can also use this to block a real leader for a short time.
+- An admin cannot disable their own account or change their own role.
+- A browser holds one unfinished report at a time. Do not use two tabs.
+- Unfinished drafts stay in the database.
+- Distance accepts one decimal only (style guide rule). A leader must round 2.25 to 2.3.
+- The fonts load from Google Fonts. If they do not load, the browser uses its own fonts.
+
+## Design rules
+
+The rules are in `docs/design/STYLEGUIDE.md`.

@@ -1,0 +1,649 @@
+/* Layout and controls. Colors and fonts come from tokens.css. */
+* {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}
+html {
+    scroll-padding-bottom: 96px;
+} /* keeps focused fields above the action bar */
+body {
+    margin: 0;
+    background: var(--amc-page-bg);
+    color: var(--amc-text);
+    font: 400 16px/24px var(--amc-font-body);
+    overflow-wrap: anywhere;
+}
+h1,
+h2 {
+    font-family: var(--amc-font-heading);
+    font-weight: 600;
+    font-synthesis: none;
+}
+h1 {
+    font-size: 44px;
+    line-height: 46px;
+    margin: 0 0 24px;
+}
+h2 {
+    font-size: 24px;
+    line-height: 28px;
+    margin: 0 0 12px;
+}
+a {
+    color: var(--amc-olive-600);
+}
+:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--amc-focus-ring);
+}
+.mono {
+    font: 500 14px/20px var(--amc-font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* App bar */
+.app-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    min-height: 64px;
+    padding: 12px 20px;
+    background: var(--amc-header-bg);
+    color: var(--amc-text);
+    border-bottom: 1px solid var(--amc-border-soft);
+}
+.app-name {
+    font: 600 22px/28px var(--amc-font-heading);
+    font-synthesis: none;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.brand img {
+    display: block;
+    width: 52px;
+    height: 52px;
+}
+@media (max-width: 639px) {
+    .brand img {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+/* Page layout: one column on small screens */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+.page {
+    max-width: 752px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+.page.wide {
+    max-width: 1440px;
+}
+.form-area {
+    max-width: 720px;
+    width: 100%;
+}
+.steps {
+    background: var(--amc-surface);
+    padding: 8px 12px;
+    align-self: start;
+}
+.steps ol {
+    margin: 8px 0 0;
+    padding-left: 24px;
+}
+.steps li {
+    padding: 4px 8px;
+}
+.steps li[aria-current="step"] {
+    background: var(--amc-gold-500);
+    font-weight: 600;
+}
+.steps summary {
+    min-height: var(--amc-control-height);
+    padding: 10px 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+.summary {
+    background: var(--amc-surface);
+    border-radius: var(--amc-radius-card);
+    padding: 16px;
+    align-self: start;
+}
+.summary dd {
+    margin: 0 0 12px;
+}
+.summary dt {
+    font: 600 15px/20px var(--amc-font-body);
+}
+@media (min-width: 640px) {
+    .steps summary {
+        display: none;
+    }
+}
+@media (min-width: 1024px) {
+    .layout {
+        grid-template-columns: 240px minmax(0, 720px) 280px;
+        justify-content: center;
+    }
+}
+
+/* Fields */
+.field {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+label,
+legend {
+    display: block;
+    font: 600 15px/20px var(--amc-font-body);
+    margin-bottom: 4px;
+    padding: 0;
+}
+.optional {
+    font-weight: 400;
+    color: var(--amc-ink-2);
+}
+input,
+select,
+textarea {
+    width: 100%;
+    min-height: var(--amc-control-height);
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    background: var(--amc-white);
+    border: 1px solid var(--amc-border);
+    border-radius: var(--amc-radius-field);
+}
+textarea {
+    resize: vertical;
+}
+[aria-invalid="true"] {
+    border: 2px solid var(--amc-error);
+}
+.radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--amc-control-height);
+    min-width: var(--amc-control-height);
+    margin-right: 24px;
+    font-weight: 400;
+}
+.radio.stacked {
+    display: flex;
+    margin-right: 0;
+}
+.radio input {
+    width: 20px;
+    min-height: 20px;
+    height: 20px;
+    accent-color: var(--amc-olive-900);
+}
+.help {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--amc-ink-2);
+}
+.error {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--amc-error);
+}
+
+/* Buttons */
+button,
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--amc-control-height);
+    min-width: var(--amc-control-height);
+    padding: 8px 20px;
+    font: 600 16px/24px var(--amc-font-body);
+    cursor: pointer;
+    border: 1px solid var(--amc-olive-900);
+    border-radius: var(--amc-radius-field);
+    text-decoration: none;
+}
+.primary {
+    background: var(--amc-olive-900);
+    color: var(--amc-bone-50);
+}
+.primary:hover {
+    background: var(--amc-olive-700);
+}
+.secondary {
+    background: var(--amc-white);
+    color: var(--amc-olive-900);
+}
+.secondary:hover {
+    background: var(--amc-olive-100);
+}
+.accent {
+    background: var(--amc-gold-500);
+    color: var(--amc-olive-900);
+    border-color: var(--amc-gold-500);
+}
+.accent:hover {
+    background: var(--amc-gold-hover);
+}
+.lime {
+    background: var(--amc-secondary-action);
+    color: var(--amc-text);
+    border-color: var(--amc-secondary-action);
+}
+.lime:hover {
+    background: var(--amc-lime-hover);
+}
+.danger {
+    background: var(--amc-error);
+    color: var(--amc-white);
+    border-color: var(--amc-error);
+}
+.danger:hover {
+    background: var(--amc-error-text);
+}
+.link-button {
+    padding: 8px 10px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--amc-link);
+    text-decoration: underline;
+}
+.action-bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 0;
+    background: var(--amc-page-bg);
+    border-top: 1px solid var(--amc-border);
+}
+
+/* Messages */
+.alert {
+    padding: 12px 16px;
+    border-radius: var(--amc-radius-field);
+    border: 1px solid currentColor;
+}
+.alert-error {
+    background: var(--amc-error-bg);
+    color: var(--amc-error-text);
+    margin-bottom: 24px;
+}
+.alert-error a {
+    color: inherit;
+}
+.alert-success {
+    background: var(--amc-success-bg);
+    color: var(--amc-success-text);
+}
+.alert-info {
+    background: var(--amc-info-bg);
+    color: var(--amc-info-text);
+}
+
+/* Staff table */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.table-box {
+    overflow: auto;
+    max-height: 70vh;
+    background: var(--amc-white);
+}
+table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+    overflow-wrap: normal;
+}
+caption {
+    text-align: left;
+    padding: 12px;
+}
+th,
+td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--amc-border-soft);
+}
+th {
+    position: sticky;
+    top: 0;
+    background: var(--amc-bone-200);
+}
+.number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+tbody tr:hover {
+    background: var(--amc-olive-50);
+}
+
+/* Account links in the app bar */
+.account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+.account a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--amc-control-height);
+    padding: 0 4px;
+    color: var(--amc-text);
+}
+.account form {
+    margin: 0;
+}
+.role {
+    font-weight: 600;
+}
+
+/* Admin navigation: the report form apart from the admin tools */
+.main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    padding: 0 20px;
+    background: var(--amc-surface);
+    border-bottom: 1px solid var(--amc-border-soft);
+}
+.nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+}
+.nav-admin {
+    padding-left: 32px;
+    border-left: 1px solid var(--amc-border-soft);
+}
+.nav-label {
+    font-size: var(--amc-text-help);
+    font-weight: 600;
+    color: var(--amc-text-secondary);
+}
+.main-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.main-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 8px;
+    border-bottom: 4px solid transparent;
+    color: var(--amc-text);
+    text-decoration: none;
+}
+.main-nav a:hover {
+    text-decoration: underline;
+}
+.main-nav a[aria-current="page"] {
+    font-weight: 600;
+    border-bottom-color: var(--amc-gold-500);
+}
+@media (max-width: 639px) {
+    .nav-admin {
+        width: 100%;
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--amc-border-soft);
+    }
+}
+
+/* Account pages */
+.user-form {
+    max-width: 720px;
+}
+.user-form button {
+    margin-top: 8px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.actions form {
+    margin: 0;
+}
+.tag {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font: 600 14px/20px var(--amc-font-body);
+}
+.tag-ok {
+    background: var(--amc-success-bg);
+    color: var(--amc-success-text);
+}
+.tag-off {
+    background: var(--amc-bone-200);
+    color: var(--amc-olive-900);
+}
+.tag-error {
+    background: var(--amc-error-bg);
+    color: var(--amc-error-text);
+}
+.secret {
+    margin: 16px 0;
+    padding: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+    background: var(--amc-white);
+    border: 2px solid var(--amc-olive-900);
+    border-radius: var(--amc-radius-card);
+    user-select: all;
+}
+.section-gap {
+    margin-top: 32px;
+}
+
+/* Statistics page */
+.year-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.year-form .field {
+    margin: 0;
+    min-width: 160px;
+}
+.figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 0 0 16px;
+}
+.figures div {
+    padding: 16px;
+    background: var(--amc-surface);
+    border-radius: var(--amc-radius-card);
+}
+.figures dt {
+    font: 600 15px/20px var(--amc-font-body);
+}
+.figures dd {
+    margin: 0;
+    font: 600 32px/35px var(--amc-font-heading);
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+}
+.stats table {
+    min-width: 480px;
+}
+
+/* Form section: olive band, gold title, white body (LAY-11, TYP-07, LAY-14) */
+.sec {
+    background: var(--amc-surface);
+    margin: 0 0 var(--amc-space-6);
+}
+.sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-height: 56px;
+    padding: 8px 20px;
+    background: var(--amc-olive-900);
+    color: var(--amc-accent);
+}
+.sec-head h2 {
+    margin: 0;
+    font: 600 var(--amc-text-band-title) / 1.4 var(--amc-font-body);
+    color: var(--amc-accent);
+}
+.sec-head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--amc-control-height);
+    color: var(--amc-bone-50);
+}
+.sec-head :focus-visible {
+    box-shadow: 0 0 0 2px var(--amc-olive-900), 0 0 0 5px var(--amc-gold-500);
+}
+.sec-body {
+    padding: 20px;
+}
+.sec-body > :last-child {
+    margin-bottom: 0;
+}
+
+/* Read-only values: bold label above value (LAY-12) */
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 16px 24px;
+    margin: 0;
+    line-height: 1.4;
+}
+.details dt {
+    margin-bottom: 2px;
+    font: 600 var(--amc-text-label) / 20px var(--amc-font-body);
+}
+.details dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+.details .wide {
+    grid-column: 1 / -1;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* "Clear form" and the save status stay at the left of the action bar. The main action is on the right (LAY-06). */
+.save-state {
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+    font-weight: 600;
+}
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.choices form {
+    margin: 0;
+}
+
+/* My reports */
+.my-reports table {
+    min-width: 560px;
+}
+.my-reports td {
+    vertical-align: middle;
+}
+.tag-current {
+    margin-left: 8px;
+    background: var(--amc-gold-100);
+    color: var(--amc-olive-900);
+}
+.danger-text {
+    color: var(--amc-error);
+}
+.section-gap-bottom {
+    margin-bottom: 24px;
+}
+
+/* Waiver files */
+.file {
+    padding: 12px;
+    border: 2px dashed var(--amc-border);
+    background: var(--amc-bone-50);
+}
+.files {
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+.files li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--amc-border-soft);
+}
+.files li > div {
+    flex: 1 1 240px;
+}
+.files form {
+    margin: 0;
+}
+
+/* Role choice in the accounts table */
+.role-form {
+    display: flex;
+    gap: 8px;
+}
+.role-form select {
+    width: auto;
+}

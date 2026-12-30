@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% import "waiver.html" as w with context %}
+{% block title %}{{ report.record_id }}{% endblock %}
+{% block content %}
+  <p><a href="{{ back_url }}">{{ back_text }}</a></p>
+  <h1>{{ data.title }}</h1>
+  <p class="mono">{{ report.record_id }}</p>
+  {% for message in get_flashed_messages(category_filter=["report"]) %}
+    <p class="alert alert-success" role="status">
+      <span aria-hidden="true">✓</span> {{ message }}
+    </p>
+  {% endfor %}
+  {% call f.section("sec-answers", "Answers", edit_url) %}
+    {{ f.answers(names, data, labels) }}
+    {% if last_edit %}
+      <p class="help">
+        Last changed {{ last_edit.edited_at | local_time }} by {{ last_edit.editor_name }}:
+        {% for name in last_edit.changes %}{{ labels.get(name, name) }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </p>
+    {% endif %}
+  {% endcall %}
+  {% if people and (miles_url or data.participant_miles) %}
+    {% call f.section("sec-people", "Participant miles", miles_url) %}
+      <ul>
+        {% for person in people %}
+          <li>
+            {{ person.name }}: {{ "%.1f" | format(person.miles) if person.miles is not none else "—" }}
+            {% if person.corrected %}<span class="tag tag-current">Corrected</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endcall %}
+  {% endif %}
+  {% if data.canceled != "Yes" %}{{ w.section(report, waivers, waiver_page, roster_email, waiver_page == "my" or g.user.role == "admin") }}{% endif %}
+{% endblock %}

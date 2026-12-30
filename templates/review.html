@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% import "macros.html" as f %}
+{% block title %}Review and submit{% endblock %}
+{% block content %}
+  <h1>Review and submit</h1>
+  <p>Check your answers. Select “Edit” to change a section.</p>
+  {% if data.canceled == "Yes" %}
+    <p class="alert alert-info">This activity was canceled. No full report is necessary.</p>
+  {% endif %}
+  {% set leader_names = names | select("in", leader_fields) | list %}
+  {% set detail_names = names | reject("in", leader_fields) | list %}
+  {% call f.section("sec-leader", "Leader and activity", url_for("report.leader")) %}
+    {{ f.answers(leader_names, data, labels) }}
+  {% endcall %}
+  {% if detail_names %}
+    {% call f.section("sec-details", "Activity details", url_for("report.details")) %}
+      {{ f.answers(detail_names, data, labels) }}
+    {% endcall %}
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="action-bar">
+      <button class="accent" type="submit">Submit report</button>
+    </div>
+  </form>
+{% endblock %}

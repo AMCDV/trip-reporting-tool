@@ -1,0 +1,27 @@
+# Secrets and real data must never be in the image.
+.env
+.env.*
+data/
+backups/
+*.db
+*.db-*
+
+# The app does not need these to run.
+.git
+.gitignore
+.venv
+.claude
+.vscode
+.zed
+.ruff_cache
+**/__pycache__
+docs/
+tests/
+AGENTS.md
+README.md
+Makefile
+pyproject.toml
+requirements-dev.txt
+Dockerfile
+.dockerignore
+compose.yaml
