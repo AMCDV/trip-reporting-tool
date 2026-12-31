@@ -11,7 +11,7 @@ Version 1.2. This guide applies to data entry tools for AMC staff and volunteers
 1. **Keep data correct.** Check input while the user types. Show each error next to its field.
 2. **Be fast for experts.** Let users do each task with the keyboard.
 3. **Show every state.** Show if data is saved, unsaved, or in error.
-4. **Protect the work.** Save drafts often. Ask for confirmation before data is deleted.
+4. **Protect the work.** Save drafts often. Ask for confirmation before the app deletes data.
 5. **Look like AMC.** Use olive, gold, and bone. Use soft serif headings and calm, plain words.
 
 ## 2. Color rules
@@ -25,7 +25,7 @@ Version 1.2. This guide applies to data entry tools for AMC staff and volunteers
 | COL-05 | Control borders have 3 : 1 contrast or more. Use `--amc-border`. |
 | COL-06 | Never use color alone to show a status. Add an icon and a word. |
 | COL-07 | Use olive for the main action. Use lime for a second-level action. Use gold for the one top call to action, emphasis, and selection. |
-| COL-08 | Colors that must be told apart differ in lightness, not only in hue. |
+| COL-08 | Colors that the user must distinguish differ in lightness, not only in hue. |
 | COL-09 | The page background is Bone 200. Cards, fields, and tables are White. |
 | COL-10 | Use only Olive 900 text on Lime 500. |
 | COL-11 | On Olive 900 sections, headings are Gold 500. Body text is Bone 50. Do not put form fields in these sections. The body of a form section is White, so its fields are correct. |

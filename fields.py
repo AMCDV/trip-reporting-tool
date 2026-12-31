@@ -95,7 +95,7 @@ def corrected_miles(data):
 
 
 def participants_with_miles(data):
-    """Return a row for each participant: the name, the miles or None, and if the miles were corrected."""
+    """Return a row for each participant: the name, the miles or None, and whether a person corrected the miles."""
     corrected, miles = corrected_miles(data), activity_miles(data)
     people = {person_key(name): name for name in split_names(data.get("participant_names"))}
     return [
@@ -138,7 +138,7 @@ def rename_in_report(data, old, new):
 
 
 def rename_person(text, old, new):
-    """Correct one name in a list of participants. If the corrected name is already in the list, keep it one time."""
+    """Correct one name in a list of participants. If the corrected name is already in the list, keep only one."""
     names = split_names(text)
     if person_key(old) not in map(person_key, names):
         return text
@@ -210,7 +210,7 @@ def _whole_number_at_least(text, minimum):
 
 
 def valid_miles(text, zero=False):
-    """True for a number above 0 with at most one decimal place, such as 2.4. zero=True also accepts 0."""
+    """Return True for a number above 0 with at most one decimal place, such as 2.4. zero=True also accepts 0."""
     parts = text.split(".")
     if not (text.isascii() and len(parts) <= 2 and all(part.isdigit() for part in parts if part)):
         return False

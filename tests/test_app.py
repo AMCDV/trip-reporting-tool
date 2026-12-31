@@ -55,7 +55,7 @@ LINK_PATTERN = re.compile(r"http://localhost(/choose-password/[\w.-]+)")
 
 
 class AppTestCase(unittest.TestCase):
-    """Makes a fresh app and database for each test, with one admin and two leaders."""
+    """Make a fresh app and database for each test, with one admin and two leaders."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

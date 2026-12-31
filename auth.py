@@ -27,12 +27,12 @@ import db
 
 pages = Blueprint("auth", __name__)
 
-# Too many wrong passwords for one email address: block that address for a while.
+# After too many wrong passwords for one email address, the app blocks that address for some minutes.
 MAX_FAILURES = 10
 WINDOW_SECONDS = 600
 _failures = {}  # email in lower case -> times of the failed tries (kept in memory only)
 
-# Checked when the email is unknown. This makes an unknown email take as long as a wrong password.
+# The app checks this when the email is unknown. Then an unknown email takes as long as a wrong password.
 _DUMMY_HASH = generate_password_hash("this-is-not-a-real-password")
 
 
@@ -67,7 +67,7 @@ def _link_signer():
 
 
 def _password_mark(user):
-    """This changes when the password changes. Then old links and old sessions stop working."""
+    """Return a mark that changes when the password changes. Then old links and old sessions stop working."""
     return hashlib.sha256(user["password_hash"].encode()).hexdigest()
 
 
@@ -88,7 +88,7 @@ def _user_from_link(token):
 
 
 def load_user():
-    """Runs before each request (see app.py). Put the signed-in account in g.user. It is None if nobody is signed in."""
+    """Put the signed-in account in g.user before each request (see app.py). It is None if nobody is signed in."""
     g.user = None
     if request.endpoint == "static":
         return
@@ -113,7 +113,7 @@ ROLES = {"leader": "Leader", "coordinator": "Data Coordinator", "admin": "Admin"
 
 
 def is_coordinator(user):
-    """True for people who may see and edit all reports. Admins may do everything that coordinators do."""
+    """Return True for people who may see and edit all reports. Admins may do everything that coordinators do."""
     return user["role"] in ("coordinator", "admin")
 
 
@@ -197,7 +197,7 @@ def change_password():
                 if new_hash is None:  # the password changed in another browser a moment ago
                     session.clear()
                     return redirect(url_for("auth.sign_in"))
-                # Keep this browser signed in. All other browsers are signed out.
+                # Keep this browser signed in. The app signs out all other browsers.
                 session["password_mark"] = _password_mark({"password_hash": new_hash})
                 done = True
             except ValueError as problem:
@@ -213,7 +213,7 @@ def change_password():
 
 @pages.route("/choose-password/<token>", methods=["GET", "POST"])
 def choose_password(token):
-    """The page that a password link opens. The person does not need to be signed in."""
+    """Show the page that a password link opens. The person does not need to be signed in."""
     user = _user_from_link(token)
     errors = {}
     if user is None:

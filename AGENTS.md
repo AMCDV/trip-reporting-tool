@@ -2,4 +2,4 @@
 
 ## Rules
 
-Reference `docs/design` for any UI interactions
+Follow the rules in `docs/design` for all UI interactions.

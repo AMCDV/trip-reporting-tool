@@ -57,7 +57,7 @@ def email_settings():
 
 
 def has_placeholders(options):
-    """True if a drop-down list has a choice in [square brackets]. See options.toml."""
+    """Return True if a drop-down list has a choice in [square brackets]. See options.toml."""
     lists = [value for value in options.values() if isinstance(value, list)]
     return any(choice.startswith("[") for choices in lists for choice in choices)
 

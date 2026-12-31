@@ -49,7 +49,7 @@ def save(data):
 
 
 def account_answers():
-    """Answers that a new report starts with. The leader can change them."""
+    """Return the first answers of a new report. The leader can change them."""
     return {"email": g.user["email"], "leader_name": g.user["name"]}
 
 
@@ -264,7 +264,7 @@ def autosave():
 
 @pages.route("/trip-report/check", methods=["POST"])
 def check():
-    """Check fields while the user works. Uses the same rules as the Next button."""
+    """Check fields while the user works. This uses the same rules as the Next button."""
     step = request.form.get("step")
     if step not in ("leader", "details"):
         abort(400)

@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE: /app/data/reports.db # always on the volume, whatever .env says
+      DATABASE: /app/data/reports.db # always use the volume, and ignore this setting in .env
     ports:
       # Only this computer can connect. Put an HTTPS proxy in front for real use.
       - "127.0.0.1:${PORT:-8080}:8080"

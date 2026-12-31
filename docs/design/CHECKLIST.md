@@ -29,10 +29,10 @@ The tool does not replace the manual checks. It finds only what it can read in t
 | M1 | COL-04, COL-06 | No gold text on a light background. Each status has an icon and a word. |
 | M2 | CTL-01 | Each control is 44 × 44 px or larger. |
 | M3 | CTL-02 | The screen has one main action. |
-| M4 | CTL-11 | No button is disabled without a visible reason. |
+| M4 | CTL-11 | Each disabled button has a visible reason. |
 | M5 | CTL-12 | Each destructive button names its action and item. |
 | M6 | FBK-01 to FBK-04 | Enter a bad value, leave the field, and submit. Check the message, the summary, the focus, and the kept data. |
-| M7 | FBK-06, FBK-07 | The save state shows at all times. A draft is saved. A warning shows before the user leaves with unsaved changes. |
+| M7 | FBK-06, FBK-07 | The save state shows at all times. The app saves a draft. A warning shows before the user leaves with unsaved changes. |
 | M8 | ACC-01, ACC-02 | Do the full task with the keyboard only. Focus is always visible and in a logical order. |
 | M9 | ACC-03, LAY-04 | At 320 px width and at 200% zoom, no content is lost and the page does not scroll sideways. |
 | M10 | LAY-05 | Under 640 px, the layout is one column. |

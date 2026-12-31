@@ -1,6 +1,6 @@
 {# The waiver section of a report: messages, uploaded files, and the upload form. #}
 {% import "macros.html" as f %}
-{# One tag for a report in a list. counts is None if no file was uploaded. #}
+{# One tag for a report in a list. counts is None if the report has no uploaded file. #}
 {% macro status(counts) %}
   {% if not counts %}
     —

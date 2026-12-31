@@ -62,7 +62,7 @@ if (committee) {
   showRelevantFields();
 }
 
-// Dates are typed as MM/DD/YYYY. The browser's calendar uses YYYY-MM-DD.
+// The user types dates as MM/DD/YYYY. The browser's calendar uses YYYY-MM-DD.
 function toIsoDate(text) {
   const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
   return parts ? `${parts[3]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}` : "";
@@ -95,7 +95,7 @@ for (const box of document.querySelectorAll(".date-field")) {
 const form = document.querySelector("form[data-autosave]");
 if (form) {
   const state = document.getElementById("save-state");
-  let changes = 0;       // goes up with each edit
+  let changes = 0;       // increases with each edit
   let savedChanges = 0;  // value of "changes" at the last good save
   let leavingByButton = false;
 

@@ -39,7 +39,7 @@ def _run(sql, values=()):
 
 
 def init():
-    """Run each file in migrations/ that has not run yet, in number order.
+    """Run each file in migrations/ that did not run before, in number order.
 
     The database remembers the last number it ran (SQLite "user_version").
     To change the database, add a new file such as 002_name.sql. Never edit an old file.
@@ -106,9 +106,9 @@ def set_password(user_id, password):
 
 
 def replace_password(user, password):
-    """Save a new password only if the password did not change since this user was loaded.
+    """Save a new password only if the password did not change after the app loaded this user.
 
-    Return the new password hash, or None if it was not saved. The check and the save are one SQL statement,
+    Return the new password hash, or None if it did not save the password. The check and the save are one SQL statement,
     so two requests at the same moment cannot both succeed.
     """
     _check_password_length(password)
@@ -165,7 +165,7 @@ def save_draft(report_id, data):
 
 
 def submit(report_id, data):
-    """Mark a draft as submitted. Return False if it was already submitted."""
+    """Mark a draft as submitted. Return False if the leader submitted it before."""
     now = _now()
     _, _, changed = _run(
         "UPDATE reports SET data = ?, status = 'submitted', updated_at = ?, submitted_at = ? "
@@ -184,7 +184,7 @@ def reports_for_user(user_id):
 
 
 def delete_draft(report_id, user_id):
-    """Delete a draft of this account. A submitted report is never deleted. Return True if one was deleted."""
+    """Delete a draft of this account. This never deletes a submitted report. Return True if it deleted a draft."""
     _, _, changed = _run(
         "DELETE FROM reports WHERE id = ? AND user_id = ? AND status = 'draft'", (report_id, user_id)
     )
@@ -205,7 +205,7 @@ def correct_reports(user_id, change, report_id=None):
     """Change submitted reports, and keep the old text in report_edits. Return the number of reports changed.
 
     change(data) gets the answers of one report. It returns all answers of the corrected report.
-    Without report_id, this looks at all submitted reports. All changes are saved together, or none are.
+    Without report_id, this looks at all submitted reports. This saves all changes together, or none.
     The "updated_at" time does not change. It is the time of the leader's last change.
     """
     count = 0
@@ -242,7 +242,7 @@ def last_edit(report_id):
 
 # ---- Waivers ----
 
-# One waiver row is one upload. It has one or more files and is sent as one email.
+# One waiver row is one upload. It has one or more files. The app sends it as one email.
 _WAIVER_SQL = (
     "SELECT waivers.*, users.name AS uploader_name, users.email AS uploader_email "
     "FROM waivers JOIN users ON users.id = uploaded_by "
@@ -250,7 +250,7 @@ _WAIVER_SQL = (
 
 
 def add_waiver(report_id, user_id, files):
-    """Save one upload. files is a list of (name, type, content). Return the id. It is not sent yet."""
+    """Save one upload. files is a list of (name, type, content). Return the id. This does not send it."""
     with closing(_connect(timeout=10)) as connection, connection:  # saves the upload and all files, or nothing
         waiver_id = connection.execute(
             "INSERT INTO waivers (report_id, uploaded_by, uploaded_at) VALUES (?, ?, ?)",
@@ -306,7 +306,7 @@ def record_waiver_sent(waiver_id, recipient):
 
 
 def record_waiver_failure(waiver_id, error):
-    """Save why the last try failed. An earlier success stays."""
+    """Save the reason why the last try failed. This keeps an earlier success."""
     _run("UPDATE waivers SET tried_at = ?, error = ? WHERE id = ?", (_now(), error, waiver_id))
 
 

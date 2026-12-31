@@ -136,7 +136,7 @@ def participants():
 def correct_name():
     """Correct the name of one participant in all reports that have it."""
     name = " ".join(request.values.get("name", "").split())
-    year, q = request.values.get("year", ""), request.values.get("q", "")  # to go back to the same list
+    year, q = request.values.get("year", ""), request.values.get("q", "")  # the app uses these to open the same list again
     key = fields.person_key(name)
     submitted = db.submitted_reports()
     reports = [
@@ -249,7 +249,7 @@ def check_new_user(data):
 
 
 def user_filters():
-    """Return the search and filters in the web address. This leaves out empty and unknown values."""
+    """Return the search and filters in the web address. Ignore empty and unknown values."""
     q = " ".join(request.args.get("q", "").split())
     role, status = request.args.get("role"), request.args.get("status")
     chosen = {"q": q, "role": role if role in auth.ROLES else "", "status": status if status in USER_STATUS else ""}
@@ -257,7 +257,7 @@ def user_filters():
 
 
 def matches_user(user, q="", role="", status=""):
-    """True if the name or email address has every word of q, and the role and status are the chosen ones."""
+    """Return True if the name or email address has every word of q, and the role and status are the chosen ones."""
     text = f"{user['name']} {user['email']}".casefold()
     return (
         all(word in text for word in q.casefold().split())

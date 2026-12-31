@@ -2,7 +2,7 @@
 """Basic AMC style checks for HTML and CSS files.
 
 Usage: python3 tools/check_amc.py <file or folder> [...]
-Exit code 1 if any finding is reported.
+The exit code is 1 if the tool reports a finding.
 This tool reads source text only. It does not replace the manual checks in CHECKLIST.md.
 """
 import json, re, sys

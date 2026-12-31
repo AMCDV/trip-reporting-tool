@@ -1,6 +1,6 @@
 """Waiver files: upload, email, and send again.
 
-A person can upload several files at once. Each upload is sent as one email.
+A person can upload several files at once. The app sends each upload as one email.
 
 The app saves the files first. Then it tries to send the email. If the email fails, the files are safe
 and a person can select "Resend". The leader who made the report and all admins can do this.

@@ -1,4 +1,4 @@
-"""Counts for the statistics page. These are plain functions, so they are easy to test.
+"""Counts for the statistics and participants pages. These are plain functions, so they are easy to test.
 
 Rules:
 - A report belongs to the year of its activity start date.
@@ -44,7 +44,7 @@ def person_key(name):
 
 
 def participant_rows(reports):
-    """Return the activities and miles of each person, most miles first. Leave out canceled activities before this."""
+    """Return the activities and miles of each person, most miles first. Remove canceled activities before you call this."""
     people = {}
     for report in reports:
         activity = fields.activity_miles(report["data"])

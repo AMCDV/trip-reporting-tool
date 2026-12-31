@@ -72,5 +72,5 @@ distance_choices = [
     "Field Trips: 5 Miles",
 ]
 
-# Miles filled in for paddling reports. Empty means no default. Example: "5"
+# The default miles for paddling reports. Empty means no default. Example: "5"
 paddling_default_distance = "10"

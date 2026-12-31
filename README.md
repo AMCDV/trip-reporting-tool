@@ -1,7 +1,7 @@
 # AMC-DV activity report
 
 A small web app that saves activity reports. It replaces the Google Form.
-Leaders sign in and fill in the report. Admins read the reports, download them as a CSV file, and manage accounts.
+Leaders sign in and complete the report. Admins read the reports, download them as a CSV file, and manage accounts.
 
 **Status: draft. Read "Before real use" first.**
 
@@ -9,7 +9,7 @@ Leaders sign in and fill in the report. Admins read the reports, download them a
 
 You need Python 3.11 or newer and `make`.
 
-1. Copy `.env.example` to `.env`. Open it. Fill in `SECRET_KEY` and the `ADMIN_*` values (see "Accounts").
+1. Copy `.env.example` to `.env`. Open it. Enter `SECRET_KEY` and the `ADMIN_*` values (see "Accounts").
 2. Start the app: `make run`
 3. Open `http://127.0.0.1:5000`. Sign in with the admin email and password from `.env`.
 
@@ -36,20 +36,25 @@ Every person has an account with an email address and a password. There are thre
 
 Use one of these ways:
 
-- **From `.env`:** Fill in `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD`. Start the app. The app makes the admin only if the database has no accounts. Then delete `ADMIN_PASSWORD` from `.env`.
+- **From `.env`:** Enter `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD`. Start the app. The app makes the admin only if the database has no accounts. Then delete `ADMIN_PASSWORD` from `.env`.
 - **With a command:** Run `make admin`. It asks for the email, name, and password.
 
 ### Add leaders
 
 1. Sign in as an admin. Select "Users".
-2. Fill in "Add a user". Select "Add user".
+2. Complete the "Add a user" form. Select "Add user".
 3. The page shows a link. Send it to the leader. The app does not email this link.
 4. The leader opens the link and chooses a password. The app then signs the leader in.
 
 The link works one time and expires after 7 days. Anyone who has the link can set the password, so send it only to the leader.
 To make a new link, select "Reset password". A change to `SECRET_KEY` stops all links.
 
-To find a user, search for a name or email address, or filter by role and status. The "Users" page can also reset a password (it makes a new link) change a role, and disable or enable an account. A new role works at once. A disabled account cannot sign in. It loses access at once, and its reports stay.
+On the "Users" page, an admin can also do these tasks:
+
+- **Find a user:** Search for a name or email address, or filter by role and status.
+- **Reset a password:** The app makes a new link.
+- **Change a role:** The new role works at once.
+- **Disable or enable an account:** A disabled account cannot sign in. It loses access at once. Its reports stay.
 
 A password change or reset signs the account out of all other browsers. Saved drafts stay.
 
@@ -62,11 +67,11 @@ Another admin can reset it on the "Users" page. If no other admin exists, run th
 ## Waivers
 
 After a leader submits a report, the next page asks for the signed waiver. A person can choose several files at once.
-The app saves them and sends them in one email. Files that are added later go in a new email.
+The app saves them and sends them in one email. If a person adds files later, the app sends them in a new email.
 The leader and all admins can also upload a file or select "Resend" on the page of the report, at any time.
 "Resend" works after a failure and after a success. The report lists and the CSV file show if a waiver was uploaded and sent.
 
-To set up email, add these lines to `.env`. Then restart the app.
+To configure email, add these lines to `.env`. Then restart the app.
 
 | Setting | Meaning |
 |---|---|
@@ -89,7 +94,7 @@ for that year, in total and by committee, region, and month. It also shows the n
 - Miles add only the miles that leaders typed. Some activities use a recognition distance and have no miles.
   The page shows how many activities have miles, and a dash where a row has none.
 - Region "Other" is one row. The text that leaders typed for it is in the CSV file.
-- The counting is in `stats.py`. To add a table, add a key to `groups` in `summarize` and a line to `tables` in `templates/stats.html`.
+- The counts are in `stats.py`. To add a table, add a key to `groups` in `summarize` and a line to `tables` in `templates/stats.html`.
 
 ## Participants
 
@@ -99,7 +104,7 @@ for the selected year and for all years ("Lifetime"). Enter a name to search.
 - Each person gets the miles of the activity. Here a recognition distance counts, for example 15 miles for a half day of trail work.
 - Only reports with participant names count. The reports from the old website do not have names, so lifetime totals start in 2026.
 - The app finds a person by name. The order of the words does not matter. A spelling mistake makes a second person,
-  and two people with the same name are one row. Names with the word "Illegible" are left out.
+  and two people with the same name are one row. The app ignores names with the word "Illegible".
 
 ## Edit a submitted report
 
@@ -161,7 +166,7 @@ The server must have:
 
 - Python 3.11 or newer
 - HTTPS
-- A disk that keeps files after a restart. Some free hosts erase files. Do not use them.
+- A disk that keeps files after a restart. Some free hosts delete files. Do not use them.
 
 Install the packages with `pip install -r requirements.txt`. Make the `.env` file. Set `HTTPS_ONLY=yes`. Then start the app with:
 
@@ -198,11 +203,11 @@ You need Docker or Podman, with Compose. You do not need Python.
 
 The table layout is in the numbered files in `migrations/`. The app runs each new file at startup.
 
-1. Add a file with the next number, for example `migrations/002_name.sql`.
+1. Add a file with the next number, for example `migrations/007_name.sql`.
 2. Write the SQL change in it.
 3. Restart the app.
 
-Never edit a file that has run on a real database. Back up first.
+Never edit a file that ran on a real database. Make a backup before you restart the app.
 
 ## What each file does
 
@@ -214,7 +219,7 @@ Never edit a file that has run on a real database. Back up first.
 | `filters.py` | Search and filters for the list of submitted reports |
 | `admin.py` | Pages for Data Coordinators and Admins: all reports, statistics, CSV file. Accounts are only for Admins |
 | `waiver.py` | Waiver files: upload, email, and resend |
-| `stats.py` | The counting for the statistics page |
+| `stats.py` | The counts for the statistics and participants pages |
 | `fields.py` | The questions and the rules for each answer |
 | `db.py` | All database code |
 | `migrations/` | The database layout, as numbered SQL files |
@@ -239,7 +244,7 @@ The database does not need a change.
 ## Before real use
 
 - Check the lists and the paddling default distance in `options.toml`.
-- Confirm the fonts and support colors with AMC brand staff.
+- Check the fonts and support colors with AMC brand staff.
 - Test with a keyboard, a screen reader, and a phone.
 - Choose who owns the server, the admin accounts, and the backups.
 
