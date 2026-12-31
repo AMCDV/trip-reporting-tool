@@ -743,7 +743,7 @@ class ParticipantTests(AppTestCase):
         self.assertIn("Lee Sam", self.client.get(f"/my-reports/{report_id}").get_data(as_text=True))
         self.sign_in_admin()
         self.assertIn("Lee Sam", self.client.get("/reports.csv").get_data(as_text=True))
-        page = self.client.get("/stats").get_data(as_text=True)
+        page = self.client.get("/participants").get_data(as_text=True)
         self.assertRegex(page, r"<td>Lee Sam</td>\s*<td class=\"number\">1</td>\s*<td class=\"number\">5.5</td>")
 
 
@@ -782,6 +782,16 @@ class CorrectionTests(AppTestCase):
         self.assertEqual([self.data(report_id)["participant_names"] for report_id in self.ids],
                          ["Kowalski Greta\nLee Sam", "Kowalski Greta\nRivera Pat", "Kowalski Greta"])
         self.assertNotIn("Kowalksi", self.client.get("/reports.csv").get_data(as_text=True))
+
+    def test_search_participants(self):
+        page = self.client.get("/participants?q=GRETA+kowalski").get_data(as_text=True)
+        self.assertIn("<td>Kowalski Greta</td>", page)
+        self.assertNotIn("<td>Lee Sam</td>", page)
+        self.assertIn("1 of 4 participants", " ".join(page.split()))
+        self.assertIn("No participants match.", self.client.get("/participants?q=zzz").get_data(as_text=True))
+        reply = self.client.post("/participants/correct", data={
+            "name": "Kowalksi Greta", "new_name": "Kowalski Greta", "year": "2026", "q": "greta"})
+        self.assertEqual(reply.location, "/participants?year=2026&q=greta")
 
     def test_wrong_new_names_are_refused(self):
         for bad in ("", "Kowalski", "Kowalski, Greta"):
@@ -888,7 +898,7 @@ class CorrectionTests(AppTestCase):
     def test_leaders_cannot_open_the_pages_for_all_reports(self):
         self.sign_in()
         for path in (f"/report/{self.ids[0]}", f"/report/{self.ids[0]}/edit", f"/report/{self.ids[0]}/miles",
-                     "/participants/correct?name=Lee+Sam", "/stats", "/reports/", "/reports.csv"):
+                     "/participants/correct?name=Lee+Sam", "/participants", "/stats", "/reports/", "/reports.csv"):
             self.assertEqual(self.client.get(path).status_code, 403, path)
         for path in (f"/report/{self.ids[0]}/edit", f"/report/{self.ids[0]}/miles", "/participants/correct"):
             self.assertEqual(self.client.post(path, data={"name": "Lee Sam"}).status_code, 403, path)
@@ -908,7 +918,7 @@ class CoordinatorTests(AppTestCase):
     def test_pages_that_a_coordinator_can_open(self):
         self.assertTrue(self.first_page.endswith("/reports/"))
         for path in ("/reports/", f"/report/{self.report_id}", f"/report/{self.report_id}/edit", "/stats",
-                     f"/report/{self.report_id}/miles", "/participants/correct?name=Lee+Sam", "/reports.csv",
+                     f"/report/{self.report_id}/miles", "/participants/correct?name=Lee+Sam", "/participants", "/reports.csv",
                      "/my-reports", "/trip-report"):
             self.assertEqual(self.dana.get(path).status_code, 200, path)
         self.assertIn("<h1>Statistics</h1>", self.dana.get("/stats").get_data(as_text=True))

@@ -2,16 +2,17 @@
 {% import "macros.html" as f %}
 {% block title %}Correct a participant name{% endblock %}
 {% block content %}
-  <p><a href="{{ url_for('admin.statistics', year=year, _anchor='participants') }}">Back to statistics</a></p>
+  <p><a href="{{ url_for('admin.participants', year=year or None, q=q or None) }}">Back to participants</a></p>
   <h1>Correct a participant</h1>
   {{ f.error_summary(errors, labels) }}
   <form method="post" novalidate>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="name" value="{{ name }}">
     <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="q" value="{{ q }}">
     {% call f.section("sec-name", name) %}
       {{ f.text("new_name", labels.new_name, data, errors,
-            help="Write the first name first. If this name is in the statistics, the two rows become one.") }}
+            help="Write the first name first. If this name is in the list of participants, the two rows become one.") }}
       {% if similar %}
         <p><strong>Similar names in the reports</strong></p>
         <ul>

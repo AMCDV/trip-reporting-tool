@@ -34,7 +34,7 @@ pages = Blueprint("admin", __name__)
 # Data coordinators can open these pages. All other pages here are only for admins.
 COORDINATOR_PAGES = {
     "admin.report_list", "admin.one_report", "admin.edit_report", "admin.edit_miles",
-    "admin.correct_name", "admin.statistics", "admin.export_csv",
+    "admin.correct_name", "admin.statistics", "admin.participants", "admin.export_csv",
 }
 
 
@@ -112,11 +112,30 @@ def edit_miles(report_id):
                            activity_miles=fields.activity_miles(report["data"]), back_url=back_url)
 
 
+def pick_year(years):
+    """Return the year in the web address. An unknown or missing year gives the newest year, or None if there is none."""
+    requested = request.args.get("year", "")
+    return int(requested) if requested.isdigit() and int(requested) in years else (years[0] if years else None)
+
+
+@pages.route("/participants")
+def participants():
+    """Show the activities and miles of each person, for one year and for all years."""
+    named = [report for report in db.submitted_reports() if report["data"].get("participant_names")
+             and report["data"].get("canceled") != "Yes"]
+    years = stats.years_with_reports(named)
+    year = pick_year(years)
+    q = " ".join(request.args.get("q", "").split())
+    people = stats.participant_totals(named, year)
+    found = [person for person in people if all(word in person["name"].casefold() for word in q.casefold().split())]
+    return render_template("participants.html", years=years, year=year, q=q, people=found, total=len(people))
+
+
 @pages.route("/participants/correct", methods=["GET", "POST"])
 def correct_name():
     """Correct the name of one participant in all reports that have it."""
     name = " ".join(request.values.get("name", "").split())
-    year = request.values.get("year", "")
+    year, q = request.values.get("year", ""), request.values.get("q", "")  # to go back to the same list
     key = fields.person_key(name)
     submitted = db.submitted_reports()
     reports = [
@@ -138,10 +157,10 @@ def correct_name():
         else:
             count = db.correct_reports(g.user["id"], lambda now: fields.rename_in_report(now, name, new))
             flash(f"{name} is now {new} in {count} {'report' if count == 1 else 'reports'}.", "participant")
-            return redirect(url_for("admin.statistics", year=year, _anchor="participants"))
+            return redirect(url_for("admin.participants", year=year or None, q=q or None))
     people = {row["name"]: row for row in stats.participant_rows(submitted) if fields.person_key(row["name"]) != key}
     similar = [people[match] for match in difflib.get_close_matches(name, people, n=5, cutoff=0.75)]
-    return render_template("correct_name.html", name=name, year=year, reports=reports, similar=similar,
+    return render_template("correct_name.html", name=name, year=year, q=q, reports=reports, similar=similar,
                            data=data, errors=errors, labels={"new_name": "Correct name"})
 
 
@@ -149,9 +168,7 @@ def correct_name():
 def statistics():
     reports = db.submitted_reports()
     years = stats.years_with_reports(reports)
-    requested = request.args.get("year", "")
-    # An unknown or missing year shows the newest year that has reports.
-    year = int(requested) if requested.isdigit() and int(requested) in years else (years[0] if years else None)
+    year = pick_year(years)
     summary = stats.summarize(reports, year) if year else None
     return render_template("stats.html", years=years, year=year, summary=summary)
 

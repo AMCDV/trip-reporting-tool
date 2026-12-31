@@ -63,41 +63,7 @@
   {% endfor %}
 
   <h2 class="section-gap" id="participants">By participant</h2>
-  {% for message in get_flashed_messages(category_filter=["participant"]) %}
-  <p class="alert alert-success" role="status"><span aria-hidden="true">&#10003;</span> {{ message }}</p>
-  {% endfor %}
-  <p class="help">
-    Each participant gets the miles of the activity, and a recognition distance counts.
-    {{ summary.with_names }} of {{ summary.overall.activities }} activities have participant names.
-    A name with a different spelling has its own row. Select “Correct” to change a name or miles.
-  </p>
-  {% if summary.people %}
-  <div class="table-box stats" tabindex="0">
-    <table>
-      <caption>Activities and miles for {{ summary.people | length }} participants, most miles first, {{ year }}</caption>
-      <thead>
-        <tr>
-          <th>Participant</th>
-          <th class="number">Activities</th>
-          <th class="number">Miles</th>
-          <th><span class="visually-hidden">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for person in summary.people %}
-        <tr>
-          <td>{{ person.name }}</td>
-          <td class="number">{{ person.activities }}</td>
-          <td class="number">{{ "%.1f" | format(person.miles) if person.with_miles else "—" }}</td>
-          <td><a href="{{ url_for('admin.correct_name', name=person.name, year=year) }}">Correct<span class="visually-hidden"> {{ person.name }}</span></a></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p>No activities in {{ year }} have participant names.</p>
-  {% endif %}
+  <p>The miles of each person are on the <a href="{{ url_for('admin.participants', year=year) }}">Participants</a> page.</p>
   {% endif %}
 </main>
 {% endblock %}

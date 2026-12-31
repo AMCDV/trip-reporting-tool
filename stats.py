@@ -72,6 +72,22 @@ def participant_rows(reports):
     return sorted(rows, key=lambda row: (-round(row["miles"], 1), row["name"].casefold()))
 
 
+def participant_totals(reports, year):
+    """Return each person with the totals of one year and of all years, most miles in that year first.
+
+    "year" is None for a person with no activity in that year. Canceled activities do not count.
+    """
+    held = [report for report in reports if report["data"].get("canceled") != "Yes"]
+    in_year = [report for report in held if years_with_reports([report]) == [year]]
+    of_year = {person_key(row["name"]): row for row in participant_rows(in_year)}
+    people = [
+        {"name": row["name"], "year": of_year.get(person_key(row["name"])), "lifetime": row}
+        for row in participant_rows(held)
+    ]
+    # The rows are in the order of lifetime miles. This sort keeps that order for people with equal miles.
+    return sorted(people, key=lambda person: -round(person["year"]["miles"], 1) if person["year"] else 1)
+
+
 def years_with_reports(reports):
     """Return the years that have at least one report, newest first."""
     years = set()
@@ -86,7 +102,6 @@ def summarize(reports, year):
     """Count the reports for one year. Return a dictionary for the statistics page."""
     overall = _empty_row("Total")
     canceled = 0
-    held = []  # the reports of activities that were not canceled
     groups = {"committee": {}, "region": {}}
     months = [_empty_row(calendar.month_name[number]) for number in range(1, 13)]
 
@@ -99,7 +114,6 @@ def summarize(reports, year):
             canceled += 1
             continue
 
-        held.append(report)
         participants = _number(data.get("participants"), int) or 0
         miles = _number(data.get("distance"), float)
         rows = [overall, months[when.month - 1]]
@@ -119,6 +133,4 @@ def summarize(reports, year):
         "committee": by_activities(groups["committee"]),
         "region": by_activities(groups["region"]),
         "month": months,
-        "people": participant_rows(held),
-        "with_names": sum(bool(report["data"].get("participant_names")) for report in held),
     }

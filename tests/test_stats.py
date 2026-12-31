@@ -67,8 +67,19 @@ class ParticipantRowTests(unittest.TestCase):
             report(participant_names="Lee Sam", distance="3", start_date="01/02/2025"),
             report(participant_names="Lee Sam", canceled="Yes"),
         ]
-        people = stats.summarize(reports, 2026)["people"]
-        self.assertEqual([(row["name"], row["activities"], row["miles"]) for row in people], [("Lee Sam", 1, 2.0)])
+        person, = stats.participant_totals(reports, 2026)
+        self.assertEqual((person["year"]["activities"], person["year"]["miles"]), (1, 2.0))
+        self.assertEqual((person["lifetime"]["activities"], person["lifetime"]["miles"]), (2, 5.0))
+
+    def test_people_without_activities_in_the_year_are_last(self):
+        reports = [
+            report(participant_names="Lee Sam", distance="90", start_date="01/02/2025"),
+            report(participant_names="Rivera Pat\nNg Kim", distance="2"),
+            report(participant_names="Kim Ng", distance="3", start_date="01/02/2025"),
+        ]
+        people = stats.participant_totals(reports, 2026)
+        self.assertEqual([person["lifetime"]["miles"] for person in people], [5.0, 2.0, 90.0])
+        self.assertIsNone(people[2]["year"])
 
     def test_real_distance_choices_have_miles(self):
         options = tomllib.loads((Path(stats.__file__).parent / "options.toml").read_text())

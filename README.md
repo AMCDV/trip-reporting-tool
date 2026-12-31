@@ -89,11 +89,17 @@ for that year, in total and by committee, region, and month. It also shows the n
 - Miles add only the miles that leaders typed. Some activities use a recognition distance and have no miles.
   The page shows how many activities have miles, and a dash where a row has none.
 - Region "Other" is one row. The text that leaders typed for it is in the CSV file.
-- "By participant" shows the activities and miles of each person. Each person gets the miles of the activity.
-  Here a recognition distance counts, for example 15 miles for a half day of trail work.
+- The counting is in `stats.py`. To add a table, add a key to `groups` in `summarize` and a line to `tables` in `templates/stats.html`.
+
+## Participants
+
+Data Coordinators and Admins select "Participants" under "Analytics". The page shows the activities and miles of each person,
+for the selected year and for all years ("Lifetime"). Enter a name to search.
+
+- Each person gets the miles of the activity. Here a recognition distance counts, for example 15 miles for a half day of trail work.
+- Only reports with participant names count. The reports from the old website do not have names, so lifetime totals start in 2026.
 - The app finds a person by name. The order of the words does not matter. A spelling mistake makes a second person,
   and two people with the same name are one row. Names with the word "Illegible" are left out.
-- The counting is in `stats.py`. To add a table, add a key to `groups` in `summarize` and a line to `tables` in `templates/stats.html`.
 
 ## Edit a submitted report
 
@@ -107,7 +113,7 @@ Only Data Coordinators and Admins can do these:
 
 - **Miles of one participant:** Open the report. Select "Edit" next to "Participant miles". Enter miles for a person
   with a different distance, or 0 for no miles. This changes the statistics of that person, not the miles of the activity.
-- **Name of one participant in all reports:** Select "Statistics". Find the person in "By participant". Select "Correct".
+- **Name of one participant in all reports:** Select "Participants". Search for the person. Select "Correct".
   The page shows similar names and the reports that change. If the correct name exists, the two rows become one.
 
 The table `report_edits` keeps the old answers, the time, and the person. An email that was already sent does not change.

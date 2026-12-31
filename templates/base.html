@@ -44,7 +44,8 @@
       {% set groups = [
         ("analytics", "Analytics", [
           ("admin.report_list", "Submitted reports", ["admin.report_list", "admin.one_report", "admin.edit_report", "admin.edit_miles"]),
-          ("admin.statistics", "Statistics", ["admin.statistics", "admin.correct_name"]),
+          ("admin.statistics", "Statistics", ["admin.statistics"]),
+          ("admin.participants", "Participants", ["admin.participants", "admin.correct_name"]),
         ]),
       ] %}
       {% if g.user.role == "admin" %}{% set groups = groups + [("admin", "Admin tools", [("admin.users", "Users", ["admin.users"])])] %}{% endif %}
