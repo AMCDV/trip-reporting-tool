@@ -121,6 +121,14 @@ def create_app(test_settings=None):
         moment = datetime.fromisoformat(stamp).astimezone(ZoneInfo(app.config["TIME_ZONE"]))
         return f"{moment:%m/%d/%Y} {moment.hour % 12 or 12}:{moment:%M %p}"
 
+    @app.url_defaults
+    def add_file_version(endpoint, values):
+        """Give a changed CSS or script file a new address, so that no browser or proxy shows an old copy."""
+        if endpoint == "static":
+            file = Path(app.static_folder) / values["filename"]
+            if file.is_file():
+                values["v"] = int(file.stat().st_mtime)
+
     @app.errorhandler(CSRFError)
     def expired_page(error):
         return render_template(

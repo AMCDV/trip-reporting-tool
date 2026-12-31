@@ -20,9 +20,39 @@
   {% set in_row = changed in users | map(attribute="id") %}
   {% if not in_row %}{{ show(messages) }}{% endif %}
 
+  <form class="filter-form" method="get" role="search">
+    <div class="field">
+      <label for="user-q">Name or email address</label>
+      <input id="user-q" name="q" type="search" value="{{ chosen.q }}" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="user-role">Role</label>
+      <select id="user-role" name="role">
+        <option value="">All roles</option>
+        {% for key, name in role_names.items() %}
+        <option value="{{ key }}" {% if key == chosen.role %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="user-status">Status</label>
+      <select id="user-status" name="status">
+        <option value="">All statuses</option>
+        {% for key, name in statuses.items() %}
+        <option value="{{ key }}" {% if key == chosen.status %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="secondary" type="submit">Show users</button>
+      {% if chosen %}<a class="button link-button" href="{{ url_for('admin.users') }}">Clear filters</a>{% endif %}
+    </div>
+  </form>
+
+  {% if users %}
   <div class="table-box" tabindex="0">
     <table>
-      <caption>Accounts: {{ users | length }}</caption>
+      <caption>{% if chosen %}{{ users | length }} of {% endif %}{{ total }} accounts</caption>
       <thead>
         <tr><th>Name</th><th>Email address</th><th>Role</th><th>Status</th><th>Actions</th></tr>
       </thead>
@@ -47,7 +77,7 @@
               <button class="secondary" type="submit" aria-label="Reset password for {{ user.name }}">Reset password</button>
             </form>
             {% if user.id != g.user.id %}
-            <form class="role-form" method="post" action="{{ url_for('admin.set_role', user_id=user.id) }}"
+            <form class="role-form" method="post" action="{{ url_for('admin.set_role', user_id=user.id, **chosen) }}"
                   data-confirm="Change the role of {{ user.name }} to {choice}?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <select name="role" aria-label="Role for {{ user.name }}">
@@ -57,7 +87,7 @@
               </select>
               <button class="secondary" type="submit" aria-label="Change role for {{ user.name }}">Change role</button>
             </form>
-            <form method="post" action="{{ url_for('admin.set_active', user_id=user.id) }}"
+            <form method="post" action="{{ url_for('admin.set_active', user_id=user.id, **chosen) }}"
                   data-confirm="{{ 'Disable' if user.active else 'Enable' }} the account for {{ user.name }}?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="active" value="{{ 0 if user.active else 1 }}">
@@ -73,6 +103,9 @@
       </tbody>
     </table>
   </div>
+  {% else %}
+  <p role="status">No users match. Change the filters or select “Clear filters”.</p>
+  {% endif %}
 
   <h2 class="section-gap">Add a user</h2>
   {{ f.error_summary(errors, labels) }}

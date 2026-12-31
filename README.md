@@ -49,7 +49,7 @@ Use one of these ways:
 The link works one time and expires after 7 days. Anyone who has the link can set the password, so send it only to the leader.
 To make a new link, select "Reset password". A change to `SECRET_KEY` stops all links.
 
-The "Users" page can also reset a password (it makes a new link) change a role, and disable or enable an account. A new role works at once. A disabled account cannot sign in. It loses access at once, and its reports stay.
+To find a user, search for a name or email address, or filter by role and status. The "Users" page can also reset a password (it makes a new link) change a role, and disable or enable an account. A new role works at once. A disabled account cannot sign in. It loses access at once, and its reports stay.
 
 A password change or reset signs the account out of all other browsers. Saved drafts stay.
 

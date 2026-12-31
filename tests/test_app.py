@@ -567,6 +567,26 @@ class AdminTests(AppTestCase):
     def sign_in_admin_on(self, client):
         self.sign_in("boss@example.org", "admin-password-1", client)
 
+    def test_search_and_filter_users(self):
+        self.sign_in_admin()
+
+        def names(query):
+            page = self.client.get(f"/users?{query}").get_data(as_text=True)
+            return [name for name in ("Boss Admin", "Pat Rivera", "Sam Lee") if f"Reset password for {name}" in page]
+
+        self.assertEqual(names(""), ["Boss Admin", "Pat Rivera", "Sam Lee"])
+        self.assertEqual(names("q=rivera+PAT"), ["Pat Rivera"])
+        self.assertEqual(names("role=admin"), ["Boss Admin"])
+        self.assertEqual(names("role=bad&status=bad"), ["Boss Admin", "Pat Rivera", "Sam Lee"])
+        self.assertIn("No users match.", self.client.get("/users?q=zzz").get_data(as_text=True))
+        # The filters stay after a change. A user who no longer matches is not in the list, but the message shows.
+        reply = self.client.post(f"/users/{self.pat_id}/active?q=pat&status=active", data={"active": "0"})
+        self.assertEqual(reply.location, f"/users?changed={self.pat_id}&q=pat&status=active#user-{self.pat_id}")
+        page = self.client.get(reply.location).get_data(as_text=True)
+        self.assertEqual(page.count("Account for Pat Rivera disabled."), 1)
+        self.assertNotIn("Reset password for Pat Rivera", page)
+        self.assertEqual(names("status=disabled"), ["Pat Rivera"])
+
     def test_user_changes_return_to_the_row_of_that_user(self):
         self.sign_in_admin()
         for path, form, message in (
@@ -782,6 +802,13 @@ class CorrectionTests(AppTestCase):
         self.assertEqual([self.data(report_id)["participant_names"] for report_id in self.ids],
                          ["Kowalski Greta\nLee Sam", "Kowalski Greta\nRivera Pat", "Kowalski Greta"])
         self.assertNotIn("Kowalksi", self.client.get("/reports.csv").get_data(as_text=True))
+
+    def test_changed_static_files_get_a_new_address(self):
+        page = self.client.get("/users").get_data(as_text=True)
+        for name in ("app.js", "app.css", "tokens.css"):
+            version = int((Path(self.app.static_folder) / name).stat().st_mtime)
+            self.assertIn(f"/static/{name}?v={version}", page)
+        self.assertEqual(self.client.get(f"/static/app.js?v={version}").status_code, 200)
 
     def test_search_participants(self):
         page = self.client.get("/participants?q=GRETA+kowalski").get_data(as_text=True)

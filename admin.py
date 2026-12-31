@@ -43,6 +43,7 @@ def check_access():
     return auth.require_coordinator() if request.endpoint in COORDINATOR_PAGES else auth.require_admin()
 
 
+USER_STATUS = {"active": "Active", "disabled": "Disabled"}
 USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
 
 
@@ -247,6 +248,24 @@ def check_new_user(data):
     return errors
 
 
+def user_filters():
+    """Return the search and filters in the web address. This leaves out empty and unknown values."""
+    q = " ".join(request.args.get("q", "").split())
+    role, status = request.args.get("role"), request.args.get("status")
+    chosen = {"q": q, "role": role if role in auth.ROLES else "", "status": status if status in USER_STATUS else ""}
+    return {name: value for name, value in chosen.items() if value}
+
+
+def matches_user(user, q="", role="", status=""):
+    """True if the name or email address has every word of q, and the role and status are the chosen ones."""
+    text = f"{user['name']} {user['email']}".casefold()
+    return (
+        all(word in text for word in q.casefold().split())
+        and role in ("", user["role"])
+        and status in ("", "active" if user["active"] else "disabled")
+    )
+
+
 @pages.route("/users", methods=["GET", "POST"])
 def users():
     data = {"role": "Leader"}
@@ -263,8 +282,10 @@ def users():
                 errors["email"] = "An account with this email address exists."
             else:
                 return show_password_link(user_id, "Account saved")
+    chosen, accounts = user_filters(), db.list_users()
+    found = [user for user in accounts if matches_user(user, **chosen)]
     return render_template(
-        "users.html", users=db.list_users(), data=data, errors=errors, labels=USER_LABELS,
+        "users.html", users=found, total=len(accounts), chosen=chosen, statuses=USER_STATUS, data=data, errors=errors, labels=USER_LABELS,
         roles=list(auth.ROLES.values()), changed=request.args.get("changed", type=int),
     )
 
@@ -278,7 +299,7 @@ def reset_password(user_id):
 
 def back_to_user(user):
     """Go to the row of this user. The list is long, so the row also shows the message."""
-    return redirect(url_for("admin.users", changed=user["id"], _anchor=f"user-{user['id']}"))
+    return redirect(url_for("admin.users", changed=user["id"], **user_filters(), _anchor=f"user-{user['id']}"))
 
 
 @pages.route("/users/<int:user_id>/role", methods=["POST"])
