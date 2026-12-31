@@ -248,7 +248,7 @@ def users():
                 return show_password_link(user_id, "Account saved")
     return render_template(
         "users.html", users=db.list_users(), data=data, errors=errors, labels=USER_LABELS,
-        roles=list(auth.ROLES.values()),
+        roles=list(auth.ROLES.values()), changed=request.args.get("changed", type=int),
     )
 
 
@@ -257,6 +257,11 @@ def reset_password(user_id):
     user = db.get_user(user_id) or abort(404)
     db.set_password(user["id"], unknown_password())
     return show_password_link(user["id"], "Password reset")
+
+
+def back_to_user(user):
+    """Go to the row of this user. The list is long, so the row also shows the message."""
+    return redirect(url_for("admin.users", changed=user["id"], _anchor=f"user-{user['id']}"))
 
 
 @pages.route("/users/<int:user_id>/role", methods=["POST"])
@@ -270,7 +275,7 @@ def set_role(user_id):
     else:
         db.set_role(user["id"], role)
         flash(f"{user['name']} now has the role {auth.ROLES[role]}.", "success")
-    return redirect(url_for("admin.users"))
+    return back_to_user(user)
 
 
 @pages.route("/users/<int:user_id>/active", methods=["POST"])
@@ -282,4 +287,4 @@ def set_active(user_id):
     else:
         db.set_active(user["id"], active)
         flash(f"Account for {user['name']} {'enabled' if active else 'disabled'}.", "success")
-    return redirect(url_for("admin.users"))
+    return back_to_user(user)

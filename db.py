@@ -90,7 +90,7 @@ def get_user_by_email(email):
 
 def list_users():
     rows, _, _ = _run(
-        "SELECT id, email, name, role, active, created_at FROM users ORDER BY active DESC, name COLLATE NOCASE"
+        "SELECT id, email, name, role, active, created_at FROM users ORDER BY name COLLATE NOCASE, id"
     )
     return [dict(row) for row in rows]
 

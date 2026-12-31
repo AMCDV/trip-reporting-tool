@@ -567,6 +567,22 @@ class AdminTests(AppTestCase):
     def sign_in_admin_on(self, client):
         self.sign_in("boss@example.org", "admin-password-1", client)
 
+    def test_user_changes_return_to_the_row_of_that_user(self):
+        self.sign_in_admin()
+        for path, form, message in (
+            ("role", {"role": "coordinator"}, "Pat Rivera now has the role Data Coordinator."),
+            ("active", {"active": "0"}, "Account for Pat Rivera disabled."),
+        ):
+            reply = self.client.post(f"/users/{self.pat_id}/{path}", data=form)
+            self.assertEqual(reply.location, f"/users?changed={self.pat_id}#user-{self.pat_id}")
+            page = self.client.get(reply.location).get_data(as_text=True)
+            self.assertEqual(page.count(message), 1)
+            row = page.split(f'<tr id="user-{self.pat_id}"')[1].split("</tr>")[0]
+            self.assertIn(message, row)
+        self.assertLess(page.index("Pat Rivera"), page.index("Sam Lee"))  # a disabled account keeps its place
+        self.client.post(f"/users/{self.admin_id}/active", data={"active": "0"})
+        self.assertIn("You cannot disable your own account.", self.client.get("/users").get_data(as_text=True))
+
     def test_admin_adds_a_leader(self):
         self.sign_in_admin()
         reply = self.add_user()

@@ -8,10 +8,18 @@ if (window.matchMedia("(max-width: 639px)").matches) {
   document.querySelector(".steps details")?.removeAttribute("open");
 }
 
-// Ask before an action that changes an account. The text comes from data-confirm.
+// Ask before an action that changes an account. The text comes from data-confirm, and {choice} is the selected option.
+// This is not window.confirm, because a browser can block that. Then nothing happens and the user does not know why.
+const confirmBox = document.getElementById("confirm");
 for (const confirmForm of document.querySelectorAll("form[data-confirm]")) {
   confirmForm.addEventListener("submit", (event) => {
-    if (!window.confirm(confirmForm.dataset.confirm)) event.preventDefault();
+    event.preventDefault();
+    const choice = confirmForm.querySelector("select")?.selectedOptions[0].text;
+    document.getElementById("confirm-text").textContent = confirmForm.dataset.confirm.replace("{choice}", () => choice);
+    document.getElementById("confirm-yes").textContent = event.submitter.textContent.trim();
+    confirmBox.returnValue = "";
+    confirmBox.onclose = () => { if (confirmBox.returnValue === "yes") confirmForm.submit(); };
+    confirmBox.showModal();
   });
 }
 

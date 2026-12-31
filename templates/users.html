@@ -6,13 +6,19 @@
 <main class="page wide">
   <h1>Users</h1>
 
-  {% for category, message in get_flashed_messages(with_categories=true) %}
+  {% macro show(messages) %}
+  {% for category, message in messages %}
   {% if category == "error" %}
   <p class="alert alert-error" role="alert"><span aria-hidden="true">&#9888;</span> {{ message }}</p>
   {% else %}
   <p class="alert alert-success" role="status"><span aria-hidden="true">&#10003;</span> {{ message }}</p>
   {% endif %}
   {% endfor %}
+  {% endmacro %}
+  {% set messages = get_flashed_messages(with_categories=true) %}
+  {# A message about one user shows in the row of that user. #}
+  {% set in_row = changed in users | map(attribute="id") %}
+  {% if not in_row %}{{ show(messages) }}{% endif %}
 
   <div class="table-box" tabindex="0">
     <table>
@@ -22,8 +28,9 @@
       </thead>
       <tbody>
         {% for user in users %}
-        <tr>
-          <td>{{ user.name }}{% if user.id == g.user.id %} (you){% endif %}</td>
+        {% set is_changed = user.id == changed and messages %}
+        <tr id="user-{{ user.id }}" {% if is_changed %}class="changed"{% endif %}>
+          <td>{{ user.name }}{% if user.id == g.user.id %} (you){% endif %}{% if is_changed %}{{ show(messages) }}{% endif %}</td>
           <td>{{ user.email }}</td>
           <td>{{ role_names[user.role] }}</td>
           <td>
@@ -41,7 +48,7 @@
             </form>
             {% if user.id != g.user.id %}
             <form class="role-form" method="post" action="{{ url_for('admin.set_role', user_id=user.id) }}"
-                  data-confirm="Change the role of {{ user.name }}?">
+                  data-confirm="Change the role of {{ user.name }} to {choice}?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <select name="role" aria-label="Role for {{ user.name }}">
                 {% for key, name in role_names.items() %}
