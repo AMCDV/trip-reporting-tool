@@ -181,6 +181,31 @@ textarea {
 [aria-invalid="true"] {
     border: 2px solid var(--amc-error);
 }
+.date-field {
+    position: relative;
+}
+.date-field > input:first-child {
+    padding-right: 52px;
+}
+/* The browser opens its calendar next to this invisible field. */
+.date-native {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--amc-control-height);
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.date-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+    color: var(--amc-text);
+}
 .radio {
     display: inline-flex;
     align-items: center;
@@ -315,6 +340,27 @@ button,
     gap: 12px;
     margin-bottom: 16px;
 }
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: var(--amc-space-4);
+    margin-bottom: 24px;
+}
+.filter-form .field {
+    margin: 0;
+}
+.filter-search,
+.filter-actions {
+    grid-column: 1 / -1;
+}
+.filter-search {
+    max-width: 720px;
+}
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
 .table-box {
     overflow: auto;
     max-height: 70vh;
@@ -339,7 +385,8 @@ td {
 th {
     position: sticky;
     top: 0;
-    background: var(--amc-bone-200);
+    background: var(--amc-olive-900);
+    color: var(--amc-bone-50);
 }
 .number {
     text-align: right;
@@ -370,7 +417,7 @@ tbody tr:hover {
     font-weight: 600;
 }
 
-/* Admin navigation: the report form apart from the admin tools */
+/* Main navigation: the report form apart from the groups for coordinators and admins */
 .main-nav {
     display: flex;
     flex-wrap: wrap;
@@ -385,7 +432,7 @@ tbody tr:hover {
     align-items: center;
     gap: 0 12px;
 }
-.nav-admin {
+.nav-more {
     padding-left: 32px;
     border-left: 1px solid var(--amc-border-soft);
 }
@@ -419,7 +466,7 @@ tbody tr:hover {
     border-bottom-color: var(--amc-gold-500);
 }
 @media (max-width: 639px) {
-    .nav-admin {
+    .nav-more {
         width: 100%;
         padding-left: 0;
         border-left: 0;

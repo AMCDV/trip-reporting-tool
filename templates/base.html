@@ -40,12 +40,14 @@
         {% endif %}
       </header>
       {% if is_coordinator %}
-      {# Admins and data coordinators do two kinds of work. Keep the report form apart from the other tools. #}
-      {% set admin_links = [
-        ("admin.report_list", "Submitted reports", ["admin.report_list", "admin.one_report", "admin.edit_report", "admin.edit_miles"]),
-        ("admin.statistics", "Statistics", ["admin.statistics", "admin.correct_name"]),
+      {# Admins and data coordinators do more than one kind of work. Keep the report form apart from the other tools. #}
+      {% set groups = [
+        ("analytics", "Analytics", [
+          ("admin.report_list", "Submitted reports", ["admin.report_list", "admin.one_report", "admin.edit_report", "admin.edit_miles"]),
+          ("admin.statistics", "Statistics", ["admin.statistics", "admin.correct_name"]),
+        ]),
       ] %}
-      {% if g.user.role == "admin" %}{% set admin_links = admin_links + [("admin.users", "Users", ["admin.users"])] %}{% endif %}
+      {% if g.user.role == "admin" %}{% set groups = groups + [("admin", "Admin tools", [("admin.users", "Users", ["admin.users"])])] %}{% endif %}
       <nav class="main-nav" aria-label="Main">
         <div class="nav-group">
           <span class="nav-label" id="nav-report">Report an activity</span>
@@ -55,14 +57,16 @@
             <li><a href="{{ url_for('report.my_reports') }}" {% if request.endpoint in my_pages %}aria-current="page"{% endif %}>My reports</a></li>
           </ul>
         </div>
-        <div class="nav-group nav-admin">
-          <span class="nav-label" id="nav-admin">{{ "Admin tools" if g.user.role == "admin" else "Data tools" }}</span>
-          <ul aria-labelledby="nav-admin">
-            {% for endpoint, text, current in admin_links %}
+        {% for id, label, links in groups %}
+        <div class="nav-group nav-more">
+          <span class="nav-label" id="nav-{{ id }}">{{ label }}</span>
+          <ul aria-labelledby="nav-{{ id }}">
+            {% for endpoint, text, current in links %}
             <li><a href="{{ url_for(endpoint) }}" {% if request.endpoint in current %}aria-current="page"{% endif %}>{{ text }}</a></li>
             {% endfor %}
           </ul>
         </div>
+        {% endfor %}
       </nav>
       {% endif %}
     {% block body %}

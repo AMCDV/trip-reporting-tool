@@ -36,7 +36,7 @@ The tool does not replace the manual checks. It finds only what it can read in t
 | M8 | ACC-01, ACC-02 | Do the full task with the keyboard only. Focus is always visible and in a logical order. |
 | M9 | ACC-03, LAY-04 | At 320 px width and at 200% zoom, no content is lost and the page does not scroll sideways. |
 | M10 | LAY-05 | Under 640 px, the layout is one column. |
-| M11 | TBL-01 to TBL-05 | The table follows the table rules. |
+| M11 | TBL-01 to TBL-06 | The table follows the table rules. |
 | M12 | WRT-01 to WRT-07 | Read all text. Instructions are short, active, and use one word for one meaning. |
 | M13 | Data conventions | Dates, times, hours, distances, and IDs use the formats in section 8 of the style guide. |
 | M14 | Screen reader | A screen reader reads each label, error, and status in the right order. |

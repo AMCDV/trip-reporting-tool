@@ -32,11 +32,12 @@ def current_draft():
 
 
 def read_form(step, data):
-    """Copy the posted answers for one step into data."""
-    for name in fields.step_fields(step):
-        if name in request.form:
-            data[name] = request.form[name].replace("\r\n", "\n").strip()
-    return data
+    """Return data with the posted answers for one step."""
+    posted = {
+        name: request.form[name].replace("\r\n", "\n").strip()
+        for name in fields.step_fields(step) if name in request.form and name not in fields.CALCULATED
+    }
+    return fields.with_dates(data | posted)
 
 
 def save(data):
@@ -71,7 +72,7 @@ def show_step(step, data, errors):
 def handle_step(step, next_page):
     draft = current_draft()
     if draft:
-        data = draft["data"]
+        data = fields.with_dates(draft["data"])
     elif step == "leader":
         data = account_answers()
     else:
@@ -123,7 +124,7 @@ def review():
     if not draft:
         # A second click on "Submit report" comes here. Show the finished report.
         return redirect(url_for("report.done" if "done_id" in session else "report.leader"))
-    data = draft["data"]
+    data = fields.with_dates(draft["data"])
 
     bad_step = first_step_with_errors(data)
     if bad_step:
@@ -204,7 +205,8 @@ def own_report(report_id, status):
 @pages.route("/my-reports/<int:report_id>")
 def my_report(report_id):
     report = own_report(report_id, "submitted")
-    return render_template("report.html", report=report, data=report["data"], names=fields.answered_fields(report["data"]),
+    data = fields.for_display(report["data"])
+    return render_template("report.html", report=report, data=data, names=fields.answered_fields(data),
                            labels=fields.LABELS, back_url=url_for("report.my_reports"), back_text="Back to my reports",
                            waivers=db.list_waivers(report_id), waiver_page="my",
                            last_edit=db.last_edit(report_id),
@@ -214,7 +216,7 @@ def my_report(report_id):
 
 def edit_answers(report, done_url):
     """Show and save the edit page of a submitted report. Check first that the account may edit the report."""
-    old = data = report["data"]
+    old = data = fields.with_dates(report["data"])
     errors = {}
     if request.method == "POST":
         posted = read_form("details", read_form("leader", {}))

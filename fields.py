@@ -5,13 +5,14 @@ Source for the rules: AMC-DV Activity Report Guide, rev 22 Feb 2026.
 """
 
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 # (name, label, step). The order here is the order on the review page and in CSV files.
 FIELDS = [
     ("email", "Email address", "leader"),
     ("title", "Activity title", "leader"),
     ("start_date", "Activity start date", "leader"),
+    ("end_date", "Activity end date", "leader"),
     ("leader_name", "Activity leader name", "leader"),
     ("co_leaders", "Co-leader names", "leader"),
     ("canceled", "Was this activity canceled?", "leader"),
@@ -35,6 +36,12 @@ LABELS = {name: label for name, label, _ in FIELDS} | {"participant_miles": "Par
 STANDARD_ONLY = {"pace", "terrain", "distance_type", "distance_choice"}
 PADDLING_ONLY = {"paddling_class"}
 PADDLING = "Paddling"
+
+# The app calculates these answers. The form does not ask for them.
+CALCULATED = {"duration_days"}
+
+# A longer activity is probably a typing mistake in the year.
+MAX_DAYS = 100
 
 # Corrected miles for some participants: {name: miles as text}. This is not a question on the form.
 MILES = "participant_miles"
@@ -109,6 +116,8 @@ def check_edit(old, data, options):
     """Check an edited report. Old reports can break newer rules, so check only what the edit changed or added."""
     changed = {name for name in LABELS if data.get(name, "") != old.get(name, "")}
     needed = changed | (set(relevant_fields(data)) - set(relevant_fields(old)))
+    if "start_date" in changed:
+        needed.add("end_date")  # the end must not be before the new start
     if "participants" in changed and data.get("participant_names"):
         needed.add("participant_names")  # the number and the names must agree
     problems = validate("leader", data, options) | validate("details", data, options)
@@ -161,6 +170,37 @@ def parse_date(text):
     except ValueError:
         return None
 
+
+def end_date(data):
+    """Return the last day as MM/DD/YYYY, or "" for a one-day activity.
+
+    Reports from before the end date question have only a duration, so their end date comes from that.
+    """
+    if "end_date" in data:
+        return data["end_date"]
+    start, days = parse_date(data.get("start_date") or ""), str(data.get("duration_days") or "")
+    if not start or not _whole_number_at_least(days, 2):
+        return ""
+    try:
+        return f"{start + timedelta(days=int(days) - 1):%m/%d/%Y}"
+    except OverflowError:
+        return ""
+
+
+def with_dates(data):
+    """Return the answers with the end date, and the duration that agrees with the two dates."""
+    end = end_date(data)
+    first = parse_date(data.get("start_date") or "")
+    last = parse_date(end) if end else first
+    known = first and last and first <= last
+    return data | {"end_date": end, "duration_days": str((last - first).days + 1) if known else ""}
+
+
+def for_display(data):
+    """Return the answers of a saved report. An older report of more than one day also gets its end date."""
+    return data | {"end_date": end_date(data)} if end_date(data) else data
+
+
 def looks_like_email(text):
     """A simple check. It stops typing mistakes. It does not prove that the address exists."""
     return "@" in text and "." in text.split("@")[-1] and " " not in text
@@ -204,6 +244,14 @@ def validate(step, data, options):
         need("start_date", "Enter the start date.")
         if data.get("start_date") and not parse_date(data["start_date"]):
             errors["start_date"] = "Enter the date as MM/DD/YYYY."
+        if data.get("end_date"):
+            first, last = parse_date(data.get("start_date", "")), parse_date(data["end_date"])
+            if not last:
+                errors["end_date"] = "Enter the date as MM/DD/YYYY."
+            elif first and last < first:
+                errors["end_date"] = "Enter an end date that is not before the start date."
+            elif first and (last - first).days >= MAX_DAYS:
+                errors["end_date"] = f"The activity is longer than {MAX_DAYS} days. Check the year of each date."
         need("leader_name", "Enter the activity leader name.")
         if data.get("canceled") not in ("Yes", "No"):
             errors["canceled"] = "Select Yes or No."
@@ -212,9 +260,6 @@ def validate(step, data, options):
         need("committee", "Select the sponsoring committee.")
         must_be_listed("committee", options["committees"], "Select a committee from the list.")
 
-        need("duration_days", "Enter the number of days.")
-        if data.get("duration_days") and not _whole_number_at_least(data["duration_days"], 1):
-            errors["duration_days"] = "Enter a whole number, 1 or more."
         need("participants", "Enter the number of participants.")
         if data.get("participants") and not _whole_number_at_least(data["participants"], 2):
             errors["participants"] = "Enter a whole number, 2 or more."

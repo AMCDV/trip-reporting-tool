@@ -24,6 +24,27 @@
     {{ notes(name, help, errors.get(name)) }}
   </div>
 {% endmacro %}
+{# A date that the user types, and a button that opens the calendar of the browser. app.js shows the button. #}
+{# after: the id of an earlier date. The calendar does not offer days before it. #}
+{% macro date(name, label, data, errors, help="", optional=false, after="") %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <div class="date-field" {% if after %}data-after="{{ after }}"{% endif %}>
+      <input id="{{ name }}"
+             name="{{ name }}"
+             type="text"
+             value="{{ data.get(name, "") }}"
+             autocomplete="off"
+             inputmode="numeric"
+             {{ _aria(name, help, errors.get(name)) }}>
+      <input type="date" class="date-native" tabindex="-1" aria-hidden="true" aria-label="Calendar">
+      <button type="button" class="date-button" aria-label="Open calendar: {{ label | lower }}" hidden>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+      </button>
+    </div>
+    {{ notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
 {% macro textarea(name, label, data, errors, help="") %}
   <div class="field">
     <label for="{{ name }}">{{ label }}</label>

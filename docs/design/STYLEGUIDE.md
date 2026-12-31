@@ -101,6 +101,7 @@ Version 1.2. This guide applies to data entry tools for AMC staff and volunteers
 | TBL-03 | Edit a row in place. Show Save and Cancel in the same row. |
 | TBL-04 | Show an error in the cell and in the row. Use an icon and text. |
 | TBL-05 | Each row checkbox has an accessible name that includes the record ID. |
+| TBL-06 | The table header row is Olive 900 with Bone 50 text. In this row, use the focus ring from LAY-14. |
 
 ## 8. Data conventions
 

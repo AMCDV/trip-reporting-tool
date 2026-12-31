@@ -135,8 +135,9 @@ def set_role(user_id, role):
 def _to_report(row):
     report = dict(row)
     report["data"] = json.loads(report["data"])
-    year = report["created_at"][:4]
-    report["record_id"] = f"REC-{year}-{report['id']:04d}"
+    # The numbers start at 1 each year. The database gives the number at submit, so a draft has no record ID.
+    submitted = report["status"] == "submitted"
+    report["record_id"] = f"REC-{report['submitted_at'][:4]}-{report['number']:04d}" if submitted else None
     return report
 
 

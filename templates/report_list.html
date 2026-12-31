@@ -4,13 +4,48 @@
 {% block body %}
   <main class="page wide">
     <h1>Submitted reports</h1>
-    <div class="toolbar">
-      <a class="button primary" href="{{ url_for('admin.export_csv') }}">Download CSV file</a>
-    </div>
+    {% if total %}
+      <form class="filter-form" method="get" role="search">
+        <div class="field filter-search">
+          <label for="filter-q">Search</label>
+          <input id="filter-q" name="q" type="search" value="{{ active.get('q', '') }}" autocomplete="off"
+                 aria-describedby="filter-q-help">
+          <p class="help" id="filter-q-help">Enter words from the record ID, title, names, or report text.</p>
+        </div>
+        {% for name, label, prompt in [("year", "Year of start date", "All years"),
+                                       ("committee", "Committee", "All committees"),
+                                       ("region", "Region", "All regions"),
+                                       ("canceled", "Canceled", "Yes and No"),
+                                       ("waiver", "Waiver", "All waivers")] %}
+          <div class="field">
+            <label for="filter-{{ name }}">{{ label }}</label>
+            <select id="filter-{{ name }}" name="{{ name }}">
+              <option value="">{{ prompt }}</option>
+              {% for choice in choices[name] %}
+                <option {% if active.get(name) == choice %}selected{% endif %}>{{ choice }}</option>
+              {% endfor %}
+              {# Show a filter from an old link, so the user can see why no reports match. #}
+              {% if active.get(name) and active[name] not in choices[name] %}<option selected>{{ active[name] }}</option>{% endif %}
+            </select>
+          </div>
+        {% endfor %}
+        <div class="filter-actions">
+          <button type="submit" class="primary">Show reports</button>
+          {% if active %}<a class="button link-button" href="{{ url_for('admin.report_list') }}">Clear filters</a>{% endif %}
+          {% if reports %}
+            <a class="button secondary" href="{{ url_for('admin.export_csv', **active) }}">
+              {%- if active %}Download these reports as CSV{% else %}Download all reports as CSV{% endif -%}
+            </a>
+          {% endif %}
+        </div>
+      </form>
+    {% endif %}
     {% if reports %}
       <div class="table-box" tabindex="0">
         <table>
-          <caption>{{ reports | length }} submitted reports, newest first</caption>
+          <caption>
+            {% if active %}{{ "{:,}".format(reports | length) }} of {% endif %}{{ "{:,}".format(total) }} submitted reports, newest first
+          </caption>
           <thead>
             <tr>
               <th>Record</th>
@@ -28,7 +63,7 @@
               {% set d = report.data %}
               {% set name = d.get("leader_name", "").split() %}
               <tr>
-                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id) }}">{{ report.record_id }}</a></td>
+                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id, **active) }}">{{ report.record_id }}</a></td>
                 <td>{{ d.get('start_date', '—') }}</td>
                 <td>{{ d.get('title', '—') }}</td>
                 <td>{% if name | length > 1 %}{{ name[0][0] }}. {{ name[-1] }}{% else %}{{ d.get('leader_name', '—') }}{% endif %}</td>
@@ -41,6 +76,8 @@
           </tbody>
         </table>
       </div>
+    {% elif total %}
+      <p role="status">No reports match. Change the search or select “Clear filters”.</p>
     {% else %}
       <p>There are no submitted reports.</p>
     {% endif %}

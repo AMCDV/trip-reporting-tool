@@ -64,7 +64,8 @@ legend { padding: 0; }
 .card { background: var(--amc-surface); border: 0; border-radius: var(--amc-radius-card); padding: 24px; }
 .table-wrap { overflow-x: auto; border: 0; border-radius: var(--amc-radius-card); background: var(--amc-white); }
 .table { width: 100%; border-collapse: collapse; min-width: 720px; }
-.table th { font-size: 14px; font-weight: 600; text-align: left; padding: 12px 14px; background: var(--amc-bone-200); white-space: nowrap; }
+.table th { font-size: 14px; font-weight: 600; text-align: left; padding: 12px 14px; background: var(--amc-olive-900); color: var(--amc-bone-50); white-space: nowrap; }
+.table th :focus-visible { box-shadow: 0 0 0 2px var(--amc-olive-900), 0 0 0 5px var(--amc-gold-500); }
 .table td { padding: 10px 14px; border-top: 1px solid var(--amc-border-soft); vertical-align: middle; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--amc-font-mono); font-weight: 500; }
 .table tr.is-selected { background: var(--amc-olive-100); }

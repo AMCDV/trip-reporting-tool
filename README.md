@@ -81,7 +81,7 @@ The files are in the database, so each backup has them. They contain signatures.
 
 ## Statistics
 
-Data Coordinators and Admins select "Statistics" in the header. Select a year. The page shows activities, participants, and miles
+Data Coordinators and Admins select "Statistics" under "Analytics" in the header. Select a year. The page shows activities, participants, and miles
 for that year, in total and by committee, region, and month. It also shows the number of canceled activities.
 
 - A report belongs to the year of its activity start date.
@@ -205,6 +205,7 @@ Never edit a file that has run on a real database. Back up first.
 | `app.py` | Starts the app, reads the settings, and has the command-line commands |
 | `auth.py` | Sign in, sign out, password links, change password, and who may open which page |
 | `report.py` | Pages for leaders, and the edit page for all roles |
+| `filters.py` | Search and filters for the list of submitted reports |
 | `admin.py` | Pages for Data Coordinators and Admins: all reports, statistics, CSV file. Accounts are only for Admins |
 | `waiver.py` | Waiver files: upload, email, and resend |
 | `stats.py` | The counting for the statistics page |

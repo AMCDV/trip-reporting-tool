@@ -54,6 +54,36 @@ if (committee) {
   showRelevantFields();
 }
 
+// Dates are typed as MM/DD/YYYY. The browser's calendar uses YYYY-MM-DD.
+function toIsoDate(text) {
+  const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+  return parts ? `${parts[3]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}` : "";
+}
+function toTypedDate(iso) {
+  const [year, month, day] = iso.split("-");
+  return `${month}/${day}/${year}`;
+}
+
+// The calendar button. It stays hidden in a browser that cannot open the calendar.
+for (const box of document.querySelectorAll(".date-field")) {
+  const field = box.querySelector("input[name]");
+  const calendar = box.querySelector(".date-native");
+  const button = box.querySelector(".date-button");
+  if (!calendar.showPicker) continue;
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    const first = toIsoDate(document.getElementById(box.dataset.after)?.value ?? "");
+    calendar.min = first;
+    calendar.value = toIsoDate(field.value) || first; // open at the start date
+    calendar.showPicker();
+  });
+  calendar.addEventListener("change", () => {
+    field.value = calendar.value ? toTypedDate(calendar.value) : "";
+    field.dispatchEvent(new Event("input", { bubbles: true }));        // counts as an unsaved change
+    field.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); // checks the new date
+  });
+}
+
 const form = document.querySelector("form[data-autosave]");
 if (form) {
   const state = document.getElementById("save-state");

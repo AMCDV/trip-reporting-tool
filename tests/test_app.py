@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from html import escape
 from pathlib import Path
 from unittest import mock
 
@@ -521,6 +522,48 @@ class AdminTests(AppTestCase):
         self.assertIn("pat@example.org", csv_text)
         self.assertEqual(admin.get("/report/1").status_code, 200)
 
+    def test_search_and_filters(self):
+        def add(**answers):
+            data = {"title": "Ridge hike", "leader_name": "Pat Rivera", "start_date": "11/14/2026", "canceled": "No",
+                    "committee": "Hiking", "region": "Delaware", "report": "Good day."} | answers
+            db.submit(db.create_draft(self.pat_id, data), data)
+
+        with self.app.app_context():
+            add()
+            add(title="River <trip>", committee="Paddling", start_date="05/01/2025", participant_names="Sam Lee\nAnn Fox")
+            add(title="Bog walk", committee="Hiking", region="Other", start_date="06/01/2025", canceled="Yes")
+        self.sign_in_admin()
+        titles = {"Ridge hike", "River <trip>", "Bog walk"}
+        for query, expected in (
+            ("", titles),
+            ("?q=&year=&committee=", titles),
+            ("?q=RIVERA+pat", titles),
+            ("?q=fox+river", {"River <trip>"}),
+            ("?q=fox+ridge", set()),
+            ("?q=rec-2", titles),
+            ("?year=2025", {"River <trip>", "Bog walk"}),
+            ("?year=2025&committee=Hiking", {"Bog walk"}),
+            ("?region=Delaware&canceled=No", {"Ridge hike", "River <trip>"}),
+            ("?waiver=No+waiver", titles),
+            ("?waiver=Sent", set()),
+            ("?year=1999", set()),
+        ):
+            with self.subTest(query):
+                page = self.client.get(f"/reports/{query}").get_data(as_text=True)
+                csv_text = self.client.get(f"/reports.csv{query}").get_data(as_text=True)
+                for title in titles:
+                    self.assertEqual(f"<td>{escape(title)}</td>" in page, title in expected)
+                    self.assertEqual(title in csv_text, title in expected)
+                self.assertEqual("No reports match." in page, not expected)
+        page = self.client.get("/reports/?q=fox&year=2025").get_data(as_text=True)
+        self.assertIn('value="fox"', page)
+        self.assertIn("<option selected>2025</option>", page)
+        self.assertRegex(page, r"1 of 3 submitted reports")
+        self.assertIn("/report/2?q=fox&amp;year=2025", page)
+        report = self.client.get("/report/2?q=fox&year=2025").get_data(as_text=True)
+        self.assertIn('href="/reports/?q=fox&amp;year=2025"', report)
+        self.assertIn("Back to all reports", self.client.get("/report/2").get_data(as_text=True))
+
     def sign_in_admin_on(self, client):
         self.sign_in("boss@example.org", "admin-password-1", client)
 
@@ -852,7 +895,11 @@ class CoordinatorTests(AppTestCase):
                      f"/report/{self.report_id}/miles", "/participants/correct?name=Lee+Sam", "/reports.csv",
                      "/my-reports", "/trip-report"):
             self.assertEqual(self.dana.get(path).status_code, 200, path)
+        self.assertIn("<h1>Statistics</h1>", self.dana.get("/stats").get_data(as_text=True))
         page = self.dana.get("/reports/").get_data(as_text=True)
+        self.assertIn('id="nav-analytics">Analytics<', page)
+        self.assertRegex(page, r'<a href="/stats" *>Statistics</a>')
+        self.assertNotIn("Admin tools", page)
         self.assertIn("Data Coordinator", page)
         self.assertNotIn('href="/users"', page)
 
@@ -1175,6 +1222,135 @@ class WaiverMigrationTests(unittest.TestCase):
             self.assertEqual(waiver["sent_at"], "s")
             self.assertEqual(waiver["files"],
                              [{"file_name": "old.pdf", "media_type": "application/pdf", "content": b"%P"}])
+
+
+class EndDateTests(AppTestCase):
+    def test_duration_comes_from_the_two_dates(self):
+        for start, end, days in (
+            ("11/14/2026", "11/16/2026", "3"),
+            ("12/30/2027", "01/02/2028", "4"),
+            ("11/14/2026", "11/14/2026", "1"),
+            ("11/14/2026", "", "1"),
+            ("11/14/2026", "11/13/2026", ""),
+            ("11/14/2026", "soon", ""),
+            ("", "11/14/2026", ""),
+        ):
+            with self.subTest(start=start, end=end):
+                self.assertEqual(fields.with_dates({"start_date": start, "end_date": end})["duration_days"], days)
+
+    def test_older_reports_get_the_end_date_from_the_duration(self):
+        for start, days, expected in (
+            ("02/28/2028", "2", "02/29/2028"),
+            ("11/14/2026", "1", ""),
+            ("11/14/2026", "two", ""),
+            ("13/14/2026", "3", ""),
+            ("12/31/9999", "3", ""),
+            (None, None, ""),
+        ):
+            with self.subTest(start=start, days=days):
+                self.assertEqual(fields.end_date({"start_date": start, "duration_days": days}), expected)
+
+    def test_end_date_errors(self):
+        self.sign_in()
+        for end, message in (
+            ("11/13/2026", "Enter an end date that is not before the start date."),
+            ("11/16/2027", "Check the year of each date."),
+            ("Sunday", "Enter the date as MM/DD/YYYY."),
+        ):
+            with self.subTest(end):
+                page = self.client.post("/trip-report", data=LEADER | {"end_date": end}).get_data(as_text=True)
+                self.assertIn(message, page)
+                self.assertIn(f'value="{end}"', page)
+
+    def test_report_with_end_date(self):
+        self.sign_in()
+        self.client.post("/trip-report", data=LEADER | {"end_date": "11/16/2026"})
+        self.client.post("/trip-report/details", data=DETAILS | {"duration_days": "9"})  # not a question now
+        self.assertIn("11/16/2026", self.client.get("/trip-report/review").get_data(as_text=True))
+        self.client.post("/trip-report/review")
+        data = self.reports()[0]["data"]
+        self.assertEqual((data["end_date"], data["duration_days"]), ("11/16/2026", "3"))
+        form = LEADER | DETAILS | {"end_date": "11/16/2026"}
+        page = self.client.post("/my-reports/1/edit", data=form | {"start_date": "11/17/2026"}).get_data(as_text=True)
+        self.assertIn("not before the start date", page)
+        self.client.post("/my-reports/1/edit", data=form | {"start_date": "11/15/2026"})
+        self.assertEqual(self.reports()[0]["data"]["duration_days"], "2")
+
+    def test_older_report_and_draft_keep_their_duration(self):
+        old = {name: value for name, value in (LEADER | DETAILS | {"duration_days": "3"}).items()
+               if name not in ("step", "action")}
+        with self.app.app_context():
+            db.submit(db.create_draft(self.pat_id, old), old)
+            draft = db.create_draft(self.pat_id, old)
+        self.sign_in()
+        self.assertIn("11/16/2026", self.client.get("/my-reports/1").get_data(as_text=True))
+        self.assertIn('value="11/16/2026"', self.client.get("/my-reports/1/edit").get_data(as_text=True))
+        self.client.post("/my-reports/1/edit", data=old | {"end_date": "11/16/2026", "title": "New title"})
+        report = self.reports()[0]["data"]
+        self.assertEqual((report["title"], report["duration_days"]), ("New title", "3"))
+        self.client.post(f"/my-reports/{draft}/continue")
+        self.client.post("/trip-report/review")
+        self.assertEqual(self.reports()[0]["data"]["end_date"], "11/16/2026")
+        self.sign_in_admin()
+        self.assertIn("11/14/2026,11/16/2026", self.client.get("/reports.csv").get_data(as_text=True))
+
+
+class RecordNumberTests(AppTestCase):
+    """The number in the record ID starts at 0001 each year."""
+
+    def submit_at(self, when):
+        with self.app.app_context(), mock.patch("db._now", return_value=when):
+            report_id = db.create_draft(self.pat_id, {})
+            db.submit(report_id, {})
+            return db.get(report_id)["record_id"]
+
+    def test_numbers_start_again_each_year(self):
+        times = ["2026-12-30T12:00:00+00:00", "2026-12-31T12:00:00+00:00", "2027-01-01T12:00:00+00:00"]
+        self.assertEqual([self.submit_at(when) for when in times], ["REC-2026-0001", "REC-2026-0002", "REC-2027-0001"])
+
+    def test_year_is_the_submit_year_and_drafts_have_no_number(self):
+        with self.app.app_context():
+            with mock.patch("db._now", return_value="2026-12-31T12:00:00+00:00"):
+                kept, deleted = db.create_draft(self.pat_id, {}), db.create_draft(self.pat_id, {})
+            self.assertIsNone(db.get(kept)["record_id"])
+            db.delete_draft(deleted, self.pat_id)
+            with mock.patch("db._now", return_value="2027-01-02T12:00:00+00:00"):
+                db.submit(kept, {})
+                db.submit(kept, {})  # a second submit does not change the number
+            self.assertEqual(db.get(kept)["record_id"], "REC-2027-0001")
+        self.assertEqual(self.submit_at("2027-01-03T12:00:00+00:00"), "REC-2027-0002")
+
+    def test_inserted_reports_get_numbers(self):
+        with self.app.app_context():
+            for when in ("2015-05-01", "2016-05-01", "2015-06-01"):
+                db._run(
+                    "INSERT INTO reports (user_id, status, created_at, updated_at, submitted_at) "
+                    "VALUES (?, 'submitted', ?, ?, ?)", (self.pat_id, when, when, when)
+                )
+            ids = [report["record_id"] for report in reversed(db.submitted_reports())]
+        self.assertEqual(ids, ["REC-2015-0001", "REC-2016-0001", "REC-2015-0002"])
+
+    def test_migration_numbers_old_reports_in_time_order(self):
+        with self.app.app_context():
+            with db.closing(db._connect()) as connection:
+                connection.executescript("""
+                    DROP TRIGGER reports_number_on_submit;
+                    DROP TRIGGER reports_number_on_insert;
+                    DROP INDEX reports_year_number;
+                    ALTER TABLE reports DROP COLUMN number;
+                    PRAGMA user_version = 5;
+                """)
+                for status, when in (("submitted", "2026-02-02"), ("draft", None), ("submitted", "2026-01-01"),
+                                     ("submitted", "2025-01-01")):
+                    connection.execute(
+                        "INSERT INTO reports (user_id, status, created_at, updated_at, submitted_at) "
+                        "VALUES (?, ?, 't', 't', ?)", (self.pat_id, status, when)
+                    )
+                connection.commit()
+            db.init()
+            ids = [db.get(number)["record_id"] for number in (1, 2, 3, 4)]
+        self.assertEqual(ids, ["REC-2026-0002", None, "REC-2026-0001", "REC-2025-0001"])
+        self.assertEqual(self.submit_at("2026-03-03"), "REC-2026-0003")
 
 
 class DatabaseRuleTests(AppTestCase):

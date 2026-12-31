@@ -2,7 +2,6 @@
 {% import "macros.html" as f %}
 {% call f.section("sec-group", "Committee and group") %}
   {{ f.select("committee", "Sponsoring committee", data, errors, options.committees, "Choose a committee") }}
-  {{ f.text("duration_days", "Duration in days", data, errors, mode="numeric") }}
   {{ f.text("participants", "Number of participants", data, errors, help="2 or more. Include the leaders.", mode="numeric") }}
   {{ f.textarea("participant_names", "Participant names", data, errors,
     help="Write each name on its own line, or put commas between names. Write the first name first, for example Pat Rivera. Include the leaders.") }}

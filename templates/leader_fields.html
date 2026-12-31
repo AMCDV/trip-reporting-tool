@@ -3,7 +3,9 @@
 {% call f.section("sec-activity", "Activity information") %}
   {{ f.text("email", "Email address", data, errors, type="email", autocomplete="email") }}
   {{ f.text("title", "Activity title", data, errors, help="Use the same title as the Outdoors Connector posting.") }}
-  {{ f.text("start_date", "Activity start date", data, errors, help="Use MM/DD/YYYY.", mode="numeric") }}
+  {{ f.date("start_date", "Activity start date", data, errors, help="Use MM/DD/YYYY.") }}
+  {{ f.date("end_date", "Activity end date", data, errors, optional=true, after="start_date",
+    help="Use MM/DD/YYYY. For a one-day activity, leave this empty.") }}
   {{ f.text("leader_name", "Activity leader name", data, errors, autocomplete="name") }}
   {{ f.text("co_leaders", "Co-leader names", data, errors, optional=true) }}
   {{ f.yes_no("canceled", "Was this activity canceled?", data, errors) }}

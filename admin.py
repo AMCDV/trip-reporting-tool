@@ -25,6 +25,7 @@ from flask import (
 import auth
 import db
 import fields
+import filters
 import stats
 from report import edit_answers
 
@@ -47,18 +48,23 @@ USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
 
 @pages.route("/reports/")
 def report_list():
+    reports, waiver_counts, active = db.submitted_reports(), db.waiver_counts(), filters.read(request.args)
     return render_template(
-        "report_list.html", reports=db.submitted_reports(), waiver_counts=db.waiver_counts()
+        "report_list.html", reports=filters.apply(reports, waiver_counts, active), total=len(reports),
+        waiver_counts=waiver_counts, active=active, choices=filters.choices(reports),
     )
 
 
 @pages.route("/report/<int:report_id>")
 def one_report(report_id):
     report = submitted_report(report_id)
+    data = fields.for_display(report["data"])
+    active = filters.read(request.args)  # the filters of the list that the user came from
     return render_template(
-        "report.html", report=report, data=report["data"], names=fields.answered_fields(report["data"]),
+        "report.html", report=report, data=data, names=fields.answered_fields(data),
         labels=fields.LABELS,
-        back_url=url_for("admin.report_list"), back_text="Back to all reports",
+        back_url=url_for("admin.report_list", **active),
+        back_text="Back to the filtered reports" if active else "Back to all reports",
         edit_url=url_for("admin.edit_report", report_id=report_id), last_edit=db.last_edit(report_id),
         people=fields.participants_with_miles(report["data"]),
         miles_url=url_for("admin.edit_miles", report_id=report_id),
@@ -164,14 +170,16 @@ def waiver_cells(count):
 
 @pages.route("/reports.csv")
 def export_csv():
+    """Download all reports, or only the reports that match the filters in the web address."""
     names = [name for name, _, _ in fields.FIELDS]
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["Record ID", "Submitted (UTC)", "Account email"] + [fields.LABELS[name] for name in names]
                     + ["Corrected participant miles", "Waiver uploaded", "All waiver files sent", "Waiver last sent (UTC)"])
     counts = db.waiver_counts()
-    for report in db.submitted_reports():
-        answers = [safe_cell(report["data"].get(name, "")) for name in names]
+    for report in filters.apply(db.submitted_reports(), counts, filters.read(request.args)):
+        data = fields.for_display(report["data"])
+        answers = [safe_cell(data.get(name, "")) for name in names]
         corrected = report["data"].get(fields.MILES, {})
         writer.writerow([report["record_id"], report["submitted_at"], safe_cell(report["account_email"])] + answers
                         + [safe_cell("; ".join(f"{name}: {miles}" for name, miles in corrected.items()))]
