@@ -51,12 +51,26 @@ To make a new link, select "Reset password". A change to `SECRET_KEY` stops all 
 
 On the "Users" page, an admin can also do these tasks:
 
-- **Find a user:** Search for a name or email address, or filter by role and status.
+- **Find a user:** Search for a name or email address, or filter by role, status, and the last time that the user was active.
 - **Reset a password:** The app makes a new link.
 - **Change a role:** The new role works at once.
 - **Disable or enable an account:** A disabled account cannot sign in. It loses access at once. Its reports stay.
 
 A password change or reset signs the account out of all other browsers. Saved drafts stay.
+
+### See who is active
+
+The "Users" page shows when each person last used the app, and their last sign-in. People stay signed in for 30 days after each visit,
+so "Last active" is usually the better date. It can be up to one hour old.
+"No record" means that the person did not use the app after this feature was added.
+
+To disable inactive accounts automatically, set `DISABLE_INACTIVE_DAYS` in `.env`, for example `DISABLE_INACTIVE_DAYS=365`.
+The minimum is 30. Without this setting, the app does not disable accounts.
+
+- The app checks on the first visit of each day. The audit log shows each account that it disables.
+- The days count from the last visit. With no record, they count from the day that the account or this feature was added.
+- The app never disables an admin in this way.
+- If an admin enables the account again, the days start again.
 
 ### If an admin forgets the password
 
@@ -161,7 +175,7 @@ Admins select "Audit log" under "Admin tools". The page shows who did what, newe
 - A new user, a changed role, and a disabled or enabled account.
 - A password reset by an admin, and a password that a person changed. The log never has a password.
 
-"Server command" means a command on the server, such as `flask create-admin`.
+"Server" means the app itself, or a command on the server such as `flask create-admin`.
 Edits of reports are there from the first edit. All other events start on the day that this page went live.
 The log does not show sign-ins or the command that loads old reports.
 The app only adds events. A person with access to the database file can change them.

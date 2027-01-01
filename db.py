@@ -8,7 +8,7 @@ The table layout comes from the numbered SQL files in migrations/.
 import json
 import sqlite3
 from contextlib import closing, contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from flask import current_app
@@ -19,7 +19,12 @@ MIN_PASSWORD_LENGTH = 12
 
 
 def _now():
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return _ago()
+
+
+def _ago(**time):
+    """Return a time in the past, for example _ago(days=3), in the form that the database keeps."""
+    return (datetime.now(UTC) - timedelta(**time)).isoformat(timespec="seconds")
 
 
 def _connect(timeout=5):
@@ -93,8 +98,8 @@ def create_user(email, name, password, role="leader", by=None):
     password_hash = generate_password_hash(password)
     with _change() as connection:
         new_id = connection.execute(
-            "INSERT INTO users (email, name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-            (email.strip(), name.strip(), role, password_hash, _now()),
+            "INSERT INTO users (email, name, role, password_hash, created_at, inactive_from) VALUES (?, ?, ?, ?, ?, ?)",
+            (email.strip(), name.strip(), role, password_hash, _now(), _now()),
         ).lastrowid
         _log(connection, "user_added", by, new_id, role=role)
     return new_id
@@ -113,7 +118,7 @@ def get_user_by_email(email):
 
 def list_users():
     rows, _, _ = _run(
-        "SELECT id, email, name, role, active, created_at FROM users ORDER BY name COLLATE NOCASE, id"
+        "SELECT id, email, name, role, active, created_at, last_sign_in_at, last_seen_at FROM users ORDER BY name COLLATE NOCASE, id"
     )
     return [dict(row) for row in rows]
 
@@ -153,8 +158,35 @@ def set_active(user_id, active, by=None):
     """Turn an account on or off. A disabled account keeps its reports."""
     value = 1 if active else 0
     with _change() as connection:
-        if connection.execute("UPDATE users SET active = ? WHERE id = ? AND active != ?", (value, user_id, value)).rowcount:
+        # An enabled account gets the full number of days again. See disable_inactive.
+        if connection.execute("UPDATE users SET active = ?, inactive_from = ? WHERE id = ? AND active != ?",
+                              (value, _now(), user_id, value)).rowcount:
             _log(connection, "user_enabled" if active else "user_disabled", by, user_id)
+
+
+def record_sign_in(user_id):
+    _run("UPDATE users SET last_sign_in_at = ?, last_seen_at = ? WHERE id = ?", (_now(), _now(), user_id))
+
+
+def record_visit(user):
+    """Keep the time of this visit. Save it at most one time each hour, so that most pages do not write to the database."""
+    if (user["last_seen_at"] or "") < _ago(hours=1):
+        _run("UPDATE users SET last_seen_at = ? WHERE id = ?", (_now(), user["id"]))
+
+
+def disable_inactive(days):
+    """Disable the accounts with no activity for this number of days. Never disable an admin, so that one can always sign in."""
+    limit = _ago(days=days)
+    with _change() as connection:
+        # Accounts from the "seed" command have no start time. Their days count from now.
+        connection.execute("UPDATE users SET inactive_from = ? WHERE inactive_from IS NULL", (_now(),))
+        rows = connection.execute(
+            "SELECT id FROM users WHERE active = 1 AND role != 'admin' "
+            "AND inactive_from < ? AND coalesce(last_seen_at, '') < ?", (limit, limit)
+        ).fetchall()
+        for row in rows:
+            connection.execute("UPDATE users SET active = 0 WHERE id = ?", (row["id"],))
+            _log(connection, "user_expired", None, row["id"], days=days)
 
 
 def set_role(user_id, role, by=None):

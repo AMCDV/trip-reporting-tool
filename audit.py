@@ -14,6 +14,7 @@ EVENTS = {
     "user_added": "User added",
     "role_changed": "Role changed",
     "user_disabled": "Account disabled",
+    "user_expired": "Inactive account disabled",
     "user_enabled": "Account enabled",
     "password_reset": "Password reset",
     "password_changed": "Password changed",
@@ -50,7 +51,7 @@ def person_key(event):
 
 def people(events):
     """Return {key: name} for each person who did something, in the order of the names."""
-    found = {person_key(event): f"{event['user_name']} ({event['user_email']})" if event["user_id"] else "Server command"
+    found = {person_key(event): f"{event['user_name']} ({event['user_email']})" if event["user_id"] else "Server"
              for event in events}
     return dict(sorted(found.items(), key=lambda item: item[1].casefold()))
 

@@ -57,6 +57,16 @@ def email_settings():
     }
 
 
+def inactive_days():
+    """Read the number of days with no activity before the app disables an account. 0 means never."""
+    text = os.environ.get("DISABLE_INACTIVE_DAYS", "").strip()
+    if text in ("", "0"):
+        return 0
+    if not text.isdecimal() or int(text) < 30:
+        raise RuntimeError("DISABLE_INACTIVE_DAYS must be a number of 30 or more. Use 0 to never disable an account.")
+    return int(text)
+
+
 def has_placeholders(options):
     """Return True if a drop-down list has a choice in [square brackets]. See options.toml."""
     lists = [value for value in options.values() if isinstance(value, list)]
@@ -76,6 +86,7 @@ def create_app(test_settings=None):
         # Set HTTPS_ONLY=yes on the real server.
         SESSION_COOKIE_SECURE=os.environ.get("HTTPS_ONLY", "").lower() == "yes",
         PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+        DISABLE_INACTIVE_DAYS=inactive_days(),
         MAX_CONTENT_LENGTH=200_000,
         WTF_CSRF_TIME_LIMIT=None,  # leaders can take a long time to write a report
     )

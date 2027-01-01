@@ -68,7 +68,7 @@
               {% set d = event.details %}
               <tr>
                 <td class="time">{{ event.at | local_time }}</td>
-                <td>{{ event.user_name or "Server command" }}</td>
+                <td>{{ event.user_name or "Server" }}</td>
                 <td>{{ event_names.get(event.action, event.action) }}</td>
                 <td>
                   {% if event.record_id %}
@@ -108,6 +108,8 @@
                     {% endfor %}
                   {% elif event.action == "role_changed" %}
                     From {{ role_names.get(d.old, d.old) }} to {{ role_names.get(d.new, d.new) }}
+                  {% elif event.action == "user_expired" %}
+                    No activity for {{ d.days }} days
                   {% elif event.action == "user_added" %}
                     Role: {{ role_names.get(d.role, d.role) }}
                   {% else %}

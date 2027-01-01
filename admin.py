@@ -9,6 +9,7 @@ import difflib
 import io
 import secrets
 import sqlite3
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from flask import (
@@ -48,6 +49,7 @@ def check_access():
 
 
 USER_STATUS = {"active": "Active", "disabled": "Disabled"}
+LAST_ACTIVE = {"recent": "In the last 30 days", "90": "More than 90 days ago", "365": "More than 1 year ago", "none": "No record"}
 USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
 
 
@@ -279,18 +281,28 @@ def check_new_user(data):
 def user_filters():
     """Return the search and filters in the web address. Ignore empty and unknown values."""
     q = " ".join(request.args.get("q", "").split())
-    role, status = request.args.get("role"), request.args.get("status")
-    chosen = {"q": q, "role": role if role in auth.ROLES else "", "status": status if status in USER_STATUS else ""}
+    role, status, seen = (request.args.get(name) for name in ("role", "status", "seen"))
+    chosen = {"q": q, "role": role if role in auth.ROLES else "", "status": status if status in USER_STATUS else "",
+              "seen": seen if seen in LAST_ACTIVE else ""}
     return {name: value for name, value in chosen.items() if value}
 
 
-def matches_user(user, q="", role="", status=""):
-    """Return True if the name or email address has every word of q, and the role and status are the chosen ones."""
+def was_seen(user, choice):
+    """Return True if the last visit of this user fits the choice. The choices are in LAST_ACTIVE."""
+    if not user["last_seen_at"] or choice == "none":
+        return choice == "none" and not user["last_seen_at"]
+    days = (datetime.now(UTC) - datetime.fromisoformat(user["last_seen_at"])).days
+    return days < 30 if choice == "recent" else days >= int(choice)
+
+
+def matches_user(user, q="", role="", status="", seen=""):
+    """Return True if the name or email address has every word of q, and the other filters fit."""
     text = f"{user['name']} {user['email']}".casefold()
     return (
         all(word in text for word in q.casefold().split())
         and role in ("", user["role"])
         and status in ("", "active" if user["active"] else "disabled")
+        and (not seen or was_seen(user, seen))
     )
 
 
@@ -313,7 +325,8 @@ def users():
     chosen, accounts = user_filters(), db.list_users()
     found = [user for user in accounts if matches_user(user, **chosen)]
     return render_template(
-        "users.html", users=found, total=len(accounts), chosen=chosen, statuses=USER_STATUS, data=data, errors=errors, labels=USER_LABELS,
+        "users.html", users=found, total=len(accounts), chosen=chosen, statuses=USER_STATUS, last_active=LAST_ACTIVE,
+        inactive_days=current_app.config["DISABLE_INACTIVE_DAYS"], data=data, errors=errors, labels=USER_LABELS,
         roles=list(auth.ROLES.values()), changed=request.args.get("changed", type=int),
     )
 

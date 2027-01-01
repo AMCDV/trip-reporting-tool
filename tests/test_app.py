@@ -21,7 +21,7 @@ import auth
 import db
 import fields
 import stats
-from app import create_app, has_placeholders
+from app import create_app, has_placeholders, inactive_days
 
 logging.getLogger("app").setLevel(logging.CRITICAL)  # hide the expected warnings and email errors in test output
 
@@ -160,7 +160,10 @@ class SignInTests(AppTestCase):
         with self.app.app_context():
             db.set_active(self.pat_id, False)
         self.assertIn("/sign-in", self.client.get("/").location)
-        self.assertIn("not correct", self.sign_in().get_data(as_text=True))
+        self.assertIn("Your account is disabled.", self.sign_in().get_data(as_text=True))
+        wrong = self.sign_in(password="wrong").get_data(as_text=True)  # only the owner learns that it is disabled
+        self.assertIn("not correct", wrong)
+        self.assertNotIn("disabled", wrong)
 
     def test_too_many_wrong_passwords_block_the_address(self):
         for _ in range(auth.MAX_FAILURES):
@@ -824,7 +827,7 @@ class AdminTests(AppTestCase):
         self.sign_in_admin()
         self.client.post(f"/users/{self.pat_id}/active", data={"active": "0"})
         other = self.app.test_client()
-        self.assertIn("not correct", self.sign_in(client=other).get_data(as_text=True))
+        self.assertIn("Your account is disabled.", self.sign_in(client=other).get_data(as_text=True))
         self.client.post(f"/users/{self.pat_id}/active", data={"active": "1"})
         self.assertTrue(self.sign_in(client=other).location.endswith("/my-reports"))
 
@@ -1661,7 +1664,7 @@ class AuditLogTests(AppTestCase):
         result = self.app.test_cli_runner().invoke(
             args=["create-admin", "--email", "cli@example.org", "--name", "Cli Admin", "--password", "cli-password-12"])
         self.assertEqual(result.exit_code, 0, result.output)
-        self.assertIn("<td>Server command</td>", self.page("?person=server"))
+        self.assertIn("<td>Server</td>", self.page("?person=server"))
         self.assertIn("No events match.", self.page(f"?person={self.admin_id}"))
 
     def test_deleted_waiver(self):
@@ -1799,6 +1802,9 @@ class RecordNumberTests(AppTestCase):
         with self.app.app_context():
             with db.closing(db._connect()) as connection:
                 connection.executescript("""
+                    ALTER TABLE users DROP COLUMN last_sign_in_at;  -- from migration 008
+                    ALTER TABLE users DROP COLUMN last_seen_at;
+                    ALTER TABLE users DROP COLUMN inactive_from;
                     DROP TABLE audit_log;  -- from migration 007
                     DROP TRIGGER reports_number_on_submit;
                     DROP TRIGGER reports_number_on_insert;
@@ -1817,6 +1823,88 @@ class RecordNumberTests(AppTestCase):
             ids = [db.get(number)["record_id"] for number in (1, 2, 3, 4)]
         self.assertEqual(ids, ["REC-2026-0002", None, "REC-2026-0001", "REC-2025-0001"])
         self.assertEqual(self.submit_at("2026-03-03"), "REC-2026-0003")
+
+
+class LastActiveTests(AppTestCase):
+    def set_times(self, user_id, **days_ago):
+        with self.app.app_context():
+            for column, days in days_ago.items():
+                db._run(f"UPDATE users SET {column} = ? WHERE id = ?", (db._ago(days=days), user_id))
+
+    def user(self, user_id):
+        with self.app.app_context():
+            return db.get_user(user_id)
+
+    def names(self, query=""):
+        page = self.client.get(f"/users?{query}").get_data(as_text=True)
+        return [name for name in ("Boss Admin", "Pat Rivera", "Sam Lee") if f"<td>{name}" in page]
+
+    def test_sign_in_and_visits_are_recorded(self):
+        self.assertIsNone(self.user(self.pat_id)["last_seen_at"])
+        self.sign_in(password="wrong")
+        self.assertIsNone(self.user(self.pat_id)["last_sign_in_at"])
+        self.sign_in()
+        self.assertTrue(self.user(self.pat_id)["last_sign_in_at"])
+        self.set_times(self.pat_id, last_sign_in_at=20, last_seen_at=10)
+        before = self.user(self.pat_id)
+        self.client.get("/my-reports")  # still signed in, so there is no new sign-in
+        after = self.user(self.pat_id)
+        self.assertEqual(after["last_sign_in_at"], before["last_sign_in_at"])
+        self.assertGreater(after["last_seen_at"], before["last_seen_at"])
+        with mock.patch("db._run", wraps=db._run) as run:  # the next page does not write again
+            self.client.get("/my-reports")
+        self.assertFalse([call for call in run.call_args_list if call.args[0].startswith("UPDATE")])
+
+    def test_users_page_shows_and_filters_the_last_visit(self):
+        self.sign_in_admin()
+        self.set_times(self.pat_id, last_seen_at=100, last_sign_in_at=120)
+        page = self.client.get("/users").get_data(as_text=True)
+        self.assertIn("No record", page)
+        self.assertIn("Last sign-in", page)
+        self.assertNotIn("The app disables an account", page)
+        for query, expected in (("seen=recent", ["Boss Admin"]), ("seen=90", ["Pat Rivera"]), ("seen=365", []),
+                                ("seen=none", ["Sam Lee"]), ("seen=bad", ["Boss Admin", "Pat Rivera", "Sam Lee"])):
+            with self.subTest(query):
+                self.assertEqual(self.names(query), expected)
+        reply = self.client.post(f"/users/{self.pat_id}/active?seen=90", data={"active": "0"})
+        self.assertIn("seen=90", reply.location)  # the filter stays
+
+    def test_inactive_accounts_are_disabled(self):
+        for user_id in (self.admin_id, self.pat_id, self.sam_id):
+            self.set_times(user_id, inactive_from=500)
+        self.set_times(self.sam_id, last_seen_at=300)
+        self.client.get("/sign-in")
+        self.assertTrue(self.user(self.pat_id)["active"])  # without the setting, nothing happens
+        self.app.config["DISABLE_INACTIVE_DAYS"] = 365
+        self.assertIn("Your account is disabled.", self.sign_in().get_data(as_text=True))  # old accounts cannot slip in first
+        self.assertFalse(self.user(self.pat_id)["active"])
+        self.assertTrue(self.user(self.sam_id)["active"])
+        self.assertTrue(self.user(self.admin_id)["active"])  # never an admin
+        self.sign_in_admin()
+        self.assertIn("after 365 days", self.client.get("/users").get_data(as_text=True))
+        log = self.client.get("/audit-log?event=user_expired").get_data(as_text=True)
+        self.assertIn("No activity for 365 days", log)
+        self.assertIn("Pat Rivera", log)
+        # An enabled account gets the full number of days again.
+        self.client.post(f"/users/{self.pat_id}/active", data={"active": "1"})
+        with self.app.app_context():
+            db.disable_inactive(365)
+        self.assertTrue(self.user(self.pat_id)["active"])
+
+    def test_seeded_accounts_get_the_full_number_of_days(self):
+        with self.app.app_context():
+            db._run("UPDATE users SET inactive_from = NULL, created_at = '2015-01-01T00:00:00+00:00'")
+            db.disable_inactive(365)
+        self.assertTrue(self.user(self.pat_id)["active"])
+        self.assertTrue(self.user(self.pat_id)["inactive_from"])
+
+    def test_setting(self):
+        for text, expected in (("", 0), ("0", 0), ("365", 365)):
+            with mock.patch.dict("os.environ", DISABLE_INACTIVE_DAYS=text):
+                self.assertEqual(inactive_days(), expected)
+        for text in ("5", "-40", "a year", "1.5"):
+            with mock.patch.dict("os.environ", DISABLE_INACTIVE_DAYS=text), self.assertRaises(RuntimeError):
+                inactive_days()
 
 
 class DatabaseRuleTests(AppTestCase):

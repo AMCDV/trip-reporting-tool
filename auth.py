@@ -7,6 +7,7 @@ account loses access at once. A new password signs out all other browsers.
 
 import hashlib
 import time
+from datetime import date
 
 from flask import (
     Blueprint,
@@ -87,16 +88,26 @@ def _user_from_link(token):
     return user if user and user["active"] and mark == _password_mark(user) else None
 
 
+def disable_inactive_accounts():
+    """Do this on the first request of each day, if DISABLE_INACTIVE_DAYS is set. The app has no timer."""
+    days, today = current_app.config["DISABLE_INACTIVE_DAYS"], date.today()
+    if days and current_app.extensions.get("inactive_checked") != today:
+        db.disable_inactive(days)
+        current_app.extensions["inactive_checked"] = today
+
+
 def load_user():
     """Put the signed-in account in g.user before each request (see app.py). It is None if nobody is signed in."""
     g.user = None
     if request.endpoint == "static":
         return
+    disable_inactive_accounts()
     user_id = session.get("user_id")
     if user_id is not None:
         user = db.get_user(user_id)
         if user and user["active"] and session.get("password_mark") == _password_mark(user):
             g.user = user
+            db.record_visit(user)
         else:
             session.clear()
 
@@ -140,6 +151,7 @@ def require_admin():
 def start_session(user):
     """Sign this account in. Return the redirect to its first page."""
     clear_failures(user["email"])
+    db.record_sign_in(user["id"])
     session.clear()  # start a new session for this sign-in
     session["user_id"] = user["id"]
     session["password_mark"] = _password_mark(user)
@@ -163,8 +175,11 @@ def sign_in():
             password_is_right = check_password_hash(user["password_hash"] if user else _DUMMY_HASH, password)
             if user and user["active"] and password_is_right:
                 return start_session(user)
-            record_failure(email)
-            error = "The email address or password is not correct. Try again."
+            if user and password_is_right:  # only the owner of the account sees this
+                error = "Your account is disabled. Ask an admin to enable it."
+            else:
+                record_failure(email)
+                error = "The email address or password is not correct. Try again."
     return render_template("sign_in.html", error=error, email=email)
 
 
