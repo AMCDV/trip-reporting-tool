@@ -51,11 +51,16 @@ USER_STATUS = {"active": "Active", "disabled": "Disabled"}
 USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
 
 
-def one_page(rows, size):
-    """Return (the rows of the page in the web address, page number, last page number)."""
-    last_page = max(1, -(-len(rows) // size))  # rounds up
+def one_page(rows):
+    """Return the rows of the page in the web address, and the values that the template needs for the other pages."""
+    size = filters.read_size(request.args)
+    count = size or filters.PAGE_SIZE
+    last_page = max(1, -(-len(rows) // count))  # rounds up
     page = min(max(request.args.get("page", 1, type=int), 1), last_page)
-    return rows[(page - 1) * size:page * size], page, last_page
+    return rows[(page - 1) * count:page * count], {
+        "found": len(rows), "page": page, "last_page": last_page,
+        "size": size, "page_sizes": filters.PAGE_SIZES, "page_size": count,
+    }
 
 
 @pages.route("/reports/")
@@ -63,9 +68,9 @@ def report_list():
     reports, waiver_counts, active = db.submitted_reports(), db.waiver_counts(), filters.read(request.args)
     order = filters.read_sort(request.args)
     found = filters.sort(filters.apply(reports, waiver_counts, active), order)
-    shown, page, last_page = one_page(found, filters.PAGE_SIZE)
+    shown, paging = one_page(found)
     return render_template(
-        "report_list.html", reports=shown, found=len(found), page=page, last_page=last_page,
+        "report_list.html", reports=shown, **paging,
         total=len(reports), waiver_counts=waiver_counts, active=active, order=order, choices=filters.choices(reports),
     )
 
@@ -79,7 +84,8 @@ def one_report(report_id):
     return render_template(
         "report.html", report=report, data=data, names=fields.answered_fields(data),
         labels=fields.LABELS,
-        back_url=url_for("admin.report_list", sort=filters.read_sort(request.args), page=page, **active),
+        back_url=url_for("admin.report_list", sort=filters.read_sort(request.args), page=page,
+                         size=filters.read_size(request.args), **active),
         back_text="Back to the filtered reports" if active else "Back to all reports",
         edit_url=url_for("admin.edit_report", report_id=report_id), last_edit=db.last_edit(report_id),
         people=fields.participants_with_miles(report["data"]),
@@ -144,9 +150,8 @@ def participants():
     q = " ".join(request.args.get("q", "").split())
     people = stats.participant_totals(named, year)
     found = [person for person in people if all(word in person["name"].casefold() for word in q.casefold().split())]
-    shown, page, last_page = one_page(found, filters.PAGE_SIZE)
-    return render_template("participants.html", years=years, year=year, q=q, people=shown, found=len(found),
-                           page=page, last_page=last_page, total=len(people))
+    shown, paging = one_page(found)
+    return render_template("participants.html", years=years, year=year, q=q, people=shown, total=len(people), **paging)
 
 
 @pages.route("/participants/correct", methods=["GET", "POST"])
@@ -155,6 +160,7 @@ def correct_name():
     name = " ".join(request.values.get("name", "").split())
     # the app uses these to open the same list again
     year, q, page = request.values.get("year", ""), request.values.get("q", ""), request.values.get("page", type=int)
+    size = filters.read_size(request.values)
     key = fields.person_key(name)
     submitted = db.submitted_reports()
     reports = [
@@ -176,10 +182,10 @@ def correct_name():
         else:
             count = db.correct_reports(g.user["id"], lambda now: fields.rename_in_report(now, name, new))
             flash(f"{name} is now {new} in {count} {'report' if count == 1 else 'reports'}.", "participant")
-            return redirect(url_for("admin.participants", year=year or None, q=q or None, page=page))
+            return redirect(url_for("admin.participants", year=year or None, q=q or None, page=page, size=size))
     people = {row["name"]: row for row in stats.participant_rows(submitted) if fields.person_key(row["name"]) != key}
     similar = [people[match] for match in difflib.get_close_matches(name, people, n=5, cutoff=0.75)]
-    return render_template("correct_name.html", name=name, year=year, q=q, page=page, reports=reports, similar=similar,
+    return render_template("correct_name.html", name=name, year=year, q=q, page=page, size=size, reports=reports, similar=similar,
                            data=data, errors=errors, labels={"new_name": "Correct name"})
 
 
@@ -360,9 +366,9 @@ def audit_log():
     errors = audit.check(chosen)
     usable = {name: value for name, value in chosen.items() if name not in errors}
     found = audit.apply(events, usable, ZoneInfo(current_app.config["TIME_ZONE"]))
-    shown, page, last_page = one_page(found, audit.PAGE_SIZE)
+    shown, paging = one_page(found)
     return render_template(
-        "audit_log.html", events=shown, found=len(found), total=len(events),
-        page=page, last_page=last_page, chosen=chosen, errors=errors, labels=audit.LABELS,
+        "audit_log.html", events=shown, total=len(events), **paging,
+        chosen=chosen, errors=errors, labels=audit.LABELS,
         people=audit.people(events), event_names=audit.EVENTS, filter_names=audit.FILTER_NAMES, answer_labels=fields.LABELS, answer_text=audit.answer_text,
     )

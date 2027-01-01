@@ -26,7 +26,6 @@ FILTER_NAMES = {"q": "Search", "year": "Year", "committee": "Committee", "region
 SERVER = "server"  # the filter for events with no account, such as "flask create-admin"
 NAMES = ("q", "person", "event", "from", "to")
 LABELS = {"from": "From date", "to": "To date"}
-PAGE_SIZE = 100
 
 
 def read(args):

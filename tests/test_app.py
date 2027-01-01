@@ -589,7 +589,7 @@ class AdminTests(AppTestCase):
         page = self.client.get("/reports/?q=may&sort=latest").get_data(as_text=True)
         self.assertIn('aria-sort="descending"', page)
         self.assertIn('href="/reports/?sort=earliest&amp;q=may#reports"', page)  # the heading changes the direction
-        self.assertIn('<input type="hidden" name="sort" value="latest">', page)  # the filters keep the sort
+        self.assertIn('type="hidden" name="sort" value="latest">', page)  # the filters keep the sort
         self.assertIn('/reports.csv?sort=latest&amp;q=may"', page)
         self.assertIn('/report/1?sort=latest&amp;q=may"', page)
         report = self.client.get("/report/1?q=may&sort=latest").get_data(as_text=True)
@@ -625,6 +625,41 @@ class AdminTests(AppTestCase):
             self.assertEqual(show("?page=x")[1], total - 1)
             self.assertEqual(self.client.get("/reports.csv").get_data(as_text=True).count(",Walk,"), 2)
             self.assertIn("2 of", show("?q=walk")[0])  # the search looks at all pages
+
+    def test_page_size(self):
+        with self.app.app_context():
+            for number in range(30):
+                data = {"title": f"Walk {number}", "start_date": "05/01/2026", "canceled": "No"}
+                db.submit(db.create_draft(self.pat_id, data), data)
+        self.sign_in_admin()
+
+        def show(query):
+            page = self.client.get(f"/reports/?q=walk{query}").get_data(as_text=True)
+            return page, page.count('<td class="mono">')
+
+        page, rows = show("&size=25")
+        self.assertEqual(rows, 25)
+        self.assertIn("<option selected>25</option>", page)
+        self.assertIn('href="/reports/?page=2&amp;size=25&amp;q=walk#reports"', page)  # the next page has the same size
+        self.assertIn('href="/reports/?size=25"', page)  # "Clear filters" keeps the size
+        link = re.search(r'<td class="mono"><a href="([^"]+)"', page)[1].replace("&amp;", "&")
+        self.assertIn('href="/reports/?size=25&amp;q=walk"', self.client.get(link).get_data(as_text=True))
+        for query in ("", "&size=100", "&size=99999", "&size=0", "&size=-5", "&size=x"):  # only the sizes in the list work
+            with self.subTest(query):
+                page, rows = show(query)
+                self.assertEqual(rows, 30)
+                self.assertIn("<option selected>100</option>", page)
+
+    def test_lists_can_update_without_a_new_page(self):
+        """static/app.js replaces these parts. Each list must have them, also when no row matches."""
+        self.sign_in()
+        self.file_report()
+        self.sign_in_admin()
+        for path in ("/reports/", "/participants", "/users", "/audit-log"):
+            for query in ("", "?q=zzz"):
+                page = self.client.get(path + query).get_data(as_text=True)
+                for part in ("filter-links", "results"):
+                    self.assertEqual(page.count(f'id="{part}" data-live'), 1, (path, query, part))
 
     def sign_in_admin_on(self, client):
         self.sign_in("boss@example.org", "admin-password-1", client)

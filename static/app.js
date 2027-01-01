@@ -11,8 +11,10 @@ if (window.matchMedia("(max-width: 639px)").matches) {
 // Ask before an action that changes an account or deletes data. The text comes from data-confirm, and {choice} is the selected option.
 // This is not window.confirm, because a browser can block that. Then nothing happens and the user does not know why.
 const confirmBox = document.getElementById("confirm");
-for (const confirmForm of document.querySelectorAll("form[data-confirm]")) {
-  confirmForm.addEventListener("submit", (event) => {
+// The listener is on the document, so it also works for rows that a filter adds later.
+document.addEventListener("submit", (event) => {
+  const confirmForm = event.target;
+  if (confirmForm.matches("form[data-confirm]")) {
     event.preventDefault();
     const choice = confirmForm.querySelector("select")?.selectedOptions[0].text;
     document.getElementById("confirm-text").textContent = confirmForm.dataset.confirm.replace("{choice}", () => choice);
@@ -20,6 +22,103 @@ for (const confirmForm of document.querySelectorAll("form[data-confirm]")) {
     confirmBox.returnValue = "";
     confirmBox.onclose = () => { if (confirmBox.returnValue === "yes") confirmForm.submit(); };
     confirmBox.showModal();
+  }
+});
+
+// Update a long list without a new page. The server finds the rows, so a search looks at all pages of the list.
+// This gets the same page that the browser would open, and replaces only the parts with data-live.
+const filterForm = document.querySelector(".filter-form");
+if (filterForm && !document.getElementById("error-summary")) { // after an error, the button opens a new page
+  const status = document.createElement("p"); // screen readers read this after each update
+  status.setAttribute("role", "status");
+  status.className = "visually-hidden";
+  filterForm.after(status);
+  let shown = location.pathname + location.search;
+  let request;
+  let timer;
+  let typing = false; // one search makes one step in the browser history, not one for each letter
+
+  // Return true after the update.
+  async function update(address, { history: step = "pushState", copyFilters = false } = {}) {
+    clearTimeout(timer);
+    request?.abort(); // an older reply must not replace a newer one
+    request = new AbortController();
+    const { signal } = request;
+    const results = document.getElementById("results");
+    results.setAttribute("aria-busy", "true");
+    let fresh;
+    try {
+      const reply = await fetch(address, { signal });
+      if (reply.redirected || !reply.ok) { location.assign(address); return false; } // for example, the user is signed out
+      fresh = new DOMParser().parseFromString(await reply.text(), "text/html");
+    } catch {
+      if (signal.aborted) return false;
+      results.removeAttribute("aria-busy");
+      status.className = "alert alert-error";
+      status.textContent = `⚠ The list did not update. Check your connection. Then select “${filterForm.querySelector("[type=submit]").textContent.trim()}”.`;
+      return false;
+    }
+    const parts = [...document.querySelectorAll("[data-live]")].map((old) => [old, fresh.getElementById(old.id)]);
+    if (fresh.getElementById("error-summary") || parts.some(([, part]) => !part)) { location.assign(address); return false; }
+    for (const [old, part] of parts) old.replaceWith(part);
+    if (copyFilters) {
+      for (const field of filterForm.elements) {
+        const source = field.id && fresh.getElementById(field.id);
+        if (source) field.value = source.value;
+      }
+    }
+    if (step) history[step](null, "", address);
+    shown = location.pathname + location.search;
+    status.className = "visually-hidden";
+    status.textContent = document.querySelector("#results caption, #results p")?.textContent.replace(/\s+/g, " ").trim() ?? "";
+    return true;
+  }
+
+  function filterAddress() {
+    const filled = [...new FormData(filterForm)].filter(([, value]) => value.trim());
+    return `${location.pathname}?${new URLSearchParams(filled)}`;
+  }
+
+  filterForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const address = filterAddress();
+    update(address, { history: address === shown ? null : "pushState" });
+    typing = false;
+  });
+  filterForm.addEventListener("input", (event) => {
+    if (event.target.type !== "search") return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      update(filterAddress(), { history: typing ? "replaceState" : "pushState" });
+      typing = true;
+    }, 300);
+  });
+  filterForm.addEventListener("change", (event) => {
+    if (event.target.type === "search") return;
+    update(filterAddress());
+    typing = false;
+  });
+
+  // The links that open the same list: sort, clear, and the other pages.
+  document.querySelector("main").addEventListener("click", async (event) => {
+    const link = event.target.closest("[data-live] a");
+    if (!link || link.pathname !== location.pathname) return;
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // opens a new tab
+    event.preventDefault();
+    typing = false;
+    if (!await update(link.pathname + link.search, { copyFilters: true })) return;
+    // The link is gone. Move focus to the new copy of it, to the table, or to the first filter.
+    if (link.id) document.getElementById(link.id)?.focus({ preventScroll: true });
+    else if (link.hash) {
+      const table = document.getElementById(link.hash.slice(1));
+      table?.scrollIntoView();
+      table?.focus({ preventScroll: true });
+    } else filterForm.querySelector("input:not([type=hidden])").focus();
+  });
+
+  window.addEventListener("popstate", () => { // the browser's Back and Forward buttons
+    typing = false;
+    if (location.pathname + location.search !== shown) update(location.href, { history: null, copyFilters: true });
   });
 }
 

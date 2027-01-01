@@ -45,9 +45,12 @@
     </div>
     <div class="filter-actions">
       <button class="secondary" type="submit">Show users</button>
-      {% if chosen %}<a class="button link-button" href="{{ url_for('admin.users') }}">Clear filters</a>{% endif %}
+      <div class="filter-links" id="filter-links" data-live>
+        {% if chosen %}<a class="button link-button" href="{{ url_for('admin.users') }}">Clear filters</a>{% endif %}
+      </div>
     </div>
   </form>
+  <div id="results" data-live>
 
   {% if users %}
   <div class="table-box" tabindex="0">
@@ -106,6 +109,7 @@
   {% else %}
   <p role="status">No users match. Change the filters or select “Clear filters”.</p>
   {% endif %}
+  </div>
 
   <h2 class="section-gap">Add a user</h2>
   {{ f.error_summary(errors, labels) }}

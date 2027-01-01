@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "macros.html" as f %}
 {% block title %}Participants{% endblock %}
 {% macro miles(row) %}{{ "{:,.1f}".format(row.miles) if row and row.with_miles else "—" }}{% endmacro %}
 {% block body %}
@@ -25,9 +26,12 @@
             {% endfor %}
           </select>
         </div>
+        {{ f.page_size(page_sizes, page_size) }}
         <div class="filter-actions">
           <button type="submit" class="primary">Show participants</button>
-          {% if q %}<a class="button link-button" href="{{ url_for('admin.participants', year=year) }}">Clear search</a>{% endif %}
+          <div class="filter-links" id="filter-links" data-live>
+            {% if q %}<a class="button link-button" href="{{ url_for('admin.participants', year=year, size=size) }}">Clear search</a>{% endif %}
+          </div>
         </div>
       </form>
       <p class="help">
@@ -37,6 +41,7 @@
         Each participant gets the miles or the recognition distance of the activity.
         Each spelling of a name has its own row. To correct a name or miles, select “Correct”.
       </p>
+      <div id="results" data-live>
       {% if people %}
         <div class="table-box" id="people" tabindex="0">
           <table>
@@ -62,7 +67,7 @@
                   <td class="number">{{ miles(person.year) }}</td>
                   <td class="number">{{ person.lifetime.activities }}</td>
                   <td class="number">{{ miles(person.lifetime) }}</td>
-                  <td><a href="{{ url_for('admin.correct_name', name=person.name, year=year, q=q or None, page=page if page > 1 else none) }}">Correct<span class="visually-hidden"> {{ person.name }}</span></a></td>
+                  <td><a href="{{ url_for('admin.correct_name', name=person.name, year=year, q=q or None, page=page if page > 1 else none, size=size) }}">Correct<span class="visually-hidden"> {{ person.name }}</span></a></td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -70,13 +75,14 @@
         </div>
         {% if last_page > 1 %}
           <nav class="choices section-gap" aria-label="Pages of the participants">
-            {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.participants', year=year, q=q or None, page=page - 1, _anchor='people') }}">Previous page</a>{% endif %}
-            {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.participants', year=year, q=q or None, page=page + 1, _anchor='people') }}">Next page</a>{% endif %}
+            {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.participants', year=year, q=q or None, page=page - 1, size=size, _anchor='people') }}">Previous page</a>{% endif %}
+            {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.participants', year=year, q=q or None, page=page + 1, size=size, _anchor='people') }}">Next page</a>{% endif %}
           </nav>
         {% endif %}
       {% else %}
         <p role="status">No participants match. Change the name or select “Clear search”.</p>
       {% endif %}
+      </div>
     {% endif %}
   </main>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% import "macros.html" as f %}
 {% block title %}Correct a participant name{% endblock %}
 {% block content %}
-  <p><a href="{{ url_for('admin.participants', year=year or None, q=q or None, page=page) }}">Back to participants</a></p>
+  <p><a href="{{ url_for('admin.participants', year=year or None, q=q or None, page=page, size=size) }}">Back to participants</a></p>
   <h1>Correct a participant</h1>
   {{ f.error_summary(errors, labels) }}
   <form method="post" novalidate>
@@ -11,6 +11,7 @@
     <input type="hidden" name="year" value="{{ year }}">
     <input type="hidden" name="q" value="{{ q }}">
     {% if page %}<input type="hidden" name="page" value="{{ page }}">{% endif %}
+    {% if size %}<input type="hidden" name="size" value="{{ size }}">{% endif %}
     {% call f.section("sec-name", name) %}
       {{ f.text("new_name", labels.new_name, data, errors,
             help="Enter the first name first. If this name is in the list of participants, the app combines the two rows.") }}

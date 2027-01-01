@@ -361,6 +361,13 @@ button,
     flex-wrap: wrap;
     gap: 12px;
 }
+.filter-links {
+    display: contents; /* the links stay in the row of the button */
+}
+[data-live][aria-busy="true"] {
+    opacity: 0.6;
+    transition: opacity 0.1s 0.3s; /* a fast reply does not flash */
+}
 .table-box {
     position: relative; /* keeps .visually-hidden text inside the box */
     overflow: auto;

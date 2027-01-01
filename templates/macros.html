@@ -166,3 +166,15 @@
     </p>
   {% endif %}
 {% endmacro %}
+
+{# The number of rows on each page of a long list. #}
+{% macro page_size(sizes, selected) %}
+  <div class="field">
+    <label for="filter-size">Rows on each page</label>
+    <select id="filter-size" name="size">
+      {% for size in sizes %}
+        <option {% if size == selected %}selected{% endif %}>{{ size }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{% endmacro %}

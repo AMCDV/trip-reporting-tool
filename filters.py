@@ -11,7 +11,8 @@ WAIVERS = ("Sent", "Not sent", "No waiver")
 
 SORTS = ("latest", "earliest")  # by start date. With no sort, the last submitted report is first.
 
-PAGE_SIZE = 100  # a page with all reports is slow to send and to show
+PAGE_SIZES = (25, 50, 100, 250)  # a page with all reports is slow to send and to show
+PAGE_SIZE = 100
 
 SEARCHED = ("title", "activity_id", "leader_name", "co_leaders", "participant_names", "region_other", "report")
 
@@ -25,6 +26,12 @@ def read(args):
 def read_sort(args):
     """Return the sort order in the web address, or None."""
     return args.get("sort") if args.get("sort") in SORTS else None
+
+
+def read_size(args):
+    """Return the number of rows on each page from the web address, or None for the usual number."""
+    size = args.get("size", type=int)
+    return size if size in PAGE_SIZES and size != PAGE_SIZE else None
 
 
 def sort(reports, order):

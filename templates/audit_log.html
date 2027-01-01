@@ -38,11 +38,15 @@
       </div>
       {{ f.date("from", "From date", chosen, errors, help="Use MM/DD/YYYY.") }}
       {{ f.date("to", "To date", chosen, errors, help="Use MM/DD/YYYY.", after="from") }}
+      {{ f.page_size(page_sizes, page_size) }}
       <div class="filter-actions">
         <button type="submit" class="primary">Show events</button>
-        {% if chosen %}<a class="button link-button" href="{{ url_for('admin.audit_log') }}">Clear filters</a>{% endif %}
+        <div class="filter-links" id="filter-links" data-live>
+          {% if chosen %}<a class="button link-button" href="{{ url_for('admin.audit_log', size=size) }}">Clear filters</a>{% endif %}
+        </div>
       </div>
     </form>
+    <div id="results" data-live>
     {% if events %}
       <div class="table-box" id="events" tabindex="0">
         <table class="audit">
@@ -117,8 +121,8 @@
       </div>
       {% if last_page > 1 %}
         <nav class="choices section-gap" aria-label="Pages of the audit log">
-          {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.audit_log', page=page - 1, _anchor='events', **chosen) }}">Newer events</a>{% endif %}
-          {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.audit_log', page=page + 1, _anchor='events', **chosen) }}">Older events</a>{% endif %}
+          {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.audit_log', page=page - 1, size=size, _anchor='events', **chosen) }}">Newer events</a>{% endif %}
+          {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.audit_log', page=page + 1, size=size, _anchor='events', **chosen) }}">Older events</a>{% endif %}
         </nav>
       {% endif %}
     {% elif total %}
@@ -126,5 +130,6 @@
     {% else %}
       <p>There are no events.</p>
     {% endif %}
+    </div>
   </main>
 {% endblock %}
