@@ -11,6 +11,7 @@ db.py       the database. The table layout is in migrations/
 
 import os
 import sqlite3
+import sys
 import tomllib
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -27,6 +28,8 @@ import db
 import report
 import waiver
 
+# Year, month, and the number of the release in that month. See "Make a release" in README.md.
+VERSION = "2027.01.1"
 HERE = Path(__file__).parent
 ROSTER_EMAIL = "activityreport@amcdv.org"
 
@@ -76,6 +79,8 @@ def has_placeholders(options):
 def create_app(test_settings=None):
     if not test_settings:  # tests must not read the real .env file
         load_dotenv(HERE / ".env")
+        # Not app.logger: it hides messages below "warning" on a real server.
+        print(f"AMC-DV activity report, version {VERSION}", file=sys.stderr, flush=True)
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
@@ -123,6 +128,7 @@ def create_app(test_settings=None):
             "is_coordinator": bool(g.get("user") and auth.is_coordinator(g.user)),
             "roster_email": app.config["ROSTER_EMAIL"],
             "waiver_email": app.config["WAIVER_EMAIL"],
+            "version": VERSION,
         }
 
     @app.template_filter("local_time")

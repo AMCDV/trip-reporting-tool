@@ -21,7 +21,7 @@ import auth
 import db
 import fields
 import stats
-from app import create_app, has_placeholders, inactive_days
+from app import VERSION, create_app, has_placeholders, inactive_days
 
 logging.getLogger("app").setLevel(logging.CRITICAL)  # hide the expected warnings and email errors in test output
 
@@ -1440,6 +1440,24 @@ class SetupTests(AppTestCase):
     def test_secret_key_is_required(self):
         with self.assertRaises(RuntimeError):
             create_app({"SECRET_KEY": "", "DATABASE": self.app.config["DATABASE"]})
+
+    def test_old_app_does_not_open_a_newer_database(self):
+        path = self.app.config["DATABASE"]
+        with db.closing(sqlite3.connect(path)) as connection:
+            connection.execute("PRAGMA user_version = 999")
+        before = Path(path).read_bytes()
+        with self.assertRaisesRegex(RuntimeError, "The database is newer than the app"):
+            create_app({"TESTING": True, "SECRET_KEY": "test", "DATABASE": path})
+        self.assertEqual(Path(path).read_bytes(), before)
+
+    def test_changelog_starts_with_the_app_version(self):
+        self.assertRegex(VERSION, r"^20\d\d\.(0[1-9]|1[0-2])\.[1-9]\d*$")
+        text = (Path(__file__).parents[1] / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^## (\d\S+)", text, re.MULTILINE)[0], VERSION)
+
+    def test_users_page_shows_the_version(self):
+        self.sign_in_admin()
+        self.assertIn(VERSION, self.client.get("/users").text)
 
 
 class WaiverMigrationTests(unittest.TestCase):

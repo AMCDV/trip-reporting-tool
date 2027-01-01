@@ -68,11 +68,18 @@ def init():
 
     The database remembers the last number it ran (SQLite "user_version").
     To change the database, add a new file such as 002_name.sql. Never edit an old file.
+    Raise RuntimeError if a newer version of the app changed the database. Old code could damage the data.
     """
     with closing(_connect()) as connection:
         done = connection.execute("PRAGMA user_version").fetchone()[0]
-        for path in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
-            number = int(path.name[:3])
+        files = {int(path.name[:3]): path for path in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql"))}
+        newest = max(files)
+        if done > newest:
+            raise RuntimeError(
+                f"The database is newer than the app. The database has migration {done}. The app has {newest}. "
+                'Install the newer version, or restore an older backup. See "Go back to an old version" in README.md.'
+            )
+        for number, path in files.items():
             if number > done:
                 connection.executescript(path.read_text())
                 connection.execute(f"PRAGMA user_version = {number}")

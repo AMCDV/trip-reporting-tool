@@ -263,11 +263,63 @@ You need Docker or Podman, with Compose. You do not need Python.
 
 The table layout is in the numbered files in `migrations/`. The app runs each new file at startup.
 
-1. Add a file with the next number, for example `migrations/008_name.sql`.
+1. Add a file with the next number, for example `migrations/009_name.sql`.
 2. Write the SQL change in it.
 3. Restart the app.
 
 Never edit a file that ran on a real database. Make a backup before you restart the app.
+Write the change in `CHANGELOG.md`, under "Before you update".
+
+## Versions
+
+A version is the year, the month, and the number of the release in that month. For example, `2027.01.2` is the second release of January 2027.
+The version is `VERSION` in `app.py`. Admins see it at the bottom of the "Users" page. The app also prints it when it starts.
+Give the version when you report a problem. `CHANGELOG.md` lists the changes in each version.
+
+The database has its own number: the last file in `migrations/` that ran. You do not set it.
+
+### Make a release
+
+1. Merge the changes into `main`.
+2. Set `VERSION` in `app.py`.
+3. In `CHANGELOG.md`, add the version at the top with the date, for example `## 2027.01.2 (January 20, 2027)`. List the changes.
+4. If the update needs a new setting, changes the database, or changes the CSV columns, add "Before you update".
+5. Run `make test` and `make lint`.
+6. Commit the two files.
+7. Make the tag and push it:
+
+       git tag -a v2027.01.2 -m "Version 2027.01.2"
+       git push origin main v2027.01.2
+
+Never move or reuse a tag. If a release has an error, make a new release.
+
+### Update the server
+
+Run tags on the server, not `main`. Commit changes to `options.toml` before the release, not on the server.
+
+1. Read "Before you update" in `CHANGELOG.md` for each version after yours.
+2. Make a backup and copy it to a different computer (see "Back up the reports").
+3. Get the version: `git fetch --tags`, then `git checkout v2027.01.2`.
+4. In a container, run `docker compose up -d --build`. Without a container, install the packages again and restart the app.
+5. Check the version on the "Users" page.
+
+### Go back to an old version
+
+If the new version did not change the database, check out the old tag and do step 4 of "Update the server".
+
+If it changed the database, the old version does not start. It shows "The database is newer than the app".
+You must also restore the backup from before the update. **This deletes all reports and changes since that backup.**
+Make a backup of the new database first, so that you can find them later.
+
+1. Stop the app.
+2. Check out the old tag.
+3. Restore the old backup (see "Back up the reports").
+4. Start the app. In a container, use `docker compose up -d --build`.
+
+In a container, use these commands for steps 1 and 3. Use the name of your backup file:
+
+    docker compose stop app
+    docker compose run --rm app cp backups/reports-2027-01-20-090000.db data/reports.db
 
 ## What each file does
 
@@ -290,6 +342,7 @@ Never edit a file that ran on a real database. Make a backup before you restart 
 | `tests/` | Automatic checks |
 | `Makefile` | Short commands |
 | `Dockerfile`, `compose.yaml` | Run the app in a container |
+| `CHANGELOG.md` | The changes in each version |
 
 ## Add a question
 
