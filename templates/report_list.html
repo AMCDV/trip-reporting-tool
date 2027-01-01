@@ -6,11 +6,12 @@
     <h1>Submitted reports</h1>
     {% if total %}
       <form class="filter-form" method="get" role="search">
+        {% if order %}<input type="hidden" name="sort" value="{{ order }}">{% endif %}
         <div class="field filter-search">
           <label for="filter-q">Search</label>
           <input id="filter-q" name="q" type="search" value="{{ active.get('q', '') }}" autocomplete="off"
                  aria-describedby="filter-q-help">
-          <p class="help" id="filter-q-help">Enter words from the record ID, activity ID, title, names, or report text.</p>
+          <p class="help" id="filter-q-help">Enter a record ID, activity ID, title, name, or words from the report.</p>
         </div>
         {% for name, label, prompt in [("year", "Year of start date", "All years"),
                                        ("committee", "Committee", "All committees"),
@@ -31,9 +32,9 @@
         {% endfor %}
         <div class="filter-actions">
           <button type="submit" class="primary">Show reports</button>
-          {% if active %}<a class="button link-button" href="{{ url_for('admin.report_list') }}">Clear filters</a>{% endif %}
+          {% if active %}<a class="button link-button" href="{{ url_for('admin.report_list', sort=order) }}">Clear filters</a>{% endif %}
           {% if reports %}
-            <a class="button secondary" href="{{ url_for('admin.export_csv', **active) }}">
+            <a class="button secondary" href="{{ url_for('admin.export_csv', sort=order, **active) }}">
               {%- if active %}Download these reports as CSV{% else %}Download all reports as CSV{% endif -%}
             </a>
           {% endif %}
@@ -41,15 +42,21 @@
       </form>
     {% endif %}
     {% if reports %}
-      <div class="table-box" tabindex="0">
+      <div class="table-box" id="reports" tabindex="0">
         <table>
           <caption>
-            {% if active %}{{ "{:,}".format(reports | length) }} of {% endif %}{{ "{:,}".format(total) }} submitted reports, newest first
+            {% if active %}{{ "{:,}".format(reports | length) }} of {% endif %}{{ "{:,}".format(total) }} submitted reports, {{ {'latest': 'latest start date first', 'earliest': 'earliest start date first'}.get(order, 'newest first') }}
           </caption>
           <thead>
             <tr>
               <th>Record</th>
-              <th>Start date</th>
+              {% set next_order = "earliest" if order == "latest" else "latest" %}
+              <th class="sortable" {% if order %}aria-sort="{{ 'descending' if order == 'latest' else 'ascending' }}"{% endif %}>
+                <a href="{{ url_for('admin.report_list', _anchor='reports', sort=next_order, **active) }}">
+                  Start date <span aria-hidden="true">{{ {"latest": "▼", "earliest": "▲"}.get(order, "↕") }}</span>
+                  <span class="visually-hidden">Show the {{ next_order }} first</span>
+                </a>
+              </th>
               <th>Activity</th>
               <th>Leader</th>
               <th>Committee</th>
@@ -63,7 +70,7 @@
               {% set d = report.data %}
               {% set name = d.get("leader_name", "").split() %}
               <tr>
-                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id, **active) }}">{{ report.record_id }}</a></td>
+                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id, sort=order, **active) }}">{{ report.record_id }}</a></td>
                 <td>{{ d.get('start_date', '—') }}</td>
                 <td>{{ d.get('title', '—') }}</td>
                 <td>{% if name | length > 1 %}{{ name[0][0] }}. {{ name[-1] }}{% else %}{{ d.get('leader_name', '—') }}{% endif %}</td>

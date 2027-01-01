@@ -286,7 +286,7 @@ class ReportTests(AppTestCase):
         page = self.client.post("/trip-report/details", data=DETAILS | {"distance": ""}).get_data(as_text=True)
         self.assertIn("Enter the distance in miles.", page)
         page = self.client.post("/trip-report/details", data=DETAILS | {"distance_type": ""}).get_data(as_text=True)
-        self.assertIn("Select how you want to give the distance.", page)
+        self.assertIn("Select how you want to enter the distance.", page)
 
     def test_save_draft_stays_on_the_page_without_errors(self):
         self.client.post("/trip-report", data=LEADER)
@@ -565,6 +565,36 @@ class AdminTests(AppTestCase):
         report = self.client.get("/report/2?q=fox&year=2025").get_data(as_text=True)
         self.assertIn('href="/reports/?q=fox&amp;year=2025"', report)
         self.assertIn("Back to all reports", self.client.get("/report/2").get_data(as_text=True))
+
+    def test_sort_by_start_date(self):
+        with self.app.app_context():
+            # The text order of these dates is different from their real order.
+            for title, date in (("May", "05/01/2026"), ("No date", ""), ("Dec", "12/30/2025"), ("Jan", "01/02/2027"),
+                                ("May again", "05/01/2026")):
+                data = {"title": title, "start_date": date, "canceled": "No"}
+                db.submit(db.create_draft(self.pat_id, data), data)
+        self.sign_in_admin()
+        for query, expected in (
+            ("", ["May again", "Jan", "Dec", "No date", "May"]),
+            ("?sort=bad", ["May again", "Jan", "Dec", "No date", "May"]),
+            ("?sort=latest", ["Jan", "May again", "May", "Dec", "No date"]),
+            ("?sort=earliest", ["Dec", "May again", "May", "Jan", "No date"]),
+            ("?sort=earliest&q=may", ["May again", "May"]),
+        ):
+            with self.subTest(query):
+                page = self.client.get(f"/reports/{query}").get_data(as_text=True)
+                self.assertEqual(re.findall(r"<td>(May again|May|Jan|Dec|No date)</td>", page), expected)
+                csv_text = self.client.get(f"/reports.csv{query}").get_data(as_text=True)
+                self.assertEqual(re.findall(r",(May again|May|Jan|Dec|No date),", csv_text), expected)
+        page = self.client.get("/reports/?q=may&sort=latest").get_data(as_text=True)
+        self.assertIn('aria-sort="descending"', page)
+        self.assertIn('href="/reports/?sort=earliest&amp;q=may#reports"', page)  # the heading changes the direction
+        self.assertIn('<input type="hidden" name="sort" value="latest">', page)  # the filters keep the sort
+        self.assertIn('/reports.csv?sort=latest&amp;q=may"', page)
+        self.assertIn('/report/1?sort=latest&amp;q=may"', page)
+        report = self.client.get("/report/1?q=may&sort=latest").get_data(as_text=True)
+        self.assertIn('href="/reports/?sort=latest&amp;q=may"', report)
+        self.assertNotIn("aria-sort", self.client.get("/reports/").get_data(as_text=True))
 
     def sign_in_admin_on(self, client):
         self.sign_in("boss@example.org", "admin-password-1", client)
@@ -978,7 +1008,7 @@ class CoordinatorTests(AppTestCase):
         """A new page in admin.py must not open for coordinators by accident."""
         only_admins = {rule.endpoint for rule in self.app.url_map.iter_rules() if rule.endpoint.startswith("admin.")}
         self.assertEqual(only_admins - admin.COORDINATOR_PAGES,
-                         {"admin.users", "admin.set_role", "admin.set_active", "admin.reset_password"})
+                         {"admin.users", "admin.set_role", "admin.set_active", "admin.reset_password", "admin.audit_log"})
 
     def test_admin_changes_a_role(self):
         self.sign_in_admin()
@@ -1040,7 +1070,7 @@ class WaiverTests(AppTestCase):
     def test_failure_is_recorded_and_resend_works(self):
         self.server.send_message.side_effect = smtplib.SMTPServerDisconnected("gone")
         page = self.upload().get_data(as_text=True)
-        self.assertIn("The upload is saved, but the email was not sent.", page)
+        self.assertIn("The app saved the files but did not send the email.", page)
         waiver = self.waivers()[0]
         self.assertIsNone(waiver["sent_at"])
         self.assertTrue(waiver["error"])
@@ -1074,8 +1104,8 @@ class WaiverTests(AppTestCase):
         self.assertEqual(len(self.waivers()), 1)
 
     def test_wrong_files_are_refused(self):
-        self.assertIn("Choose only PDF, JPG, or PNG files.", self.upload(b"MZ program").get_data(as_text=True))
-        self.assertIn("Choose one or more files.", self.upload(b"", "").get_data(as_text=True))
+        self.assertIn("Select only PDF, JPG, or PNG files.", self.upload(b"MZ program").get_data(as_text=True))
+        self.assertIn("Select one or more files.", self.upload(b"", "").get_data(as_text=True))
         self.assertEqual(self.upload(self.PDF + b"x" * 11_000_000).status_code, 413)
         self.assertEqual(self.waivers(), [])
 
@@ -1112,7 +1142,7 @@ class WaiverTests(AppTestCase):
     def test_size_limit_is_for_all_files_together(self):
         half = self.PDF.ljust(5 * 1024 * 1024 + 1, b"x")
         page = self.upload_many(("one.pdf", half), ("two.pdf", half)).get_data(as_text=True)
-        self.assertIn("a total of 10 MB or less", page)
+        self.assertIn("a total size of 10 MB or less", page)
         self.assertEqual(self.waivers(), [])
 
     def test_file_name_is_made_safe(self):
@@ -1122,7 +1152,7 @@ class WaiverTests(AppTestCase):
     def test_number_of_files_has_a_limit(self):
         for _ in range(10):
             self.upload()
-        self.assertIn("Choose fewer files.", self.upload().get_data(as_text=True))
+        self.assertIn("Select fewer files.", self.upload().get_data(as_text=True))
         self.assertEqual(len(self.waivers()), 10)
 
     def test_only_the_leader_and_admins_have_access(self):
@@ -1143,20 +1173,39 @@ class WaiverTests(AppTestCase):
         self.upload_many(("one.pdf", self.PDF), ("two.pdf", self.PDF))
         self.upload(name="keep.pdf")
         path = f"/waivers/{self.waivers()[0]['id']}/delete"
-        self.assertEqual(self.client.get(path).status_code, 405)
-        page = self.client.post(path, data={"page": "my"}, follow_redirects=True).get_data(as_text=True)
+        page = self.client.post(path, data={"page": "my", "reason": "Wrong file"}, follow_redirects=True).get_data(as_text=True)
         self.assertIn("2 files deleted.", page)
         self.assertEqual([waiver["file_names"] for waiver in self.waivers()], [["keep.pdf"]])
         with self.app.app_context():
             rows, _, _ = db._run("SELECT file_name FROM waiver_files")
         self.assertEqual([row["file_name"] for row in rows], ["keep.pdf"])
-        self.assertEqual(self.client.post(path).status_code, 404)  # a second click
+        self.assertEqual(self.client.post(path, data={"reason": "Wrong file"}).status_code, 404)  # a second click
         self.assertEqual(self.server.send_message.call_count, 2)  # a delete sends no email
+
+    def test_delete_needs_a_reason(self):
+        self.upload(name="<one>.pdf")
+        path = f"/waivers/{self.waivers()[0]['id']}/delete"
+        self.assertIn(f'href="{path}?page=my"', self.client.get(f"/my-reports/{self.report_id}").get_data(as_text=True))
+        page = self.client.get(f"{path}?page=my").get_data(as_text=True)
+        self.assertIn("Delete &lt;one&gt;.pdf?", page)
+        self.assertIn("This does not delete the email that the app sent.", page)
+        self.assertIn(f'href="/my-reports/{self.report_id}#sec-waiver"', page)
+        self.assertNotIn("error-summary", page)
+        for reason, message in (("", "Enter the reason."), (" \n ", "Enter the reason."), ("x" * 201, "Use 200 characters or fewer.")):
+            with self.subTest(reason[:5]):
+                page = self.client.post(path, data={"page": "my", "reason": reason}).get_data(as_text=True)
+                self.assertIn(message, page)
+                self.assertIn('name="page" value="my"', page)
+        self.assertIn("x" * 201, page)  # the typed text stays
+        self.assertEqual(len(self.waivers()), 1)
+        self.assertEqual(self.client.post(path, data={"page": "my", "reason": "Wrong file"}).location,
+                         f"/my-reports/{self.report_id}#sec-waiver")
+        self.assertEqual(self.waivers(), [])
 
     def test_delete_makes_room_for_more_files(self):
         for _ in range(10):
             self.upload()
-        self.client.post(f"/waivers/{self.waivers()[0]['id']}/delete")
+        self.client.post(f"/waivers/{self.waivers()[0]['id']}/delete", data={"reason": "Wrong file"})
         self.assertIn("1 file sent", self.upload().get_data(as_text=True))
 
     def test_only_the_leader_and_admins_can_delete(self):
@@ -1168,13 +1217,14 @@ class WaiverTests(AppTestCase):
         self.sign_in("sam@example.org", "leader-password-2", sam)
         self.sign_in("dana@example.org", "coordinator-password-1", dana)
         self.sign_in("boss@example.org", "admin-password-1", boss)
-        self.assertEqual(sam.post(path).status_code, 404)
-        self.assertEqual(dana.post(path).status_code, 404)
+        for person in (sam, dana):
+            self.assertEqual(person.get(path).status_code, 404)
+            self.assertEqual(person.post(path, data={"reason": "Wrong file"}).status_code, 404)
         self.assertIn("/sign-in", visitor.post(path).location)
         self.assertEqual(len(self.waivers()), 1)
         self.assertNotIn(path, dana.get(f"/report/{self.report_id}").get_data(as_text=True))
         self.assertIn(path, boss.get(f"/report/{self.report_id}").get_data(as_text=True))
-        boss.post(path, data={"page": "admin"})
+        boss.post(path, data={"page": "admin", "reason": "Wrong file"})
         self.assertEqual(self.waivers(), [])
 
     def test_canceled_reports_and_drafts_take_no_waiver(self):
@@ -1346,7 +1396,7 @@ class EndDateTests(AppTestCase):
     def test_end_date_errors(self):
         self.sign_in()
         for end, message in (
-            ("11/13/2026", "Enter an end date that is not before the start date."),
+            ("11/13/2026", "Enter a date on or after the start date."),
             ("11/16/2027", "Check the year of each date."),
             ("Sunday", "Enter the date as MM/DD/YYYY."),
         ):
@@ -1365,7 +1415,7 @@ class EndDateTests(AppTestCase):
         self.assertEqual((data["end_date"], data["duration_days"]), ("11/16/2026", "3"))
         form = LEADER | DETAILS | {"end_date": "11/16/2026"}
         page = self.client.post("/my-reports/1/edit", data=form | {"start_date": "11/17/2026"}).get_data(as_text=True)
-        self.assertIn("not before the start date", page)
+        self.assertIn("on or after the start date", page)
         self.client.post("/my-reports/1/edit", data=form | {"start_date": "11/15/2026"})
         self.assertEqual(self.reports()[0]["data"]["duration_days"], "2")
 
@@ -1443,6 +1493,184 @@ class ActivityIdTests(AppTestCase):
         self.assertIn("Enter the activity ID.", page)
 
 
+class AuditLogTests(AppTestCase):
+    """Admins see who changed what. Each event is saved together with its change."""
+
+    def setUp(self):
+        super().setUp()
+        with self.app.app_context():
+            db._run("DELETE FROM audit_log")  # the accounts that setUp makes
+        self.app.config["SMTP_HOST"] = ""
+        self.sign_in_admin()
+
+    def events(self):
+        with self.app.app_context():
+            return db.audit_events()
+
+    def page(self, query=""):
+        return self.client.get(f"/audit-log{query}").get_data(as_text=True)
+
+    def add_report(self, **answers):
+        data = {name: value for name, value in (LEADER | DETAILS).items() if name not in ("step", "action")} | answers
+        with self.app.app_context():
+            report_id = db.create_draft(self.pat_id, data)
+            db.submit(report_id, data)
+        return report_id
+
+    def test_only_admins_see_the_page(self):
+        with self.app.app_context():
+            db.create_user("dana@example.org", "Dana Data", "coordinator-password-1", "coordinator")
+        for email, password in (("pat@example.org", "leader-password-1"), ("dana@example.org", "coordinator-password-1")):
+            other = self.app.test_client()
+            self.sign_in(email, password, other)
+            self.assertEqual(other.get("/audit-log").status_code, 403)
+            self.assertNotIn("/audit-log", other.get("/my-reports").get_data(as_text=True))
+        self.assertIn("/sign-in", self.app.test_client().get("/audit-log").location)
+        self.assertIn('href="/audit-log"', self.client.get("/users").get_data(as_text=True))
+
+    def test_empty_log(self):
+        self.assertIn("There are no events.", self.page())
+
+    def test_account_changes(self):
+        self.client.post("/users", data={"name": "New Person", "email": "new@example.org", "role": "Leader"})
+        self.client.post(f"/users/{self.pat_id}/role", data={"role": "coordinator"})
+        self.client.post(f"/users/{self.pat_id}/role", data={"role": "coordinator"})  # no change, so no event
+        self.client.post(f"/users/{self.pat_id}/active", data={"active": "0"})
+        self.client.post(f"/users/{self.pat_id}/active", data={"active": "0"})
+        self.client.post(f"/users/{self.pat_id}/active", data={"active": "1"})
+        link = LINK_PATTERN.search(
+            self.client.post(f"/users/{self.pat_id}/reset-password").get_data(as_text=True))[1]
+        pat = self.app.test_client()
+        pat.post(link, data={"new_password": "brand-new-password", "new_password_again": "brand-new-password"})
+        events = self.events()
+        self.assertEqual([event["action"] for event in reversed(events)],
+                         ["user_added", "role_changed", "user_disabled", "user_enabled", "password_reset", "password_changed"])
+        self.assertEqual({event["user_name"] for event in events[1:]}, {"Boss Admin"})
+        self.assertEqual((events[0]["user_name"], events[0]["target_name"]), ("Pat Rivera", "Pat Rivera"))
+        page = self.page()
+        self.assertIn("From Leader to Data Coordinator", page)
+        self.assertIn("new@example.org", page)
+        with self.app.app_context():
+            saved = " ".join(str(tuple(row)) for row in db._run("SELECT * FROM audit_log")[0])
+            hashes = [row["password_hash"] for row in db._run("SELECT password_hash FROM users")[0]]
+        for secret in ("brand-new-password", link, *hashes):
+            self.assertNotIn(secret, saved)
+
+    def test_a_failed_change_adds_no_event(self):
+        self.client.post("/users", data={"name": "Pat Again", "email": "pat@example.org", "role": "Leader"})
+        self.client.post(f"/users/{self.admin_id}/role", data={"role": "leader"})
+        self.assertEqual(self.events(), [])
+
+    def test_a_failed_event_undoes_the_change(self):
+        with self.app.app_context():
+            full = mock.patch("db._log", side_effect=sqlite3.OperationalError("disk full"))
+            with full, self.assertRaises(sqlite3.OperationalError):
+                db.set_role(self.pat_id, "admin", by=self.admin_id)
+            self.assertEqual(db.get_user(self.pat_id)["role"], "leader")
+
+    def test_server_command(self):
+        result = self.app.test_cli_runner().invoke(
+            args=["create-admin", "--email", "cli@example.org", "--name", "Cli Admin", "--password", "cli-password-12"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("<td>Server command</td>", self.page("?person=server"))
+        self.assertIn("No events match.", self.page(f"?person={self.admin_id}"))
+
+    def test_deleted_waiver(self):
+        report_id = self.add_report()
+        self.client.post(f"/waivers/report/{report_id}", data={"waiver": [
+            (io.BytesIO(b"%PDF-1.7 a"), "signed.pdf"), (io.BytesIO(b"%PDF-1.7 b"), "<roster>.pdf")]})
+        with self.app.app_context():
+            waiver_id = db.list_waivers(report_id)[0]["id"]
+        self.client.post(f"/waivers/{waiver_id}/delete", data={"reason": ""})
+        self.assertEqual(self.events(), [])
+        for _ in range(2):
+            self.client.post(f"/waivers/{waiver_id}/delete", data={"reason": "The <wrong> activity"})
+        self.assertEqual(len(self.events()), 1)
+        page = self.page()
+        self.assertIn("signed.pdf, &lt;roster&gt;.pdf", page)
+        self.assertIn("Reason: The &lt;wrong&gt; activity", page)
+        self.assertIn("signed.pdf", self.page("?q=wrong+activity"))
+        self.assertIn("by Boss Admin", page)
+        self.assertIn("Not sent", page)
+        self.assertIn(f'href="/report/{report_id}"', page)
+
+    def test_csv_downloads(self):
+        self.add_report()
+        self.add_report(title="River walk")
+        with self.app.app_context():
+            db.create_user("dana@example.org", "Dana Data", "coordinator-password-1", "coordinator")
+            db._run("DELETE FROM audit_log")
+        dana, sam = self.app.test_client(), self.app.test_client()
+        self.sign_in("dana@example.org", "coordinator-password-1", dana)
+        self.sign_in("sam@example.org", "leader-password-2", sam)
+        self.client.get("/reports.csv")
+        dana.get("/reports.csv?q=<river>+walk&year=2026&sort=latest")
+        dana.get("/reports.csv?q=walk")
+        dana.head("/reports.csv")
+        self.assertEqual(sam.get("/reports.csv").status_code, 403)
+        events = self.events()
+        self.assertEqual([(event["user_name"], event["details"]["reports"], event["details"]["filters"]) for event in events],
+                         [("Dana Data", 1, {"q": "walk"}), ("Dana Data", 0, {"q": "<river> walk", "year": "2026"}),
+                          ("Boss Admin", 2, {})])
+        page = self.page("?event=csv_downloaded")
+        for text in ("2 reports", "No filters", "1 report\n", "Search: &lt;river&gt; walk", "Year: 2026"):
+            self.assertIn(text, page)
+
+    def test_report_edit_shows_old_and_new_answers(self):
+        report_id = self.add_report()
+        with self.app.app_context():
+            db.correct_reports(self.sam_id, lambda data: data | {"title": "River walk", fields.MILES: {"Lee Sam": "2.5"}})
+        page = self.page()
+        for text in ("<summary>Activity title, Participant miles</summary>", "<dd>Ridge hike</dd>", "<dd>River walk</dd>",
+                     "<dd>Lee Sam: 2.5</dd>", "<td>Sam Lee</td>", f'href="/report/{report_id}"'):
+            self.assertIn(text, page)
+
+    def test_search_and_filters(self):
+        report_id = self.add_report()
+        with self.app.app_context():
+            db.correct_reports(self.sam_id, lambda data: data | {"title": "River walk"}, report_id)
+            db.set_role(self.pat_id, "coordinator", by=self.admin_id)
+            # 02:00 UTC on June 2 is the evening of June 1 in New York.
+            db._run("UPDATE audit_log SET at = '2026-06-02T02:00:00+00:00'")
+            db._run("UPDATE report_edits SET edited_at = '2026-06-05T16:00:00+00:00'")
+        role, edit = "<td>Role changed</td>", "<td>Report edited</td>"
+        for query, expected in (
+            ("", {role, edit}),
+            ("?event=role_changed", {role}),
+            (f"?person={self.sam_id}", {edit}),
+            ("?q=RIDGE+river", {edit}),  # words from the old and the new title
+            ("?q=pat%40example.org", {role}),
+            ("?from=06/02/2026", {edit}),
+            ("?to=06/01/2026", {role}),
+            ("?from=06/01/2026&to=06/05/2026", {role, edit}),
+            ("?event=bad", set()),
+            ("?person=999", set()),
+            ("?q=nothing", set()),
+        ):
+            with self.subTest(query):
+                page = self.page(query)
+                self.assertEqual({text for text in (role, edit) if text in page}, expected)
+                self.assertEqual("No events match." in page, not expected)
+        page = self.page("?from=June")
+        self.assertIn("Enter the date as MM/DD/YYYY.", page)
+        self.assertIn('value="June"', page)
+        self.assertIn(role, page)  # a wrong date does not hide events
+        self.assertIn("Enter a date on or after the “From date”.", self.page("?from=06/05/2026&to=06/01/2026"))
+
+    def test_pages(self):
+        with self.app.app_context():
+            for n in range(205):
+                db._run("INSERT INTO audit_log (at, user_id, action, target_user_id) VALUES (?, ?, 'password_reset', ?)",
+                        (f"2026-06-01T00:{n // 60:02}:{n % 60:02}+00:00", self.admin_id, self.pat_id))
+        for query, rows, newer, older in (("", 100, False, True), ("?page=2", 100, True, True), ("?page=3", 5, True, False),
+                                          ("?page=99", 5, True, False), ("?page=-1", 100, False, True), ("?page=x", 100, False, True)):
+            with self.subTest(query):
+                page = self.page(query)
+                self.assertEqual(page.count("<td>Password reset</td>"), rows)
+                self.assertEqual(("Newer events" in page, "Older events" in page), (newer, older))
+        self.assertIn("?page=3&amp;q=pat#events", self.page("?q=pat&page=2"))
+
+
 class RecordNumberTests(AppTestCase):
     """The number in the record ID starts at 0001 each year."""
 
@@ -1482,6 +1710,7 @@ class RecordNumberTests(AppTestCase):
         with self.app.app_context():
             with db.closing(db._connect()) as connection:
                 connection.executescript("""
+                    DROP TABLE audit_log;  -- from migration 007
                     DROP TRIGGER reports_number_on_submit;
                     DROP TRIGGER reports_number_on_insert;
                     DROP INDEX reports_year_number;

@@ -7,7 +7,7 @@
     <span aria-hidden="true">✓</span> Report saved. Record <span class="mono">{{ report.record_id }}</span>
   </p>
   {% if data.canceled != "Yes" %}
-    <p>Your report is not complete until you upload the signed waiver. The app sends the files in one email to {{ waiver_email }}.</p>
+    <p>To complete your report, upload the signed waiver. The app emails the files to {{ waiver_email }}.</p>
     {{ w.section(report, waivers, "done", roster_email) }}
   {% endif %}
   <form method="post" action="{{ url_for('report.new') }}">

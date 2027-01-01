@@ -389,6 +389,22 @@ th {
     background: var(--amc-olive-900);
     color: var(--amc-bone-50);
 }
+/* A column heading that sorts the table. The focus ring is for an olive background (LAY-14). */
+.sortable {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.sortable a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: inherit;
+    white-space: nowrap;
+}
+.sortable a:focus-visible {
+    box-shadow: 0 0 0 2px var(--amc-olive-900), 0 0 0 5px var(--amc-gold-500);
+}
 .number {
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -658,6 +674,35 @@ tbody tr:hover {
 }
 .section-gap-bottom {
     margin-bottom: 24px;
+}
+
+/* Audit log */
+.audit td {
+    vertical-align: top;
+}
+.audit .time {
+    white-space: nowrap;
+}
+.audit summary {
+    min-height: var(--amc-control-height);
+    padding: 10px 0;
+    cursor: pointer;
+}
+.audit td:has(> details) {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.changes {
+    max-width: 640px;
+    margin: 0 0 12px;
+}
+.changes dt {
+    font-weight: 600;
+}
+.changes dd {
+    margin: 0 0 12px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 /* Waiver files */

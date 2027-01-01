@@ -255,7 +255,7 @@ def validate(step, data, options):
         need("title", "Enter the activity title.")
         need("activity_id", "Enter the activity ID.")
         if data.get("activity_id") and not ACTIVITY_ID.fullmatch(data["activity_id"]):
-            errors["activity_id"] = "Enter an ID such as act00021248, or paste the full web address of the activity."
+            errors["activity_id"] = "Enter an ID such as act00021248. You can also paste the web address of the activity."
         need("start_date", "Enter the start date.")
         if data.get("start_date") and not parse_date(data["start_date"]):
             errors["start_date"] = "Enter the date as MM/DD/YYYY."
@@ -264,7 +264,7 @@ def validate(step, data, options):
             if not last:
                 errors["end_date"] = "Enter the date as MM/DD/YYYY."
             elif first and last < first:
-                errors["end_date"] = "Enter an end date that is not before the start date."
+                errors["end_date"] = "Enter a date on or after the start date."
             elif first and (last - first).days >= MAX_DAYS:
                 errors["end_date"] = f"The activity is longer than {MAX_DAYS} days. Check the year of each date."
         need("leader_name", "Enter the activity leader name.")
@@ -288,7 +288,7 @@ def validate(step, data, options):
                 f"Enter a first and last name for “{one_word[0][:50]}”. Do not use a comma inside a name."
             )
         elif _whole_number_at_least(count, 2) and len(names) > int(count):
-            errors["participant_names"] = f"There are {len(names)} names and {count} participants. Correct one of them."
+            errors["participant_names"] = f"There are {len(names)} names and {count} participants. Correct the names or the number."
 
         need("region", "Select the location region.")
         must_be_listed("region", options["regions"], "Select a region from the list.")
@@ -302,8 +302,8 @@ def validate(step, data, options):
         need("paddling_class", "Select the class.")
         must_be_listed("paddling_class", options["paddling_classes"], "Select a class from the list.")
 
-        need("distance_type", "Select how you want to give the distance.")
-        must_be_listed("distance_type", (CUSTOM, FIXED), "Select how you want to give the distance.")
+        need("distance_type", "Select how you want to enter the distance.")
+        must_be_listed("distance_type", (CUSTOM, FIXED), "Select how you want to enter the distance.")
         need("distance", "Enter the distance in miles.")
         if "distance" in wanted and data.get("distance") and not valid_miles(data["distance"]):
             errors["distance"] = "Enter the miles with one decimal, such as 2.4."

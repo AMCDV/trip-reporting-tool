@@ -28,9 +28,9 @@
     <div><dt>Canceled activities</dt><dd>{{ summary.canceled }}</dd></div>
   </dl>
   <p class="help">
-    A report belongs to the year of its start date. Activities do not include canceled activities.
-    Miles add only the miles that leaders entered: {{ summary.overall.with_miles }} of
-    {{ summary.overall.activities }} activities have miles. The others use a recognition distance.
+    Each report counts in the year of its start date. The totals do not include canceled activities.
+    Miles include only the miles that leaders entered.
+    {{ summary.overall.with_miles }} of {{ summary.overall.activities }} activities have miles.
   </p>
 
   {% set tables = [("committee", "Committee", summary.committee), ("region", "Region", summary.region),
@@ -63,7 +63,7 @@
   {% endfor %}
 
   <h2 class="section-gap" id="participants">By participant</h2>
-  <p>The miles of each person are on the <a href="{{ url_for('admin.participants', year=year) }}">Participants</a> page.</p>
+  <p>To see the miles of each person, go to <a href="{{ url_for('admin.participants', year=year) }}">Participants</a>.</p>
   {% endif %}
 </main>
 {% endblock %}

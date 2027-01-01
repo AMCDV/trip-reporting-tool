@@ -48,7 +48,7 @@
           ("admin.participants", "Participants", ["admin.participants", "admin.correct_name"]),
         ]),
       ] %}
-      {% if g.user.role == "admin" %}{% set groups = groups + [("admin", "Admin tools", [("admin.users", "Users", ["admin.users"])])] %}{% endif %}
+      {% if g.user.role == "admin" %}{% set groups = groups + [("admin", "Admin tools", [("admin.users", "Users", ["admin.users"]), ("admin.audit_log", "Audit log", ["admin.audit_log"])])] %}{% endif %}
       <nav class="main-nav" aria-label="Main">
         <div class="nav-group">
           <span class="nav-label" id="nav-report">Report an activity</span>

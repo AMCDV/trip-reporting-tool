@@ -80,7 +80,8 @@ The app saves them and sends them in one email. If a person adds files later, th
 The leader and all admins can also upload a file or select "Resend" on the page of the report, at any time.
 "Resend" works after a failure and after a success. The report lists and the CSV file show if a waiver was uploaded and sent.
 
-The leader and all admins can also select "Delete" next to an upload. This deletes all files of that upload from the app.
+The leader and all admins can also select "Delete" next to an upload. They must enter a reason.
+This deletes all files of that upload from the app. The audit log keeps the reason.
 You cannot undo it. It does not delete an email that was sent, or the copies in old backups.
 
 To configure email, add these lines to `.env`. Then restart the app.
@@ -118,6 +119,11 @@ for the selected year and for all years ("Lifetime"). Enter a name to search.
 - The app finds a person by name. The order of the words does not matter. A spelling mistake makes a second person,
   and two people with the same name are one row. The app ignores names with the word "Illegible".
 
+## Sort the submitted reports
+
+The last submitted report is first. To sort by date, select "Start date" in the table heading. Select it again to change the direction.
+The sort stays when you use the filters or open a report. The CSV file uses the same order.
+
 ## Edit a submitted report
 
 Leaders edit their own reports. Data Coordinators and Admins edit all reports.
@@ -134,6 +140,23 @@ Only Data Coordinators and Admins can do these:
   The page shows similar names and the reports that change. If the correct name exists, the two rows become one.
 
 The table `report_edits` keeps the old answers, the time, and the person. An email that was already sent does not change.
+
+## Audit log
+
+Admins select "Audit log" under "Admin tools". The page shows who did what, newest first. It shows these events:
+
+- An edit of a submitted report, with the old and new answers. This includes corrected names and miles.
+- A deleted waiver: the reason, the file names, who uploaded it, and if it was sent. The log does not keep the files.
+- A download of the CSV file: the number of reports, and the filters.
+- A new user, a changed role, and a disabled or enabled account.
+- A password reset by an admin, and a password that a person changed. The log never has a password.
+
+"Server command" means a command on the server, such as `flask create-admin`.
+Edits of reports are there from the first edit. All other events start on the day that this page went live.
+The log does not show sign-ins or the command that loads old reports.
+The app only adds events. A person with access to the database file can change them.
+
+To add an event, add its name to `EVENTS` in `audit.py`. Then call `_log` in `db.py` in the same change.
 
 ## Change the drop-down lists
 
@@ -215,7 +238,7 @@ You need Docker or Podman, with Compose. You do not need Python.
 
 The table layout is in the numbered files in `migrations/`. The app runs each new file at startup.
 
-1. Add a file with the next number, for example `migrations/007_name.sql`.
+1. Add a file with the next number, for example `migrations/008_name.sql`.
 2. Write the SQL change in it.
 3. Restart the app.
 
@@ -228,9 +251,10 @@ Never edit a file that ran on a real database. Make a backup before you restart 
 | `app.py` | Starts the app, reads the settings, and has the command-line commands |
 | `auth.py` | Sign in, sign out, password links, change password, and who may open which page |
 | `report.py` | Pages for leaders, and the edit page for all roles |
-| `filters.py` | Search and filters for the list of submitted reports |
-| `admin.py` | Pages for Data Coordinators and Admins: all reports, statistics, CSV file. Accounts are only for Admins |
-| `waiver.py` | Waiver files: upload, email, and resend |
+| `filters.py` | Search, filters, and sort order for the list of submitted reports |
+| `admin.py` | Pages for Data Coordinators and Admins: all reports, statistics, CSV file. Accounts and the audit log are only for Admins |
+| `audit.py` | The events of the audit log, and its search and filters |
+| `waiver.py` | Waiver files: upload, email, resend, and delete |
 | `stats.py` | The counts for the statistics and participants pages |
 | `fields.py` | The questions and the rules for each answer |
 | `db.py` | All database code |

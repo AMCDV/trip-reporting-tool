@@ -1,6 +1,7 @@
 """The pages for data coordinators and admins.
 
-Both roles read, edit, and export all reports, and see the statistics. Only admins manage accounts.
+Both roles read, edit, and export all reports, and see the statistics. Only admins manage accounts
+and see the audit log.
 """
 
 import csv
@@ -8,11 +9,13 @@ import difflib
 import io
 import secrets
 import sqlite3
+from zoneinfo import ZoneInfo
 
 from flask import (
     Blueprint,
     Response,
     abort,
+    current_app,
     flash,
     g,
     make_response,
@@ -22,6 +25,7 @@ from flask import (
     url_for,
 )
 
+import audit
 import auth
 import db
 import fields
@@ -50,9 +54,10 @@ USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
 @pages.route("/reports/")
 def report_list():
     reports, waiver_counts, active = db.submitted_reports(), db.waiver_counts(), filters.read(request.args)
+    order = filters.read_sort(request.args)
     return render_template(
-        "report_list.html", reports=filters.apply(reports, waiver_counts, active), total=len(reports),
-        waiver_counts=waiver_counts, active=active, choices=filters.choices(reports),
+        "report_list.html", reports=filters.sort(filters.apply(reports, waiver_counts, active), order),
+        total=len(reports), waiver_counts=waiver_counts, active=active, order=order, choices=filters.choices(reports),
     )
 
 
@@ -64,7 +69,7 @@ def one_report(report_id):
     return render_template(
         "report.html", report=report, data=data, names=fields.answered_fields(data),
         labels=fields.LABELS,
-        back_url=url_for("admin.report_list", **active),
+        back_url=url_for("admin.report_list", sort=filters.read_sort(request.args), **active),
         back_text="Back to the filtered reports" if active else "Back to all reports",
         edit_url=url_for("admin.edit_report", report_id=report_id), last_edit=db.last_edit(report_id),
         people=fields.participants_with_miles(report["data"]),
@@ -188,20 +193,24 @@ def waiver_cells(count):
 
 @pages.route("/reports.csv")
 def export_csv():
-    """Download all reports, or only the reports that match the filters in the web address."""
+    """Download all reports, or only those that match the filters in the web address. Use its sort order."""
     names = [name for name, _, _ in fields.FIELDS]
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["Record ID", "Submitted (UTC)", "Account email"] + [fields.LABELS[name] for name in names]
                     + ["Corrected participant miles", "Waiver uploaded", "All waiver files sent", "Waiver last sent (UTC)"])
     counts = db.waiver_counts()
-    for report in filters.apply(db.submitted_reports(), counts, filters.read(request.args)):
+    active = filters.read(request.args)
+    reports = filters.apply(db.submitted_reports(), counts, active)
+    for report in filters.sort(reports, filters.read_sort(request.args)):
         data = fields.for_display(report["data"])
         answers = [safe_cell(data.get(name, "")) for name in names]
         corrected = report["data"].get(fields.MILES, {})
         writer.writerow([report["record_id"], report["submitted_at"], safe_cell(report["account_email"])] + answers
                         + [safe_cell("; ".join(f"{name}: {miles}" for name, miles in corrected.items()))]
                         + waiver_cells(counts.get(report["id"])))
+    if request.method == "GET":  # HEAD gets no file
+        db.record_csv_download(g.user["id"], len(reports), active)  # if this fails, the person gets no file
     return Response(
         "\ufeff" + output.getvalue(),  # the first character helps Excel read accents
         mimetype="text/csv",
@@ -276,7 +285,7 @@ def users():
         if not errors:
             try:
                 user_id = db.create_user(
-                    data["email"], data["name"], unknown_password(), role=role_key(data["role"])
+                    data["email"], data["name"], unknown_password(), role=role_key(data["role"]), by=g.user["id"]
                 )
             except sqlite3.IntegrityError:
                 errors["email"] = "An account with this email address exists."
@@ -293,7 +302,7 @@ def users():
 @pages.route("/users/<int:user_id>/reset-password", methods=["POST"])
 def reset_password(user_id):
     user = db.get_user(user_id) or abort(404)
-    db.set_password(user["id"], unknown_password())
+    db.set_password(user["id"], unknown_password(), by=g.user["id"])
     return show_password_link(user["id"], "Password reset")
 
 
@@ -311,7 +320,7 @@ def set_role(user_id):
     if user["id"] == g.user["id"]:
         flash("You cannot change your own role. Ask another admin.", "error")
     else:
-        db.set_role(user["id"], role)
+        db.set_role(user["id"], role, by=g.user["id"])
         flash(f"{user['name']} now has the role {auth.ROLES[role]}.", "success")
     return back_to_user(user)
 
@@ -323,6 +332,26 @@ def set_active(user_id):
     if not active and user["id"] == g.user["id"]:
         flash("You cannot disable your own account. Ask another admin.", "error")
     else:
-        db.set_active(user["id"], active)
+        db.set_active(user["id"], active, by=g.user["id"])
         flash(f"Account for {user['name']} {'enabled' if active else 'disabled'}.", "success")
     return back_to_user(user)
+
+
+# ---- Audit log ----
+
+
+@pages.route("/audit-log")
+def audit_log():
+    """Show who changed what, newest first."""
+    events, chosen = db.audit_events(), audit.read(request.args)
+    errors = audit.check(chosen)
+    usable = {name: value for name, value in chosen.items() if name not in errors}
+    found = audit.apply(events, usable, ZoneInfo(current_app.config["TIME_ZONE"]))
+    last_page = max(1, -(-len(found) // audit.PAGE_SIZE))  # rounds up
+    page = min(max(request.args.get("page", 1, type=int), 1), last_page)
+    start = (page - 1) * audit.PAGE_SIZE
+    return render_template(
+        "audit_log.html", events=found[start:start + audit.PAGE_SIZE], found=len(found), total=len(events),
+        page=page, last_page=last_page, chosen=chosen, errors=errors, labels=audit.LABELS,
+        people=audit.people(events), event_names=audit.EVENTS, filter_names=audit.FILTER_NAMES, answer_labels=fields.LABELS, answer_text=audit.answer_text,
+    )

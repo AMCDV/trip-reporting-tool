@@ -164,7 +164,7 @@ def sign_in():
             if user and user["active"] and password_is_right:
                 return start_session(user)
             record_failure(email)
-            error = "The email address or password is not correct. Check them. Then try again."
+            error = "The email address or password is not correct. Try again."
     return render_template("sign_in.html", error=error, email=email)
 
 

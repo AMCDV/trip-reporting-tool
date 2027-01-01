@@ -1,4 +1,4 @@
-"""Search and filters for the list of submitted reports. These are plain functions, so they are easy to test.
+"""Search, filters, and sort order for the list of submitted reports. These are plain functions, so they are easy to test.
 
 The answers come from the web address, for example /reports/?q=ridge&year=2026. An empty answer means no filter.
 """
@@ -9,6 +9,8 @@ NAMES = ("q", "year", "committee", "region", "canceled", "waiver")
 
 WAIVERS = ("Sent", "Not sent", "No waiver")
 
+SORTS = ("latest", "earliest")  # by start date. With no sort, the last submitted report is first.
+
 SEARCHED = ("title", "activity_id", "leader_name", "co_leaders", "participant_names", "region_other", "report")
 
 
@@ -16,6 +18,21 @@ def read(args):
     """Return only the filters that have an answer."""
     found = {name: " ".join(args.get(name, "").split()) for name in NAMES}
     return {name: value for name, value in found.items() if value}
+
+
+def read_sort(args):
+    """Return the sort order in the web address, or None."""
+    return args.get("sort") if args.get("sort") in SORTS else None
+
+
+def sort(reports, order):
+    """Sort by start date. Reports with the same date keep their order. Reports with no real date are last."""
+    if not order:
+        return reports
+    dates = {report["id"]: fields.parse_date(report["data"].get("start_date") or "") for report in reports}
+    dated = [report for report in reports if dates[report["id"]]]
+    undated = [report for report in reports if not dates[report["id"]]]
+    return sorted(dated, key=lambda report: dates[report["id"]], reverse=order == "latest") + undated
 
 
 def year_of(report):

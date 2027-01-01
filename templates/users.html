@@ -72,7 +72,7 @@
           </td>
           <td class="actions">
             <form method="post" action="{{ url_for('admin.reset_password', user_id=user.id) }}"
-                  data-confirm="Reset the password for {{ user.name }}? The old password stops working. You get a link to send.">
+                  data-confirm="Reset the password for {{ user.name }}? The old password stops working.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="secondary" type="submit" aria-label="Reset password for {{ user.name }}">Reset password</button>
             </form>
@@ -113,9 +113,9 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ f.text("name", "Name", data, errors) }}
     {{ f.text("email", "Email address", data, errors, type="email") }}
-    {{ f.select("role", "Role", data, errors, roles, "Choose a role",
-                help="Leaders submit reports and edit their own. Data Coordinators edit all reports and see statistics. Admins also manage accounts.") }}
-    <p class="help">After you select "Add user", the app shows a link. Send it to the user. The user chooses a password.</p>
+    {{ f.select("role", "Role", data, errors, roles, "Select a role",
+                help="Leaders submit and edit their own reports. Data Coordinators edit all reports and see statistics. Admins also manage accounts.") }}
+    <p class="help">Select “Add user” to get a password link. Send the link to the user.</p>
     <button class="primary" type="submit">Add user</button>
   </form>
 </main>

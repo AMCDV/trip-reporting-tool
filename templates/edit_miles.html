@@ -11,7 +11,7 @@
     {% call f.section("sec-miles", "Miles for each participant") %}
       <p>
         The activity has <strong>{{ "%.1f" | format(activity_miles) if activity_miles is not none else "no" }} miles</strong>.
-        Enter miles only for a person who has a different distance. Leave the others empty.
+        Enter miles only for a person who has a different distance.
       </p>
       {% for name in names %}
         <input type="hidden" name="name-{{ loop.index0 }}" value="{{ name }}">

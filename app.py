@@ -3,6 +3,7 @@
 auth.py     sign in, sign out, and who may open which page
 report.py   pages for activity leaders
 admin.py    pages for data coordinators and admins (all reports) and for admins (accounts)
+audit.py    the events of the audit log
 waiver.py   upload waiver files and email them
 fields.py   the questions and their rules
 db.py       the database. The table layout is in migrations/
@@ -147,7 +148,7 @@ def create_app(test_settings=None):
 
     @app.errorhandler(413)
     def too_large(error):
-        text = f"One upload can have {waiver.MAX_UPLOAD_MB} MB or less in total. Go back. Choose fewer or smaller files."
+        text = f"The maximum size of one upload is {waiver.MAX_UPLOAD_MB} MB. Go back. Select fewer or smaller files."
         return render_template("message.html", heading="The upload is too large", text=text), 413
 
     @app.cli.command("create-admin")

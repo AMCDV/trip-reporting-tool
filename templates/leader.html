@@ -7,7 +7,7 @@
   {% if other_drafts %}
     <div class="alert alert-info">
       <strong>You have saved drafts</strong>
-      To continue one, go to <a href="{{ url_for('report.my_reports') }}">My reports</a>.
+      To continue a draft, go to <a href="{{ url_for('report.my_reports') }}">My reports</a>.
     </div>
   {% endif %}
   {{ f.error_summary(errors, labels) }}

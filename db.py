@@ -7,7 +7,7 @@ The table layout comes from the numbered SQL files in migrations/.
 
 import json
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -36,6 +36,26 @@ def _run(sql, values=()):
         with connection:  # saves the change, or undoes it after an error
             cursor = connection.execute(sql, values)
             return cursor.fetchall(), cursor.lastrowid, cursor.rowcount
+
+
+@contextmanager
+def _change():
+    """Open the database for a change of more than one step. This saves all steps, or none."""
+    with closing(_connect(timeout=10)) as connection, connection:
+        connection.row_factory = sqlite3.Row
+        connection.execute("BEGIN IMMEDIATE")  # nobody else can change a row between the steps
+        yield connection
+
+
+def _log(connection, action, by, target=None, report_id=None, **details):
+    """Add an event to the audit log, in the same change as the event. Never put a password or a link in details.
+
+    by is the id of the account that did it, or None for a command on the server.
+    """
+    connection.execute(
+        "INSERT INTO audit_log (at, user_id, action, target_user_id, report_id, details) VALUES (?, ?, ?, ?, ?, ?)",
+        (_now(), by, action, target, report_id, json.dumps(details)),
+    )
 
 
 def init():
@@ -67,13 +87,16 @@ def count_users():
     return rows[0]["total"]
 
 
-def create_user(email, name, password, role="leader"):
+def create_user(email, name, password, role="leader", by=None):
     """Add an account. Return its id. Raise ValueError if the password is too short."""
     _check_password_length(password)
-    _, new_id, _ = _run(
-        "INSERT INTO users (email, name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-        (email.strip(), name.strip(), role, generate_password_hash(password), _now()),
-    )
+    password_hash = generate_password_hash(password)
+    with _change() as connection:
+        new_id = connection.execute(
+            "INSERT INTO users (email, name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+            (email.strip(), name.strip(), role, password_hash, _now()),
+        ).lastrowid
+        _log(connection, "user_added", by, new_id, role=role)
     return new_id
 
 
@@ -99,10 +122,13 @@ def check_password(user, password):
     return check_password_hash(user["password_hash"], password)
 
 
-def set_password(user_id, password):
-    """Save a new password. Raise ValueError if it is too short."""
+def set_password(user_id, password, by=None):
+    """Reset the password of an account. Raise ValueError if it is too short."""
     _check_password_length(password)
-    _run("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(password), user_id))
+    password_hash = generate_password_hash(password)
+    with _change() as connection:
+        connection.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user_id))
+        _log(connection, "password_reset", by, user_id)
 
 
 def replace_password(user, password):
@@ -113,23 +139,37 @@ def replace_password(user, password):
     """
     _check_password_length(password)
     new_hash = generate_password_hash(password)
-    _, _, changed = _run(
-        "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ? AND active = 1",
-        (new_hash, user["id"], user["password_hash"]),
-    )
+    with _change() as connection:
+        changed = connection.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ? AND active = 1",
+            (new_hash, user["id"], user["password_hash"]),
+        ).rowcount
+        if changed == 1:
+            _log(connection, "password_changed", user["id"], user["id"])
     return new_hash if changed == 1 else None
 
 
-def set_active(user_id, active):
+def set_active(user_id, active, by=None):
     """Turn an account on or off. A disabled account keeps its reports."""
-    _run("UPDATE users SET active = ? WHERE id = ?", (1 if active else 0, user_id))
+    value = 1 if active else 0
+    with _change() as connection:
+        if connection.execute("UPDATE users SET active = ? WHERE id = ? AND active != ?", (value, user_id, value)).rowcount:
+            _log(connection, "user_enabled" if active else "user_disabled", by, user_id)
 
 
-def set_role(user_id, role):
-    _run("UPDATE users SET role = ? WHERE id = ?", (role, user_id))
+def set_role(user_id, role, by=None):
+    with _change() as connection:
+        row = connection.execute("SELECT role FROM users WHERE id = ?", (user_id,)).fetchone()
+        if row and row["role"] != role:
+            connection.execute("UPDATE users SET role = ? WHERE id = ?", (role, user_id))
+            _log(connection, "role_changed", by, user_id, old=row["role"], new=role)
 
 
 # ---- Reports ----
+
+
+def _record_id(row):
+    return f"REC-{row['submitted_at'][:4]}-{row['number']:04d}"
 
 
 def _to_report(row):
@@ -137,7 +177,7 @@ def _to_report(row):
     report["data"] = json.loads(report["data"])
     # The numbers start at 1 each year. The database gives the number at submit, so a draft has no record ID.
     submitted = report["status"] == "submitted"
-    report["record_id"] = f"REC-{report['submitted_at'][:4]}-{report['number']:04d}" if submitted else None
+    report["record_id"] = _record_id(report) if submitted else None
     return report
 
 
@@ -288,11 +328,22 @@ def list_waivers(report_id):
     ]
 
 
-def delete_waiver(waiver_id):
-    """Delete one upload and all its files. This does not change an email that was sent."""
-    with closing(_connect(timeout=10)) as connection, connection:  # deletes the files and the upload, or nothing
+def delete_waiver(waiver_id, reason, by=None):
+    """Delete one upload and all its files. This does not change an email that was sent.
+
+    The audit log keeps the reason and the names of the files, but not the files.
+    """
+    with _change() as connection:
+        waiver = connection.execute(_WAIVER_SQL + "WHERE waivers.id = ?", (waiver_id,)).fetchone()
+        if not waiver:  # a second click
+            return
+        files = connection.execute("SELECT file_name FROM waiver_files WHERE waiver_id = ? ORDER BY id", (waiver_id,))
+        names = [file["file_name"] for file in files]
         connection.execute("DELETE FROM waiver_files WHERE waiver_id = ?", (waiver_id,))
         connection.execute("DELETE FROM waivers WHERE id = ?", (waiver_id,))
+        _log(connection, "waiver_deleted", by, report_id=waiver["report_id"], reason=reason, file_names=names,
+             uploaded_by=waiver["uploader_name"], uploaded_at=waiver["uploaded_at"],
+             sent_at=waiver["sent_at"], sent_to=waiver["sent_to"])
 
 
 def waiver_counts():
@@ -315,6 +366,38 @@ def record_waiver_sent(waiver_id, recipient):
 def record_waiver_failure(waiver_id, error):
     """Save the reason why the last try failed. This keeps an earlier success."""
     _run("UPDATE waivers SET tried_at = ?, error = ? WHERE id = ?", (_now(), error, waiver_id))
+
+
+# ---- Audit log ----
+
+
+def record_csv_download(by, reports, filters):
+    """Add a download of the CSV file to the audit log. reports is the number of reports in the file."""
+    with _change() as connection:
+        _log(connection, "csv_downloaded", by, reports=reports, filters=filters)
+
+
+def audit_events():
+    """Return the edits of reports and the rows of audit_log together, newest first."""
+    rows, _, _ = _run(
+        "SELECT events.*, actor.name AS user_name, actor.email AS user_email, "
+        "target.name AS target_name, target.email AS target_email, "
+        "reports.submitted_at, reports.number, json_extract(reports.data, '$.title') AS title "
+        "FROM (SELECT id, at, user_id, action, target_user_id, report_id, details, '{}' AS changes FROM audit_log "
+        "UNION ALL SELECT id, edited_at, edited_by, 'report_edited', NULL, report_id, '{}', changes FROM report_edits"
+        ") AS events "
+        "LEFT JOIN users AS actor ON actor.id = events.user_id "
+        "LEFT JOIN users AS target ON target.id = events.target_user_id "
+        "LEFT JOIN reports ON reports.id = events.report_id "
+        "ORDER BY events.at DESC, events.id DESC"
+    )
+    return [
+        dict(row) | {
+            "details": json.loads(row["details"]), "changes": json.loads(row["changes"]),
+            "record_id": _record_id(row) if row["report_id"] else None,
+        }
+        for row in rows
+    ]
 
 
 # ---- Whole database ----

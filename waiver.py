@@ -12,10 +12,11 @@ import ssl
 from email.message import EmailMessage
 from email.utils import parseaddr
 
-from flask import Blueprint, abort, current_app, flash, g, redirect, request, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for
 
 import auth
 import db
+import fields
 
 pages = Blueprint("waiver", __name__)
 pages.before_request(auth.require_user)  # every page here needs a signed-in account
@@ -118,7 +119,7 @@ def send_and_record(report, waiver_id):
         send_email(build_email(report, waiver))
     except SendError as error:
         db.record_waiver_failure(waiver_id, str(error))
-        flash(f"The upload is saved, but the email was not sent. {error}", "error")
+        flash(f"The app saved the files but did not send the email. {error}", "error")
     else:
         db.record_waiver_sent(waiver_id, recipient)
         count = len(waiver["files"])
@@ -138,14 +139,18 @@ def report_for_waiver(report_id):
     return report
 
 
-def back_to_report(report):
-    """Return to the page that has the form."""
-    page = request.form.get("page")
+def report_url(report):
+    """Return the address of the page that the person came from."""
+    page = request.values.get("page")
     if page == "admin" and g.user["role"] == "admin":
-        return redirect(url_for("admin.one_report", report_id=report["id"], _anchor="sec-waiver"))
+        return url_for("admin.one_report", report_id=report["id"], _anchor="sec-waiver")
     if page == "done":
-        return redirect(url_for("report.done", _anchor="sec-waiver"))
-    return redirect(url_for("report.my_report", report_id=report["id"], _anchor="sec-waiver"))
+        return url_for("report.done", _anchor="sec-waiver")
+    return url_for("report.my_report", report_id=report["id"], _anchor="sec-waiver")
+
+
+def back_to_report(report):
+    return redirect(report_url(report))
 
 
 def safe_name(name, ending):
@@ -167,14 +172,14 @@ def read_upload(report):
                 files.append((safe_name(file.filename, ending), media_type, content))
                 break
         else:
-            raise ValueError(f"Choose only PDF, JPG, or PNG files. “{one_line(file.filename)}” is not one of these.")
+            raise ValueError(f"Select only PDF, JPG, or PNG files. “{one_line(file.filename)}” is not one of these.")
     if not files:
-        raise ValueError("Choose one or more files.")
+        raise ValueError("Select one or more files.")
     if sum(len(content) for _, _, content in files) > MAX_UPLOAD_BYTES:
-        raise ValueError(f"Choose files with a total of {MAX_UPLOAD_MB} MB or less.")
+        raise ValueError(f"Select files with a total size of {MAX_UPLOAD_MB} MB or less.")
     saved = sum(len(waiver["file_names"]) for waiver in db.list_waivers(report["id"]))
     if saved + len(files) > MAX_FILES:
-        raise ValueError(f"A record can have {MAX_FILES} files. This record has {saved}. Choose fewer files.")
+        raise ValueError(f"A record can have {MAX_FILES} files. This record has {saved}. Select fewer files.")
     return files
 
 
@@ -198,11 +203,22 @@ def send(waiver_id):
     return back_to_report(report)
 
 
-@pages.route("/waivers/<int:waiver_id>/delete", methods=["POST"])
+@pages.route("/waivers/<int:waiver_id>/delete", methods=["GET", "POST"])
 def delete(waiver_id):
+    """Ask for the reason, then delete the upload. The audit log keeps the reason."""
     waiver = db.get_waiver(waiver_id) or abort(404)
     report = report_for_waiver(waiver["report_id"])
-    db.delete_waiver(waiver_id)
+    reason, errors = one_line(request.form.get("reason", "")), {}
+    if request.method == "POST":
+        if not reason:
+            errors["reason"] = "Enter the reason."
+        elif len(reason) > fields.MAX_SHORT_TEXT:
+            errors["reason"] = f"Use {fields.MAX_SHORT_TEXT} characters or fewer."
+    if request.method == "GET" or errors:
+        return render_template("delete_waiver.html", waiver=waiver, report=report, data={"reason": reason}, errors=errors,
+                               labels={"reason": "Reason for the deletion"}, back_url=report_url(report),
+                               page=request.values.get("page", ""))
+    db.delete_waiver(waiver_id, reason, by=g.user["id"])
     count = len(waiver["files"])
     flash(f"{count} {'file' if count == 1 else 'files'} deleted.", "success")
     return back_to_report(report)

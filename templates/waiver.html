@@ -59,21 +59,15 @@
                   Resend<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
                 </button>
               </form>
-              <form method="post"
-                    action="{{ url_for('waiver.delete', waiver_id=waiver.id) }}"
-                    data-confirm="Delete {{ waiver.file_names | join(', ') }}? You cannot undo this.{% if waiver.sent_at %} The email that was sent does not change.{% endif %}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="hidden" name="page" value="{{ page }}">
-                <button class="link-button danger-text" type="submit">
-                  Delete<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
-                </button>
-              </form>
+              <a class="button link-button danger-text" href="{{ url_for('waiver.delete', waiver_id=waiver.id, page=page) }}">
+                Delete<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
+              </a>
             {% endif %}
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p>No file is uploaded for this record.</p>
+      <p>This record has no waiver files.</p>
     {% endif %}
     {% if can_send %}
     <form method="post"
@@ -92,7 +86,7 @@
                accept="application/pdf,image/jpeg,image/png"
                aria-describedby="waiver-help waiver-error"
                {% if errors %}aria-invalid="true"{% endif %}>
-        {{ f.notes("waiver", "Choose one or more files: PDF, JPG, or PNG. Up to 10 MB in total. Include the roster if it is a different file.", errors.get("waiver")) }}
+        {{ f.notes("waiver", "Select PDF, JPG, or PNG files. The maximum total size is 10 MB. Include the roster if it is a different file.", errors.get("waiver")) }}
       </div>
       <button class="{{ 'secondary' if waivers else 'primary' }}" type="submit">Upload and send</button>
     </form>

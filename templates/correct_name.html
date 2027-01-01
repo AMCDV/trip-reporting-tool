@@ -12,7 +12,7 @@
     <input type="hidden" name="q" value="{{ q }}">
     {% call f.section("sec-name", name) %}
       {{ f.text("new_name", labels.new_name, data, errors,
-            help="Write the first name first. If this name is in the list of participants, the two rows become one.") }}
+            help="Enter the first name first. If this name is in the list of participants, the app combines the two rows.") }}
       {% if similar %}
         <p><strong>Similar names in the reports</strong></p>
         <ul>
@@ -27,8 +27,8 @@
     {% endcall %}
   </form>
   {% call f.section("sec-reports", "Reports that change") %}
-    <p>This changes the participant names in reports of all years. It does not change the leader or co-leader names.</p>
-    <p>To correct the miles of this person, select “Correct miles” next to a report.</p>
+    <p>The app corrects the participant name in reports of all years. It does not change leader or co-leader names.</p>
+    <p>To correct miles, select “Correct miles” next to a report.</p>
     <ul>
       {% for report in reports %}
         <li>
