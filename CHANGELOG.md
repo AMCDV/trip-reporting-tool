@@ -14,5 +14,7 @@ The first version for real use. It replaces the Google Form.
 - Data Coordinators read and edit all reports, see statistics and participant miles, and download the CSV file.
 - Admins manage accounts and read the audit log.
 - The app can disable inactive accounts. This is off until you set `DISABLE_INACTIVE_DAYS` in `.env`.
-- The "Users" page and the startup message show the version of the app.
+- The bottom of each page has links to report a problem and to request a feature. The emails go to `systemadmin@amcdv.org`.
+  To change the address, set `FEEDBACK_EMAIL` in `.env`.
+- After sign-in, the bottom of each page shows the version of the app. The startup message also shows it.
 - The app does not start if a newer version changed the database.

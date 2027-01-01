@@ -5,6 +5,7 @@ report.py   pages for activity leaders
 admin.py    pages for data coordinators and admins (all reports) and for admins (accounts)
 audit.py    the events of the audit log
 waiver.py   upload waiver files and email them
+feedback.py how to report a problem or request a feature
 fields.py   the questions and their rules
 db.py       the database. The table layout is in migrations/
 """
@@ -25,6 +26,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 import admin
 import auth
 import db
+import feedback
 import report
 import waiver
 
@@ -32,6 +34,7 @@ import waiver
 VERSION = "2027.01.1"
 HERE = Path(__file__).parent
 ROSTER_EMAIL = "activityreport@amcdv.org"
+DEFAULT_FEEDBACK_EMAIL = "systemadmin@amcdv.org"  # to change it, set FEEDBACK_EMAIL in .env
 
 
 def seed_first_admin(app):
@@ -86,6 +89,8 @@ def create_app(test_settings=None):
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
         DATABASE=os.environ.get("DATABASE") or str(HERE / "data" / "reports.db"),
         ROSTER_EMAIL=ROSTER_EMAIL,
+        # Gets reports of problems and requests for features.
+        FEEDBACK_EMAIL=os.environ.get("FEEDBACK_EMAIL", "").strip() or DEFAULT_FEEDBACK_EMAIL,
         TIME_ZONE=os.environ.get("TIME_ZONE", "America/New_York"),  # for times shown to people
         SESSION_COOKIE_SAMESITE="Lax",
         # Set HTTPS_ONLY=yes on the real server.
@@ -119,6 +124,7 @@ def create_app(test_settings=None):
     app.register_blueprint(report.pages)
     app.register_blueprint(admin.pages)
     app.register_blueprint(waiver.pages)
+    app.register_blueprint(feedback.pages)
 
     @app.context_processor
     def shared_values():
@@ -128,6 +134,7 @@ def create_app(test_settings=None):
             "is_coordinator": bool(g.get("user") and auth.is_coordinator(g.user)),
             "roster_email": app.config["ROSTER_EMAIL"],
             "waiver_email": app.config["WAIVER_EMAIL"],
+            "feedback_email": app.config["FEEDBACK_EMAIL"],
             "version": VERSION,
         }
 

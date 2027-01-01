@@ -65,7 +65,7 @@ class AppTestCase(unittest.TestCase):
         env = mock.patch.dict("os.environ")
         env.start()
         self.addCleanup(env.stop)
-        for name in ("ADMIN_EMAIL", "ADMIN_NAME", "ADMIN_PASSWORD"):
+        for name in ("ADMIN_EMAIL", "ADMIN_NAME", "ADMIN_PASSWORD", "FEEDBACK_EMAIL"):
             os.environ.pop(name, None)
         self.app = create_app(
             {
@@ -1455,9 +1455,26 @@ class SetupTests(AppTestCase):
         text = (Path(__file__).parents[1] / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"^## (\d\S+)", text, re.MULTILINE)[0], VERSION)
 
-    def test_users_page_shows_the_version(self):
-        self.sign_in_admin()
-        self.assertIn(VERSION, self.client.get("/users").text)
+    def test_footer_shows_the_version_only_after_sign_in(self):
+        self.assertNotIn(VERSION, self.client.get("/sign-in").text)
+        self.assertNotIn(VERSION, self.client.get("/report-a-problem").text)
+        self.sign_in()
+        self.assertIn(VERSION, self.client.get("/my-reports").text)
+
+    def test_feedback_pages_are_open_to_everyone(self):
+        start = self.client.get("/sign-in").text
+        for path in ("/report-a-problem", "/request-a-feature"):
+            self.assertIn(f'href="{path}"', start)
+            page = self.client.get(path)
+            self.assertEqual(page.status_code, 200)
+            self.assertIn("mailto:systemadmin@amcdv.org?subject=", page.text)
+
+    def test_feedback_address_comes_from_env(self):
+        for value, address in (("help@example.org", "help@example.org"), ("", "systemadmin@amcdv.org")):
+            with mock.patch.dict("os.environ", {"FEEDBACK_EMAIL": value}):
+                client = self.new_app().test_client()
+            for path in ("/report-a-problem", "/request-a-feature"):
+                self.assertIn(f"mailto:{address}?subject=", client.get(path).text)
 
 
 class WaiverMigrationTests(unittest.TestCase):

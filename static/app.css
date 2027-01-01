@@ -10,6 +10,7 @@ html {
 } /* keeps focused fields above the action bar */
 body {
     margin: 0;
+    min-height: 100vh;
     background: var(--amc-page-bg);
     color: var(--amc-text);
     font: 400 16px/24px var(--amc-font-body);
@@ -496,6 +497,35 @@ tbody tr:hover {
         border-left: 0;
         border-top: 1px solid var(--amc-border-soft);
     }
+}
+
+/* Footer. "top: 100vh" keeps it at the bottom of the window on a short page. */
+.app-footer {
+    position: sticky;
+    top: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    padding: 8px 20px;
+    font-size: var(--amc-text-help);
+    line-height: 20px;
+    color: var(--amc-text-secondary);
+    border-top: 1px solid var(--amc-border-soft);
+}
+.app-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+}
+.app-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--amc-control-height);
+}
+.app-footer a[aria-current="page"] {
+    font-weight: 600;
 }
 
 /* Account pages */

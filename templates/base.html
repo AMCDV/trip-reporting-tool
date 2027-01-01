@@ -75,6 +75,14 @@
         {% block content %}{% endblock %}
       </main>
     {% endblock %}
+    <footer class="app-footer">
+      <nav aria-label="Help">
+        <a href="{{ url_for('feedback.problem') }}" {% if request.endpoint == "feedback.problem" %}aria-current="page"{% endif %}>Report a problem</a>
+        <a href="{{ url_for('feedback.feature') }}" {% if request.endpoint == "feedback.feature" %}aria-current="page"{% endif %}>Request a feature</a>
+      </nav>
+      {# Only people with an account see the version. Strangers do not need it. #}
+      {% if g.user %}<span>App version <span class="mono">{{ version }}</span></span>{% endif %}
+    </footer>
     {# app.js shows this before an action that changes an account or deletes data. The safe choice is first (FBK-09). #}
     <dialog id="confirm" class="dialog" aria-labelledby="confirm-text">
       <form method="dialog">

@@ -270,10 +270,16 @@ The table layout is in the numbered files in `migrations/`. The app runs each ne
 Never edit a file that ran on a real database. Make a backup before you restart the app.
 Write the change in `CHANGELOG.md`, under "Before you update".
 
+## Problems and feature requests
+
+The bottom of each page has the links "Report a problem" and "Request a feature". They work without an account.
+Each page shows who to email and what to write. The default address is `systemadmin@amcdv.org`.
+To change it, set `FEEDBACK_EMAIL` in `.env`, for example `FEEDBACK_EMAIL=help@example.org`. Then restart the app.
+
 ## Versions
 
 A version is the year, the month, and the number of the release in that month. For example, `2027.01.2` is the second release of January 2027.
-The version is `VERSION` in `app.py`. Admins see it at the bottom of the "Users" page. The app also prints it when it starts.
+The version is `VERSION` in `app.py`. After sign-in, people see it at the bottom of each page. The app also prints it when it starts.
 Give the version when you report a problem. `CHANGELOG.md` lists the changes in each version.
 
 The database has its own number: the last file in `migrations/` that ran. You do not set it.
@@ -301,7 +307,7 @@ Run tags on the server, not `main`. Commit changes to `options.toml` before the 
 2. Make a backup and copy it to a different computer (see "Back up the reports").
 3. Get the version: `git fetch --tags`, then `git checkout v2027.01.2`.
 4. In a container, run `docker compose up -d --build`. Without a container, install the packages again and restart the app.
-5. Check the version on the "Users" page.
+5. Sign in. Check the version at the bottom of the page.
 
 ### Go back to an old version
 
@@ -332,6 +338,7 @@ In a container, use these commands for steps 1 and 3. Use the name of your backu
 | `admin.py` | Pages for Data Coordinators and Admins: all reports, statistics, CSV file. Accounts and the audit log are only for Admins |
 | `audit.py` | The events of the audit log, and its search and filters |
 | `waiver.py` | Waiver files: upload, email, resend, and delete |
+| `feedback.py` | Pages that tell people how to report a problem or request a feature |
 | `stats.py` | The counts for the statistics and participants pages |
 | `fields.py` | The questions and the rules for each answer |
 | `db.py` | All database code |
