@@ -8,7 +8,7 @@ if (window.matchMedia("(max-width: 639px)").matches) {
   document.querySelector(".steps details")?.removeAttribute("open");
 }
 
-// Ask before an action that changes an account. The text comes from data-confirm, and {choice} is the selected option.
+// Ask before an action that changes an account or deletes data. The text comes from data-confirm, and {choice} is the selected option.
 // This is not window.confirm, because a browser can block that. Then nothing happens and the user does not know why.
 const confirmBox = document.getElementById("confirm");
 for (const confirmForm of document.querySelectorAll("form[data-confirm]")) {

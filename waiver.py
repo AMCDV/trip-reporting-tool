@@ -1,9 +1,10 @@
-"""Waiver files: upload, email, and send again.
+"""Waiver files: upload, email, send again, and delete.
 
 A person can upload several files at once. The app sends each upload as one email.
 
 The app saves the files first. Then it tries to send the email. If the email fails, the files are safe
-and a person can select "Resend". The leader who made the report and all admins can do this.
+and a person can select "Resend". A person can also delete an upload. This does not change an email that was sent.
+The leader who made the report and all admins can do this.
 """
 
 import smtplib
@@ -194,4 +195,14 @@ def send(waiver_id):
     waiver = db.get_waiver(waiver_id) or abort(404)
     report = report_for_waiver(waiver["report_id"])
     send_and_record(report, waiver_id)
+    return back_to_report(report)
+
+
+@pages.route("/waivers/<int:waiver_id>/delete", methods=["POST"])
+def delete(waiver_id):
+    waiver = db.get_waiver(waiver_id) or abort(404)
+    report = report_for_waiver(waiver["report_id"])
+    db.delete_waiver(waiver_id)
+    count = len(waiver["files"])
+    flash(f"{count} {'file' if count == 1 else 'files'} deleted.", "success")
     return back_to_report(report)

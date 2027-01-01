@@ -71,6 +71,9 @@ The app saves them and sends them in one email. If a person adds files later, th
 The leader and all admins can also upload a file or select "Resend" on the page of the report, at any time.
 "Resend" works after a failure and after a success. The report lists and the CSV file show if a waiver was uploaded and sent.
 
+The leader and all admins can also select "Delete" next to an upload. This deletes all files of that upload from the app.
+You cannot undo it. It does not delete an email that was sent, or the copies in old backups.
+
 To configure email, add these lines to `.env`. Then restart the app.
 
 | Setting | Meaning |

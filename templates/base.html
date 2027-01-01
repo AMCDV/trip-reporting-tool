@@ -75,7 +75,7 @@
         {% block content %}{% endblock %}
       </main>
     {% endblock %}
-    {# app.js shows this before an action that changes an account. The safe choice is first (FBK-09). #}
+    {# app.js shows this before an action that changes an account or deletes data. The safe choice is first (FBK-09). #}
     <dialog id="confirm" class="dialog" aria-labelledby="confirm-text">
       <form method="dialog">
         <h2 id="confirm-text"></h2>

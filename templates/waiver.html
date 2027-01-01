@@ -51,13 +51,24 @@
                 </p>
               {% endif %}
             </div>
-            {% if can_send %}<form method="post" action="{{ url_for('waiver.send', waiver_id=waiver.id) }}" data-busy="Sending">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input type="hidden" name="page" value="{{ page }}">
-              <button class="secondary" type="submit">
-                Resend<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
-              </button>
-            </form>{% endif %}
+            {% if can_send %}
+              <form method="post" action="{{ url_for('waiver.send', waiver_id=waiver.id) }}" data-busy="Sending">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="page" value="{{ page }}">
+                <button class="secondary" type="submit">
+                  Resend<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
+                </button>
+              </form>
+              <form method="post"
+                    action="{{ url_for('waiver.delete', waiver_id=waiver.id) }}"
+                    data-confirm="Delete {{ waiver.file_names | join(', ') }}? You cannot undo this.{% if waiver.sent_at %} The email that was sent does not change.{% endif %}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="page" value="{{ page }}">
+                <button class="link-button danger-text" type="submit">
+                  Delete<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
+                </button>
+              </form>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>

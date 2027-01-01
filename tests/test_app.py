@@ -1137,6 +1137,44 @@ class WaiverTests(AppTestCase):
         self.assertEqual(self.upload(client=boss, page="admin").status_code, 200)
         self.assertEqual(self.server.send_message.call_count, 3)
 
+    def test_delete_removes_one_upload_and_its_files(self):
+        self.upload_many(("one.pdf", self.PDF), ("two.pdf", self.PDF))
+        self.upload(name="keep.pdf")
+        path = f"/waivers/{self.waivers()[0]['id']}/delete"
+        self.assertEqual(self.client.get(path).status_code, 405)
+        page = self.client.post(path, data={"page": "my"}, follow_redirects=True).get_data(as_text=True)
+        self.assertIn("2 files deleted.", page)
+        self.assertEqual([waiver["file_names"] for waiver in self.waivers()], [["keep.pdf"]])
+        with self.app.app_context():
+            rows, _, _ = db._run("SELECT file_name FROM waiver_files")
+        self.assertEqual([row["file_name"] for row in rows], ["keep.pdf"])
+        self.assertEqual(self.client.post(path).status_code, 404)  # a second click
+        self.assertEqual(self.server.send_message.call_count, 2)  # a delete sends no email
+
+    def test_delete_makes_room_for_more_files(self):
+        for _ in range(10):
+            self.upload()
+        self.client.post(f"/waivers/{self.waivers()[0]['id']}/delete")
+        self.assertIn("1 file sent", self.upload().get_data(as_text=True))
+
+    def test_only_the_leader_and_admins_can_delete(self):
+        self.upload()
+        path = f"/waivers/{self.waivers()[0]['id']}/delete"
+        with self.app.app_context():
+            db.create_user("dana@example.org", "Dana Data", "coordinator-password-1", "coordinator")
+        sam, dana, boss, visitor = (self.app.test_client() for _ in range(4))
+        self.sign_in("sam@example.org", "leader-password-2", sam)
+        self.sign_in("dana@example.org", "coordinator-password-1", dana)
+        self.sign_in("boss@example.org", "admin-password-1", boss)
+        self.assertEqual(sam.post(path).status_code, 404)
+        self.assertEqual(dana.post(path).status_code, 404)
+        self.assertIn("/sign-in", visitor.post(path).location)
+        self.assertEqual(len(self.waivers()), 1)
+        self.assertNotIn(path, dana.get(f"/report/{self.report_id}").get_data(as_text=True))
+        self.assertIn(path, boss.get(f"/report/{self.report_id}").get_data(as_text=True))
+        boss.post(path, data={"page": "admin"})
+        self.assertEqual(self.waivers(), [])
+
     def test_canceled_reports_and_drafts_take_no_waiver(self):
         with self.app.app_context():
             canceled = db.create_draft(self.pat_id, {"canceled": "Yes"})

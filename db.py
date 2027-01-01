@@ -288,6 +288,13 @@ def list_waivers(report_id):
     ]
 
 
+def delete_waiver(waiver_id):
+    """Delete one upload and all its files. This does not change an email that was sent."""
+    with closing(_connect(timeout=10)) as connection, connection:  # deletes the files and the upload, or nothing
+        connection.execute("DELETE FROM waiver_files WHERE waiver_id = ?", (waiver_id,))
+        connection.execute("DELETE FROM waivers WHERE id = ?", (waiver_id,))
+
+
 def waiver_counts():
     """Return {report id: {"uploads", "unsent", "sent_at"}}. A report with no waiver is not in it."""
     rows, _, _ = _run(
