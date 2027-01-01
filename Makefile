@@ -10,12 +10,15 @@ PORT   ?= 5000
 
 # This file changes each time "make venv" installs the packages.
 STAMP  := $(VENV)/.installed
+BROWSER_STAMP := $(VENV)/.browser-installed
+# On a Linux server without a desktop, use BROWSER_OPTIONS=--with-deps. It also installs system packages.
+BROWSER_OPTIONS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help venv test lint run clean
+.PHONY: help venv test browser-test lint run clean
 
 help: ## Show this list
-	@grep -E '^[a-z_-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 8
+	@grep -E '^[a-z_-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 16
 
 venv: $(STAMP) ## Make the virtual environment and install the packages
 
@@ -29,6 +32,14 @@ $(STAMP): requirements.txt requirements-dev.txt
 
 test: venv ## Run the automatic tests
 	$(BIN)/python -m unittest discover tests
+
+browser-test: $(BROWSER_STAMP) ## Run the tests in a real browser. The first time, it downloads the browser
+	$(BIN)/python -m unittest discover browser_tests
+
+$(BROWSER_STAMP): $(STAMP) requirements-browser.txt
+	$(BIN)/pip install --quiet -r requirements-browser.txt
+	$(BIN)/playwright install $(BROWSER_OPTIONS) --only-shell chromium
+	touch $(BROWSER_STAMP)
 
 lint: venv ## Check the Python files and the HTML templates
 	@status=0; \
