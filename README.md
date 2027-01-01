@@ -19,7 +19,7 @@ You need Python 3.11 or newer and `make`.
 |---|---|
 | `make run` | Starts the app on your computer (debug mode) |
 | `make test` | Runs the automatic tests |
-| `make browser-test` | Runs the tests in a real browser (Chromium). The first time, it downloads the browser |
+| `make e2e-test` | Runs the end-to-end (E2E) tests in a real browser (Chromium). The first time, it downloads the browser |
 | `make lint` | Checks the Python files and the HTML templates |
 | `make admin` | Adds an admin account |
 | `make shell` | Opens a shell with the virtual environment on |
@@ -282,16 +282,16 @@ To change it, set `FEEDBACK_EMAIL` in `.env`, for example `FEEDBACK_EMAIL=help@e
 GitHub runs two checks on each pull request, and after each merge into `main`. The steps are in `.github/workflows/tests.yml`.
 
 - **Tests:** runs `make test` and `make lint`.
-- **Browser tests:** runs `make browser-test`. These tests do full tasks in Chromium, and they test `static/app.js`.
+- **E2E tests:** runs `make e2e-test`. These tests do full tasks in Chromium, and they test `static/app.js`.
 
-Put a test in `browser_tests/` only if it needs a browser. Put all other tests in `tests/`, because they are faster.
+Put a test in `e2e_tests/` only if it needs a browser. Put all other tests in `tests/`, because they are faster.
 
 To stop a merge when a check fails, `main` needs a rule on GitHub. An owner of the repository makes it one time:
 
 1. Open "Settings", "Rules", "Rulesets". Select "New branch ruleset".
 2. Enter a name. Set "Enforcement status" to "Active". Under "Target branches", add the default branch.
 3. Select "Require a pull request before merging". Set the approvals to 0 if one person does all the work.
-4. Select "Require status checks to pass". Add the checks "Tests" and "Browser tests". They are in the list after their first run.
+4. Select "Require status checks to pass". Add the checks "Tests" and "E2E tests". They are in the list after their first run.
 5. Save the rule.
 
 With this rule, nobody can push to `main` directly. Each change needs a pull request.
@@ -310,7 +310,7 @@ The database has its own number: the last file in `migrations/` that ran. You do
 2. Set `VERSION` in `app.py`.
 3. In `CHANGELOG.md`, add the version at the top with the date, for example `## 2027.01.2 (January 20, 2027)`. List the changes.
 4. If the update needs a new setting, changes the database, or changes the CSV columns, add "Before you update".
-5. Run `make test`, `make browser-test`, and `make lint`.
+5. Run `make test`, `make e2e-test`, and `make lint`.
 6. Commit the two files. Open a pull request. Merge it into `main` after the checks pass.
 7. Make the tag on `main` and push it:
 
@@ -369,7 +369,7 @@ In a container, use these commands for steps 1 and 3. Use the name of your backu
 | `templates/` | Page HTML |
 | `static/` | Colors (`tokens.css`), layout (`app.css`), script (`app.js`) |
 | `tests/` | Automatic checks |
-| `browser_tests/` | Automatic checks in a real browser |
+| `e2e_tests/` | End-to-end (E2E) tests in a real browser |
 | `Makefile` | Short commands |
 | `.github/workflows/tests.yml` | The checks that GitHub runs on each pull request |
 | `Dockerfile`, `compose.yaml` | Run the app in a container |

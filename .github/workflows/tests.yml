@@ -1,4 +1,4 @@
-# Runs on each pull request and on main. A GitHub rule stops a merge if the job "Tests" or "Browser tests" fails.
+# Runs on each pull request and on main. A GitHub rule stops a merge if the job "Tests" or "E2E tests" fails.
 # If you rename a job, change the rule too. See "Automatic checks on GitHub" in README.md.
 name: Checks
 
@@ -38,8 +38,8 @@ jobs:
         if: ${{ !cancelled() }} # show these errors also if a test fails
         run: make lint
 
-  browser-tests:
-    name: Browser tests
+  e2e-tests:
+    name: E2E tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,4 +52,4 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - name: Install the browser and run the tests
-        run: make browser-test BROWSER_OPTIONS=--with-deps
+        run: make e2e-test E2E_OPTIONS=--with-deps

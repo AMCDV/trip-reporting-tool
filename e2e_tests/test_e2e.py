@@ -1,4 +1,4 @@
-"""Tests in a real browser. Run with: make browser-test
+"""End-to-end (E2E) tests in a real browser. Run with: make e2e-test
 
 These tests are for static/app.js and for full tasks. Put tests of rules in tests/, because those tests are faster.
 Each test starts the app with a new database on this computer. No email is sent.
@@ -35,7 +35,7 @@ OPTIONS = {  # fixed lists, so edits to options.toml do not break the tests
 }
 
 
-class BrowserTests(unittest.TestCase):
+class E2ETests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         playwright = sync_playwright().start()

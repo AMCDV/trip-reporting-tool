@@ -17,14 +17,14 @@ backups/
 **/__pycache__
 docs/
 tests/
-browser_tests/
+e2e_tests/
 AGENTS.md
 README.md
 CHANGELOG.md
 Makefile
 pyproject.toml
 requirements-dev.txt
-requirements-browser.txt
+requirements-e2e.txt
 .github
 Dockerfile
 .dockerignore
