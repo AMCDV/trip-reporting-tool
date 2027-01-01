@@ -9,7 +9,7 @@ NAMES = ("q", "year", "committee", "region", "canceled", "waiver")
 
 WAIVERS = ("Sent", "Not sent", "No waiver")
 
-SEARCHED = ("title", "leader_name", "co_leaders", "participant_names", "region_other", "report")
+SEARCHED = ("title", "activity_id", "leader_name", "co_leaders", "participant_names", "region_other", "report")
 
 
 def read(args):

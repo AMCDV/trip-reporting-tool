@@ -29,6 +29,7 @@ LEADER = {
     "step": "leader",
     "email": "pat@example.org",
     "title": "Ridge hike",
+    "activity_id": "act00021248",
     "start_date": "11/14/2026",
     "leader_name": "Pat Rivera",
     "co_leaders": "",
@@ -531,7 +532,7 @@ class AdminTests(AppTestCase):
         with self.app.app_context():
             add()
             add(title="River <trip>", committee="Paddling", start_date="05/01/2025", participant_names="Sam Lee\nAnn Fox")
-            add(title="Bog walk", committee="Hiking", region="Other", start_date="06/01/2025", canceled="Yes")
+            add(title="Bog walk", activity_id="act00021248", committee="Hiking", region="Other", start_date="06/01/2025", canceled="Yes")
         self.sign_in_admin()
         titles = {"Ridge hike", "River <trip>", "Bog walk"}
         for query, expected in (
@@ -541,6 +542,7 @@ class AdminTests(AppTestCase):
             ("?q=fox+river", {"River <trip>"}),
             ("?q=fox+ridge", set()),
             ("?q=rec-2", titles),
+            ("?q=ACT00021248", {"Bog walk"}),
             ("?year=2025", {"River <trip>", "Bog walk"}),
             ("?year=2025&committee=Hiking", {"Bog walk"}),
             ("?region=Delaware&canceled=No", {"Ridge hike", "River <trip>"}),
@@ -1384,6 +1386,61 @@ class EndDateTests(AppTestCase):
         self.assertEqual(self.reports()[0]["data"]["end_date"], "11/16/2026")
         self.sign_in_admin()
         self.assertIn("11/14/2026,11/16/2026", self.client.get("/reports.csv").get_data(as_text=True))
+
+
+class ActivityIdTests(AppTestCase):
+    """Each report has the ID of its activity on activities.outdoors.org."""
+
+    ADDRESS = "https://activities.outdoors.org/s/oc-activity/a5UVX0000019J1F2AU/act00021248"
+
+    def post(self, text):
+        return self.client.post("/trip-report", data=LEADER | {"activity_id": text})
+
+    def test_an_id_or_a_web_address_gives_the_id(self):
+        for text in ("act00021248", " ACT00021248 ", "ACT-00021248", self.ADDRESS, self.ADDRESS + "/",
+                     self.ADDRESS + "?language=en_US#top", self.ADDRESS.removeprefix("https://")):
+            with self.subTest(text):
+                self.assertEqual(fields.clean_activity_id(text.strip()), "act00021248")
+
+    def test_report_keeps_only_the_id(self):
+        self.sign_in()
+        self.assertIn("/trip-report/details", self.post(self.ADDRESS).location)
+        self.client.post("/trip-report/details", data=DETAILS)
+        self.assertIn("act00021248", self.client.get("/trip-report/review").get_data(as_text=True))
+        self.client.post("/trip-report/review")
+        self.assertEqual(self.reports()[0]["data"]["activity_id"], "act00021248")
+        self.sign_in_admin()
+        self.assertIn("Activity title,Activity ID,", self.client.get("/reports.csv").get_data(as_text=True))
+        self.assertIn("Ridge hike,act00021248,", self.client.get("/reports.csv").get_data(as_text=True))
+
+    def test_id_is_required_and_checked(self):
+        self.sign_in()
+        self.assertIn("Enter the activity ID.", self.post("").get_data(as_text=True))
+        no_id = self.ADDRESS.rsplit("/", 1)[0]
+        for text in ("21248", "act123", "act000212480", "act0002124x", no_id):
+            with self.subTest(text):
+                page = self.post(text).get_data(as_text=True)
+                self.assertIn("Enter an ID such as act00021248", page)
+                self.assertIn(f'value="{text}"', page)  # the typed text stays
+        reply = self.client.post("/trip-report/check", data=LEADER | {"activity_id": self.ADDRESS})
+        self.assertNotIn("activity_id", reply.get_json())
+
+    def test_older_draft_needs_the_id_and_older_report_does_not(self):
+        old = {name: value for name, value in (LEADER | DETAILS).items()
+               if name not in ("step", "action", "activity_id")}
+        with self.app.app_context():
+            db.submit(db.create_draft(self.pat_id, old), old)
+            draft = db.create_draft(self.pat_id, old)
+        self.sign_in()
+        self.client.post(f"/my-reports/{draft}/continue")
+        self.assertIn("/trip-report?check=1", self.client.post("/trip-report/review").location)
+        self.assertEqual(self.client.get("/my-reports/1").status_code, 200)
+        self.client.post("/my-reports/1/edit", data=old | {"activity_id": "", "title": "New title"})
+        self.assertEqual(self.reports()[0]["data"]["title"], "New title")
+        self.client.post("/my-reports/1/edit", data=old | {"activity_id": self.ADDRESS})
+        self.assertEqual(self.reports()[0]["data"]["activity_id"], "act00021248")
+        page = self.client.post("/my-reports/1/edit", data=old | {"activity_id": ""}).get_data(as_text=True)
+        self.assertIn("Enter the activity ID.", page)
 
 
 class RecordNumberTests(AppTestCase):

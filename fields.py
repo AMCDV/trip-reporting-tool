@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 FIELDS = [
     ("email", "Email address", "leader"),
     ("title", "Activity title", "leader"),
+    ("activity_id", "Activity ID", "leader"),
     ("start_date", "Activity start date", "leader"),
     ("end_date", "Activity end date", "leader"),
     ("leader_name", "Activity leader name", "leader"),
@@ -52,6 +53,10 @@ FIXED = "Fixed"
 
 MAX_SHORT_TEXT = 200
 MAX_REPORT_TEXT = 20000
+
+
+# The ID of an activity on activities.outdoors.org. It is the last part of the web address.
+ACTIVITY_ID = re.compile(r"act-?([0-9]{8})", re.IGNORECASE)
 
 
 def step_fields(step):
@@ -163,6 +168,13 @@ def activity_miles(data):
         return None
 
 
+def clean_activity_id(text):
+    """Return the ID, such as act00021248, from an ID or a web address. Return other text with no change."""
+    last_part = re.split(r"[?#]", text)[0].rstrip("/").split("/")[-1]
+    found = ACTIVITY_ID.fullmatch(last_part)
+    return f"act{found[1]}" if found else text
+
+
 def parse_date(text):
     """Turn MM/DD/YYYY into a date. Return None if the text is not a real date."""
     try:
@@ -241,6 +253,9 @@ def validate(step, data, options):
         if email and not looks_like_email(email):
             errors["email"] = "Enter an email address such as name@example.org."
         need("title", "Enter the activity title.")
+        need("activity_id", "Enter the activity ID.")
+        if data.get("activity_id") and not ACTIVITY_ID.fullmatch(data["activity_id"]):
+            errors["activity_id"] = "Enter an ID such as act00021248, or paste the full web address of the activity."
         need("start_date", "Enter the start date.")
         if data.get("start_date") and not parse_date(data["start_date"]):
             errors["start_date"] = "Enter the date as MM/DD/YYYY."

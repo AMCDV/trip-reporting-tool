@@ -10,7 +10,7 @@
           <label for="filter-q">Search</label>
           <input id="filter-q" name="q" type="search" value="{{ active.get('q', '') }}" autocomplete="off"
                  aria-describedby="filter-q-help">
-          <p class="help" id="filter-q-help">Enter words from the record ID, title, names, or report text.</p>
+          <p class="help" id="filter-q-help">Enter words from the record ID, activity ID, title, names, or report text.</p>
         </div>
         {% for name, label, prompt in [("year", "Year of start date", "All years"),
                                        ("committee", "Committee", "All committees"),

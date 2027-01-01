@@ -64,6 +64,15 @@ Another admin can reset it on the "Users" page. If no other admin exists, run th
 
     flask --app app set-password
 
+## Activity ID
+
+Each report must have the ID of its activity on `activities.outdoors.org`, such as `act00021248`.
+The ID is the last part of the web address. A leader can paste the full address, and the app keeps only the ID.
+
+- The app checks the form of the ID. It does not check that the activity exists.
+- Reports from before this question have no ID. To add one, edit the report.
+- The search on the "Reports" page finds the ID. The CSV file has it in the column "Activity ID", after "Activity title".
+
 ## Waivers
 
 After a leader submits a report, the next page asks for the signed waiver. A person can choose several files at once.
@@ -254,7 +263,7 @@ The database does not need a change.
 ## Known limits
 
 - The app does not send a receipt email. It shows a record number.
-- Waiver files are PDF, JPG, or PNG. One upload has 10 MB or less in total. A report has 10 files or fewer. A person cannot delete an uploaded file in the app.
+- Waiver files are PDF, JPG, or PNG. One upload has 10 MB or less in total. A report has 10 files or fewer. A person can delete a full upload, but not one file of it.
 - "Sent" means that the email server accepted the email. The app does not know if the email arrived.
 - Leaders cannot reset their own forgotten password. An admin must send a new link.
 - Too many wrong passwords (10 in 10 minutes) block that email address for a while. The count is in memory. It resets when the app restarts. Someone can also use this to block a real leader for a short time.

@@ -3,6 +3,8 @@
 {% call f.section("sec-activity", "Activity information") %}
   {{ f.text("email", "Email address", data, errors, type="email", autocomplete="email") }}
   {{ f.text("title", "Activity title", data, errors, help="Use the same title as the Outdoors Connector posting.") }}
+  {{ f.text("activity_id", "Activity ID", data, errors,
+    help="Open the activity on activities.outdoors.org. Copy its web address and paste it here. You can also enter only the ID, such as act00021248.") }}
   {{ f.date("start_date", "Activity start date", data, errors, help="Use MM/DD/YYYY.") }}
   {{ f.date("end_date", "Activity end date", data, errors, optional=true, after="start_date",
     help="Use MM/DD/YYYY. For a one-day activity, leave this empty.") }}

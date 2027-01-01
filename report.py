@@ -37,6 +37,8 @@ def read_form(step, data):
         name: request.form[name].replace("\r\n", "\n").strip()
         for name in fields.step_fields(step) if name in request.form and name not in fields.CALCULATED
     }
+    if "activity_id" in posted:  # a leader can paste the web address of the activity
+        posted["activity_id"] = fields.clean_activity_id(posted["activity_id"])
     return fields.with_dates(data | posted)
 
 
