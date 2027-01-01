@@ -629,6 +629,15 @@ class AdminTests(AppTestCase):
             self.assertEqual(self.client.get("/reports.csv").get_data(as_text=True).count(",Walk,"), 2)
             self.assertIn("2 of", show("?q=walk")[0])  # the search looks at all pages
 
+    def test_proxies_do_not_change_the_email_addresses(self):
+        self.sign_in_admin()
+        for path in ("/users", "/users?q=pat", "/audit-log"):
+            self.assertIn("no-transform", self.client.get(path).headers["Cache-Control"], path)
+        link_page = self.client.post(f"/users/{self.pat_id}/reset-password")
+        self.assertEqual(link_page.headers["Cache-Control"], "no-store")
+        new_user = self.client.post("/users", data={"name": "Kim Roe", "email": "kim@example.org", "role": "Leader"})
+        self.assertIn("no-store", new_user.headers["Cache-Control"])  # the page with the link stays out of caches
+
     def test_page_size(self):
         with self.app.app_context():
             for number in range(30):
@@ -708,7 +717,7 @@ class AdminTests(AppTestCase):
         reply = self.add_user()
         page = reply.get_data(as_text=True)
         [link] = LINK_PATTERN.findall(page)
-        self.assertEqual(reply.headers["Cache-Control"], "no-store")
+        self.assertIn("no-store", reply.headers["Cache-Control"])
         with self.app.app_context():
             user = db.get_user_by_email("new@example.org")
         self.assertEqual((user["role"], user["active"]), ("leader", 1))

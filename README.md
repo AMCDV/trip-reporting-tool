@@ -256,6 +256,7 @@ You need Docker or Podman, with Compose. You do not need Python.
 - **`docker compose down -v` deletes all reports and backups.**
 - After a change to the code or `options.toml`, run `docker compose up -d --build` again.
 - After a change to `.env`, run `docker compose up -d --force-recreate`.
+- Cloudflare can replace email addresses with "[email protected]". The "Users" and "Audit log" pages send `Cache-Control: no-transform`, which stops that.
 - On a real server, put an HTTPS proxy (for example Caddy) in front of port 8080. The proxy must send the original `Host` header, or password links are wrong. Set `HTTPS_ONLY=yes` in `.env`. With this setting, sign-in does not work on plain `http://`.
 
 ## Change the database

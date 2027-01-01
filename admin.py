@@ -48,6 +48,18 @@ def check_access():
     return auth.require_coordinator() if request.endpoint in COORDINATOR_PAGES else auth.require_admin()
 
 
+@pages.after_request
+def keep_email_addresses(response):
+    """Tell Cloudflare not to change the pages that list email addresses.
+
+    Cloudflare replaces each address with "[email protected]", and its script shows the address only when a page opens.
+    A filter adds rows later (see static/app.js), so their addresses stayed hidden.
+    """
+    if request.endpoint in ("admin.users", "admin.audit_log"):
+        response.cache_control.no_transform = True
+    return response
+
+
 USER_STATUS = {"active": "Active", "disabled": "Disabled"}
 LAST_ACTIVE = {"recent": "In the last 30 days", "90": "More than 90 days ago", "365": "More than 1 year ago", "none": "No record"}
 USER_LABELS = {"name": "Name", "email": "Email address", "role": "Role"}
