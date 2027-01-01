@@ -11,6 +11,8 @@ WAIVERS = ("Sent", "Not sent", "No waiver")
 
 SORTS = ("latest", "earliest")  # by start date. With no sort, the last submitted report is first.
 
+PAGE_SIZE = 100  # a page with all reports is slow to send and to show
+
 SEARCHED = ("title", "activity_id", "leader_name", "co_leaders", "participant_names", "region_other", "report")
 
 

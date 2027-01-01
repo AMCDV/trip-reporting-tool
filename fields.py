@@ -6,6 +6,7 @@ Source for the rules: AMC-DV Activity Report Guide, rev 22 Feb 2026.
 
 import re
 from datetime import datetime, timedelta
+from functools import lru_cache
 
 # (name, label, step). The order here is the order on the review page and in CSV files.
 FIELDS = [
@@ -175,6 +176,7 @@ def clean_activity_id(text):
     return f"act{found[1]}" if found else text
 
 
+@lru_cache(maxsize=20_000)  # the list, statistics, and audit log read the same dates many times
 def parse_date(text):
     """Turn MM/DD/YYYY into a date. Return None if the text is not a real date."""
     try:

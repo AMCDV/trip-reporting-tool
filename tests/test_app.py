@@ -596,6 +596,36 @@ class AdminTests(AppTestCase):
         self.assertIn('href="/reports/?sort=latest&amp;q=may"', report)
         self.assertNotIn("aria-sort", self.client.get("/reports/").get_data(as_text=True))
 
+    def test_pages(self):
+        with self.app.app_context():
+            for day in ("01", "02"):
+                data = {"title": "Walk", "start_date": f"05/{day}/2026", "canceled": "No"}
+                db.submit(db.create_draft(self.pat_id, data), data)
+        self.sign_in_admin()
+
+        def show(query):
+            page = self.client.get(f"/reports/{query}").get_data(as_text=True)
+            return " ".join(page.split()), page.count('<td class="mono">')
+
+        total = show("")[1]
+        with mock.patch("filters.PAGE_SIZE", total - 1):
+            first, rows = show("?sort=latest")
+            self.assertEqual(rows, total - 1)
+            self.assertIn(f"{total} submitted reports, latest start date first. Page 1 of 2", first)
+            self.assertIn('href="/reports/?page=2&amp;sort=latest#reports"', first)  # the sort stays
+            self.assertNotIn("Previous page", first)
+            for query in ("?page=2&sort=latest", "?page=99&sort=latest"):  # a number that is too high shows the last page
+                last, rows = show(query)
+                self.assertEqual(rows, 1)
+                self.assertIn("Previous page", last)
+                self.assertNotIn("Next page", last)
+            link = re.search(r'<td class="mono"><a href="([^"]+)"', last)[1].replace("&amp;", "&")
+            report = self.client.get(link).get_data(as_text=True)
+            self.assertIn('href="/reports/?sort=latest&amp;page=2"', report)  # "Back" opens the same page
+            self.assertEqual(show("?page=x")[1], total - 1)
+            self.assertEqual(self.client.get("/reports.csv").get_data(as_text=True).count(",Walk,"), 2)
+            self.assertIn("2 of", show("?q=walk")[0])  # the search looks at all pages
+
     def sign_in_admin_on(self, client):
         self.sign_in("boss@example.org", "admin-password-1", client)
 
@@ -851,6 +881,30 @@ class CorrectionTests(AppTestCase):
         reply = self.client.post("/participants/correct", data={
             "name": "Kowalksi Greta", "new_name": "Kowalski Greta", "year": "2026", "q": "greta"})
         self.assertEqual(reply.location, "/participants?year=2026&q=greta")
+
+    def test_participant_pages(self):
+        def show(query):
+            page = self.client.get(f"/participants?{query}").get_data(as_text=True)
+            return " ".join(page.split()), re.findall(r"participants/correct\?name=([^&]+)", page)
+
+        everyone = show("year=2026")[1]
+        self.assertEqual(len(everyone), 4)
+        with mock.patch("filters.PAGE_SIZE", 3):
+            first, names = show("year=2026")
+            self.assertIn("4 participants, most miles in 2026 first. Page 1 of 2", first)
+            self.assertIn('href="/participants?year=2026&amp;page=2#people"', first)
+            last, more = show("year=2026&page=2")
+            self.assertEqual(names + more, everyone)  # the order stays, and nobody is missing
+            self.assertIn("Previous page", last)
+            self.assertNotIn("Next page", last)
+            self.assertIn("1 of 4 participants", show("q=" + more[0])[0])  # the search looks at all pages
+        # After a correction, the same page opens.
+        form = self.client.get("/participants/correct?name=Kowalksi+Greta&year=2026&page=2").get_data(as_text=True)
+        self.assertIn('href="/participants?year=2026&amp;page=2"', form)
+        self.assertIn('<input type="hidden" name="page" value="2">', form)
+        reply = self.client.post("/participants/correct", data={
+            "name": "Kowalksi Greta", "new_name": "Kowalski Greta", "year": "2026", "page": "2"})
+        self.assertEqual(reply.location, "/participants?year=2026&page=2")
 
     def test_wrong_new_names_are_refused(self):
         for bad in ("", "Kowalski", "Kowalski, Greta"):

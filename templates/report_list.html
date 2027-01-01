@@ -45,7 +45,8 @@
       <div class="table-box" id="reports" tabindex="0">
         <table>
           <caption>
-            {% if active %}{{ "{:,}".format(reports | length) }} of {% endif %}{{ "{:,}".format(total) }} submitted reports, {{ {'latest': 'latest start date first', 'earliest': 'earliest start date first'}.get(order, 'newest first') }}
+            {% if active %}{{ "{:,}".format(found) }} of {% endif %}{{ "{:,}".format(total) }} submitted reports, {{ {'latest': 'latest start date first', 'earliest': 'earliest start date first'}.get(order, 'newest first') }}
+            {%- if last_page > 1 %}. Page {{ page }} of {{ last_page }}{% endif %}
           </caption>
           <thead>
             <tr>
@@ -70,7 +71,7 @@
               {% set d = report.data %}
               {% set name = d.get("leader_name", "").split() %}
               <tr>
-                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id, sort=order, **active) }}">{{ report.record_id }}</a></td>
+                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id, sort=order, page=page if page > 1 else none, **active) }}">{{ report.record_id }}</a></td>
                 <td>{{ d.get('start_date', '—') }}</td>
                 <td>{{ d.get('title', '—') }}</td>
                 <td>{% if name | length > 1 %}{{ name[0][0] }}. {{ name[-1] }}{% else %}{{ d.get('leader_name', '—') }}{% endif %}</td>
@@ -83,6 +84,12 @@
           </tbody>
         </table>
       </div>
+      {% if last_page > 1 %}
+        <nav class="choices section-gap" aria-label="Pages of the submitted reports">
+          {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.report_list', page=page - 1, sort=order, _anchor='reports', **active) }}">Previous page</a>{% endif %}
+          {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.report_list', page=page + 1, sort=order, _anchor='reports', **active) }}">Next page</a>{% endif %}
+        </nav>
+      {% endif %}
     {% elif total %}
       <p role="status">No reports match. Change the search or select “Clear filters”.</p>
     {% else %}

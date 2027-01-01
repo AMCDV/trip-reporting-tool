@@ -113,6 +113,7 @@ for that year, in total and by committee, region, and month. It also shows the n
 
 Data Coordinators and Admins select "Participants" under "Analytics". The page shows the activities and miles of each person,
 for the selected year and for all years ("Lifetime"). Enter a name to search.
+The list shows 100 people on each page. The search uses the names on all pages.
 
 - Each person gets the miles of the activity. Here a recognition distance counts, for example 15 miles for a half day of trail work.
 - Only reports with participant names count. The reports from the old website do not have names, so lifetime totals start in 2026.
@@ -123,6 +124,7 @@ for the selected year and for all years ("Lifetime"). Enter a name to search.
 
 The last submitted report is first. To sort by date, select "Start date" in the table heading. Select it again to change the direction.
 The sort stays when you use the filters or open a report. The CSV file uses the same order.
+The list shows 100 reports on each page. The search, the filters, and the CSV file use the reports on all pages.
 
 ## Edit a submitted report
 

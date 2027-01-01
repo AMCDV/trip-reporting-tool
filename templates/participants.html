@@ -38,10 +38,11 @@
         Each spelling of a name has its own row. To correct a name or miles, select “Correct”.
       </p>
       {% if people %}
-        <div class="table-box" tabindex="0">
+        <div class="table-box" id="people" tabindex="0">
           <table>
             <caption>
-              {% if q %}{{ "{:,}".format(people | length) }} of {% endif %}{{ "{:,}".format(total) }} participants, most miles in {{ year }} first
+              {% if q %}{{ "{:,}".format(found) }} of {% endif %}{{ "{:,}".format(total) }} participants, most miles in {{ year }} first
+              {%- if last_page > 1 %}. Page {{ page }} of {{ last_page }}{% endif %}
             </caption>
             <thead>
               <tr>
@@ -61,12 +62,18 @@
                   <td class="number">{{ miles(person.year) }}</td>
                   <td class="number">{{ person.lifetime.activities }}</td>
                   <td class="number">{{ miles(person.lifetime) }}</td>
-                  <td><a href="{{ url_for('admin.correct_name', name=person.name, year=year, q=q or None) }}">Correct<span class="visually-hidden"> {{ person.name }}</span></a></td>
+                  <td><a href="{{ url_for('admin.correct_name', name=person.name, year=year, q=q or None, page=page if page > 1 else none) }}">Correct<span class="visually-hidden"> {{ person.name }}</span></a></td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        {% if last_page > 1 %}
+          <nav class="choices section-gap" aria-label="Pages of the participants">
+            {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.participants', year=year, q=q or None, page=page - 1, _anchor='people') }}">Previous page</a>{% endif %}
+            {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.participants', year=year, q=q or None, page=page + 1, _anchor='people') }}">Next page</a>{% endif %}
+          </nav>
+        {% endif %}
       {% else %}
         <p role="status">No participants match. Change the name or select “Clear search”.</p>
       {% endif %}
