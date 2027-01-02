@@ -1,0 +1,67 @@
+# Makes the tag and the GitHub release. A person starts it: "Actions", "Release", "Run workflow".
+# It does not change the server. See "Make a release" in README.md.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: make-release
+
+jobs:
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Stop if this is not main
+        if: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Select the branch main. Then run the workflow again."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the version and its changelog text
+        id: version
+        run: |
+          python3 tools/release_notes.py notes.md > version.txt
+          echo "tag=v$(cat version.txt)" >> "$GITHUB_OUTPUT"
+      - name: Stop if the tag exists
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          found=$(git ls-remote origin "refs/tags/$TAG")
+          if [ -n "$found" ]; then
+            echo "::error::The tag $TAG exists. Set a new VERSION in app.py."
+            exit 1
+          fi
+
+  checks:
+    name: Checks
+    needs: version
+    uses: ./.github/workflows/tests.yml
+
+  publish:
+    name: Make the release
+    needs: [version, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to make the tag and the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          python3 tools/release_notes.py notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md

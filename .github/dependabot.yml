@@ -1,0 +1,25 @@
+# Dependabot opens pull requests to update the packages, the GitHub Actions, and the container image.
+# It puts small updates in one pull request. Each large update gets its own.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+
+  # If you accept a new Python version, also change python-version in each file in .github/workflows/.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

@@ -279,10 +279,11 @@ To change it, set `FEEDBACK_EMAIL` in `.env`, for example `FEEDBACK_EMAIL=help@e
 
 ## Automatic checks on GitHub
 
-GitHub runs two checks on each pull request, and after each merge into `main`. The steps are in `.github/workflows/tests.yml`.
+GitHub runs three checks on each pull request, and after each merge into `main`. The steps are in `.github/workflows/`.
 
 - **Tests:** runs `make test` and `make lint`.
 - **E2E tests:** runs `make e2e-test`. These tests do full tasks in Chromium, and they test `static/app.js`.
+- **Security:** looks for known vulnerabilities in the Python packages. It also runs each Monday.
 
 Put a test in `e2e_tests/` only if it needs a browser. Put all other tests in `tests/`, because they are faster.
 
@@ -291,10 +292,31 @@ To stop a merge when a check fails, `main` needs a rule on GitHub. An owner of t
 1. Open "Settings", "Rules", "Rulesets". Select "New branch ruleset".
 2. Enter a name. Set "Enforcement status" to "Active". Under "Target branches", add the default branch.
 3. Select "Require a pull request before merging". Set the approvals to 0 if one person does all the work.
-4. Select "Require status checks to pass". Add the checks "Tests" and "E2E tests". They are in the list after their first run.
+4. Select "Require status checks to pass". Add the checks "Tests", "E2E tests", and "Security". They are in the list after their first run.
 5. Save the rule.
 
 With this rule, nobody can push to `main` directly. Each change needs a pull request.
+
+Make a second rule to protect the releases. Select "New tag ruleset" and add the pattern `v*`.
+Select "Restrict updates" and "Restrict deletions". Do not select "Restrict creations", because the workflow "Release" makes the tags.
+
+### Security settings on GitHub
+
+An owner of the repository turns these on one time, in "Settings", "Advanced Security":
+
+- **Dependabot alerts** and **Dependabot security updates:** tell you about packages with known vulnerabilities.
+- **Code scanning:** select "Set up", then "Default". CodeQL then looks for unsafe code.
+- **Secret scanning** and **Push protection:** look for passwords and keys in the code.
+
+To stop a merge when CodeQL finds a problem, add "Require code scanning results" to the rule for `main`.
+
+Dependabot also opens pull requests for new versions each week. The settings are in `.github/dependabot.yml`.
+
+### If the check "Security" fails
+
+1. Read the log. It shows the package, the vulnerability, and the version that corrects it.
+2. Increase the minimum version of the package in the requirements file. Run the tests. Open a pull request.
+3. After the merge, make a release and update the server. The server keeps the old package until you do this.
 
 ## Versions
 
@@ -312,12 +334,11 @@ The database has its own number: the last file in `migrations/` that ran. You do
 4. If the update needs a new setting, changes the database, or changes the CSV columns, add "Before you update".
 5. Run `make test`, `make e2e-test`, and `make lint`.
 6. Commit the two files. Open a pull request. Merge it into `main` after the checks pass.
-7. Make the tag on `main` and push it:
+7. On GitHub, open "Actions". Select "Release", then "Run workflow". Keep the branch `main`.
 
-       git checkout main
-       git pull
-       git tag -a v2027.01.2 -m "Version 2027.01.2"
-       git push origin v2027.01.2
+The workflow reads the version from `app.py` and runs the tests again. Then it makes the tag, for example `v2027.01.2`,
+and a GitHub release with the text from `CHANGELOG.md`. It does not update the server.
+It stops if the tag exists, if the changelog has no date for the version, or if a test fails.
 
 Never move or reuse a tag. If a release has an error, make a new release.
 
@@ -371,7 +392,8 @@ In a container, use these commands for steps 1 and 3. Use the name of your backu
 | `tests/` | Automatic checks |
 | `e2e_tests/` | End-to-end (E2E) tests in a real browser |
 | `Makefile` | Short commands |
-| `.github/workflows/tests.yml` | The checks that GitHub runs on each pull request |
+| `.github/` | The checks on each pull request, the workflow "Release", and the settings of Dependabot |
+| `tools/release_notes.py` | Checks that a version is ready for release. The workflow "Release" uses it |
 | `Dockerfile`, `compose.yaml` | Run the app in a container |
 | `CHANGELOG.md` | The changes in each version |
 

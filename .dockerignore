@@ -18,6 +18,7 @@ backups/
 docs/
 tests/
 e2e_tests/
+tools/
 AGENTS.md
 README.md
 CHANGELOG.md
