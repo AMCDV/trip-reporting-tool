@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}Users{% endblock %}
+
+{% block body %}
+<main class="page wide">
+  <h1>Users</h1>
+
+  {% macro show(messages) %}
+  {% for category, message in messages %}
+  {% if category == "error" %}
+  <p class="alert alert-error" role="alert"><span aria-hidden="true">&#9888;</span> {{ message }}</p>
+  {% else %}
+  <p class="alert alert-success" role="status"><span aria-hidden="true">&#10003;</span> {{ message }}</p>
+  {% endif %}
+  {% endfor %}
+  {% endmacro %}
+  {% set messages = get_flashed_messages(with_categories=true) %}
+  {# A message about one user shows in the row of that user. #}
+  {% set in_row = changed in users | map(attribute="id") %}
+  {% if not in_row %}{{ show(messages) }}{% endif %}
+
+  <form class="filter-form" method="get" role="search">
+    <div class="field">
+      <label for="user-q">Name or email address</label>
+      <input id="user-q" name="q" type="search" value="{{ chosen.q }}" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="user-role">Role</label>
+      <select id="user-role" name="role">
+        <option value="">All roles</option>
+        {% for key, name in role_names.items() %}
+        <option value="{{ key }}" {% if key == chosen.role %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="user-status">Status</label>
+      <select id="user-status" name="status">
+        <option value="">All statuses</option>
+        {% for key, name in statuses.items() %}
+        <option value="{{ key }}" {% if key == chosen.status %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="user-seen">Last active</label>
+      <select id="user-seen" name="seen">
+        <option value="">All dates</option>
+        {% for key, name in last_active.items() %}
+        <option value="{{ key }}" {% if key == chosen.seen %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="secondary" type="submit">Show users</button>
+      <div class="filter-links" id="filter-links" data-live>
+        {% if chosen %}<a class="button link-button" href="{{ url_for('admin.users') }}">Clear filters</a>{% endif %}
+      </div>
+    </div>
+  </form>
+  {% if inactive_days %}
+  <p class="help section-gap-bottom">
+    The app disables an account after {{ inactive_days }} days with no activity. It does not disable admins.
+  </p>
+  {% endif %}
+  <div id="results" data-live>
+
+  {% if users %}
+  <div class="table-box" tabindex="0">
+    <table>
+      <caption>{% if chosen %}{{ users | length }} of {% endif %}{{ total }} accounts</caption>
+      <thead>
+        <tr><th>Name</th><th>Email address</th><th>Role</th><th>Status</th><th>Last active</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        {% set is_changed = user.id == changed and messages %}
+        <tr id="user-{{ user.id }}" {% if is_changed %}class="changed"{% endif %}>
+          <td>{{ user.name }}{% if user.id == g.user.id %} (you){% endif %}{% if is_changed %}{{ show(messages) }}{% endif %}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ role_names[user.role] }}</td>
+          <td>
+            {% if user.active %}
+            <span class="tag tag-ok"><span aria-hidden="true">&#10003;</span> Active</span>
+            {% else %}
+            <span class="tag tag-off"><span aria-hidden="true">&#8856;</span> Disabled</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if user.last_seen_at %}
+            {{ (user.last_seen_at | local_time).split() | first }}
+            {% if user.last_sign_in_at %}<p class="help">Last sign-in {{ (user.last_sign_in_at | local_time).split() | first }}</p>{% endif %}
+            {% else %}
+            No record
+            {% endif %}
+          </td>
+          <td><div class="actions">
+            <form method="post" action="{{ url_for('admin.reset_password', user_id=user.id) }}"
+                  data-confirm="Reset the password for {{ user.name }}? The old password stops working.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="secondary" type="submit" aria-label="Reset password for {{ user.name }}">Reset password</button>
+            </form>
+            {% if user.id != g.user.id %}
+            <form class="role-form" method="post" action="{{ url_for('admin.set_role', user_id=user.id, **chosen) }}"
+                  data-confirm="Change the role of {{ user.name }} to {choice}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="role" aria-label="Role for {{ user.name }}">
+                {% for key, name in role_names.items() %}
+                <option value="{{ key }}" {% if key == user.role %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </select>
+              <button class="secondary" type="submit" aria-label="Change role for {{ user.name }}">Change role</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.set_active', user_id=user.id, **chosen) }}"
+                  data-confirm="{{ 'Disable' if user.active else 'Enable' }} the account for {{ user.name }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="active" value="{{ 0 if user.active else 1 }}">
+              <button class="secondary" type="submit"
+                      aria-label="{{ 'Disable' if user.active else 'Enable' }} account for {{ user.name }}">
+                {{ "Disable account" if user.active else "Enable account" }}
+              </button>
+            </form>
+            {% endif %}
+          </div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p role="status">No users match. Change the filters or select “Clear filters”.</p>
+  {% endif %}
+  </div>
+
+  <h2 class="section-gap">Add a user</h2>
+  {{ f.error_summary(errors, labels) }}
+  <form class="user-form" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ f.text("name", "Name", data, errors) }}
+    {{ f.text("email", "Email address", data, errors, type="email") }}
+    {{ f.select("role", "Role", data, errors, roles, "Select a role",
+                help="Leaders submit and edit their own reports. Data Coordinators edit all reports and see statistics. Admins also manage accounts.") }}
+    <p class="help">Select “Add user” to get a password link. Send the link to the user.</p>
+    <button class="primary" type="submit">Add user</button>
+  </form>
+</main>
+{% endblock %}

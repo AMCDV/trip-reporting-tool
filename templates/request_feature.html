@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Request a feature{% endblock %}
+{% block content %}
+  <h1>Request a feature</h1>
+  <p>
+    Email <a href="mailto:{{ feedback_email }}?subject=Feature%20request%20for%20the%20trip%20reporting%20tool">{{ feedback_email }}</a>.
+    Write about one feature in each email.
+  </p>
+  <h2 class="section-gap">What to include</h2>
+  <ul>
+    <li>The task that you want to do.</li>
+    <li>How you do the task now, and what is difficult.</li>
+    <li>The change that you want.</li>
+    <li>Who needs it. For example, leaders, Data Coordinators, or Admins.</li>
+    <li>How often you do the task.</li>
+  </ul>
+{% endblock %}

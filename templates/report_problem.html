@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Report a problem{% endblock %}
+{% block content %}
+  <h1>Report a problem</h1>
+  <p>
+    Email <a href="mailto:{{ feedback_email }}?subject=Problem%20with%20the%20trip%20reporting%20tool">{{ feedback_email }}</a>.
+    Write about one problem in each email.
+  </p>
+  <h2 class="section-gap">What to include</h2>
+  <ul>
+    <li>The page where the problem happened. Copy its web address.</li>
+    <li>What you did, step by step.</li>
+    <li>What you expected, and what happened. Copy the full text of any error message.</li>
+    <li>The date and time of the problem.</li>
+    <li>The record ID, if the problem is about one report. For example, <span class="mono">REC-2027-0001</span>.</li>
+    <li>Your device and browser. For example, iPhone and Safari.</li>
+    {% if g.user %}<li>The app version: <span class="mono">{{ version }}</span>.</li>{% endif %}
+    <li>A screenshot, if you can make one.</li>
+  </ul>
+  <h2 class="section-gap">What to leave out</h2>
+  <p>Do not send passwords or password links. Hide the names of participants in screenshots.</p>
+{% endblock %}

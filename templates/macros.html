@@ -1,0 +1,180 @@
+{# One macro for each kind of field. Each one adds the label, help text, and error. #}
+{% macro notes(name, help, error) %}
+  {% if help %}<p class="help" id="{{ name }}-help">{{ help }}</p>{% endif %}
+  <p class="error"
+     id="{{ name }}-error"
+     {% if not error %}hidden{% endif %}>
+    <span aria-hidden="true">⚠</span> <span class="error-text">{{ error or "" }}</span>
+  </p>
+{% endmacro %}
+{% macro _aria(name, help, error) -%}
+  aria-describedby="{% if help %}{{ name }}-help {% endif %}{{ name }}-error"
+  {%- if error %}aria-invalid="true"{% endif %}
+{%- endmacro %}
+{% macro text(name, label, data, errors, help="", type="text", optional=false, mode="", autocomplete="off", only="", default="") %}
+  <div class="field" {% if only %}data-only="{{ only }}"{% endif %}>
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <input id="{{ name }}"
+           name="{{ name }}"
+           type="{{ type }}"
+           value="{{ data.get(name, default) }}"
+           autocomplete="{{ autocomplete }}"
+           {% if mode %}inputmode="{{ mode }}"{% endif %}
+           {{ _aria(name, help, errors.get(name)) }}>
+    {{ notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{# A date that the user types, and a button that opens the calendar of the browser. app.js shows the button. #}
+{# after: the id of an earlier date. The calendar does not offer days before it. #}
+{% macro date(name, label, data, errors, help="", optional=false, after="") %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <div class="date-field" {% if after %}data-after="{{ after }}"{% endif %}>
+      <input id="{{ name }}"
+             name="{{ name }}"
+             type="text"
+             value="{{ data.get(name, "") }}"
+             autocomplete="off"
+             inputmode="numeric"
+             {{ _aria(name, help, errors.get(name)) }}>
+      <input type="date" class="date-native" tabindex="-1" aria-hidden="true" aria-label="Calendar">
+      <button type="button" class="date-button" aria-label="Open calendar: {{ label | lower }}" hidden>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+      </button>
+    </div>
+    {{ notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{% macro textarea(name, label, data, errors, help="") %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <textarea id="{{ name }}"
+              name="{{ name }}"
+              rows="8"
+              {{ _aria(name, help, errors.get(name)) }}>{{ data.get(name, "") }}</textarea>
+    {{ notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{% macro select(name, label, data, errors, choices, prompt, help="", optional=false, only="") %}
+  <div class="field" {% if only %}data-only="{{ only }}"{% endif %}>
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <select id="{{ name }}"
+            name="{{ name }}"
+            {{ _aria(name, help, errors.get(name)) }}>
+      <option value="">{{ prompt }}</option>
+      {% for choice in choices %}
+        <option {% if data.get(name) == choice %}selected{% endif %}>{{ choice }}</option>
+      {% endfor %}
+      {# An old report can have an answer that is not in the list now. Keep it. #}
+      {% if data.get(name) and data.get(name) not in choices %}<option selected>{{ data.get(name) }}</option>{% endif %}
+    </select>
+    {{ notes(name, help, errors.get(name)) }}
+  </div>
+{% endmacro %}
+{# choices: a list of (value, text) pairs. stacked=true puts each choice on its own line. #}
+{% macro radios(name, label, data, errors, choices, help="", only="", stacked=false) %}
+  <fieldset class="field"
+            aria-describedby="{% if help %}{{ name }}-help {% endif %}{{ name }}-error"
+            {% if only %}data-only="{{ only }}"{% endif %}>
+    <legend>{{ label }}</legend>
+    {% for value, text in choices %}
+      <label class="radio{% if stacked %} stacked{% endif %}">
+        <input {% if loop.first %}id="{{ name }}"{% endif %}
+               type="radio"
+               name="{{ name }}"
+               value="{{ value }}"
+               {% if data.get(name) == value %}checked{% endif %}> {{ text }}
+      </label>
+    {% endfor %}
+    {{ notes(name, help, errors.get(name)) }}
+  </fieldset>
+{% endmacro %}
+{% macro yes_no(name, label, data, errors) %}
+  {{ radios(name, label, data, errors, [("No", "No"), ("Yes", "Yes")]) }}
+{% endmacro %}
+{% macro error_summary(errors, labels) %}
+  {% if errors %}
+    <div class="alert alert-error"
+         role="alert"
+         tabindex="-1"
+         id="error-summary">
+      <h2>Correct these fields</h2>
+      <ul>
+        {% for name, message in errors.items() %}
+          <li><a href="#{{ name }}">{{ labels[name] }}: {{ message }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{% endmacro %}
+{# A form section: olive band with a gold title, white body. Use it with {% call %}. #}
+{% macro section(id, title, edit_url="", edit_name="") %}
+  <section class="sec" aria-labelledby="{{ id }}">
+    <div class="sec-head">
+      <h2 id="{{ id }}">{{ title }}</h2>
+      {% if edit_url %}
+        <a href="{{ edit_url }}">Edit<span class="visually-hidden"> {{ edit_name or title | lower }}</span></a>
+      {% endif %}
+    </div>
+    <div class="sec-body">{{ caller() }}</div>
+  </section>
+{% endmacro %}
+{# Read-only answers: bold label above each value. The long texts use the full width. #}
+{% macro answers(names, data, labels) %}
+  <dl class="details">
+    {% for name in names %}
+      <div {% if name in ("report", "participant_names") %}class="wide"{% endif %}>
+        <dt>{{ labels.get(name, name) }}</dt>
+        <dd>{{ data.get(name) or "—" }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+{% endmacro %}
+{# Enter in a field submits the first submit button of the form. This hidden button makes that "Next". #}
+{% macro enter_means_next() %}
+  <button type="submit"
+          name="action"
+          value="next"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-hidden="true">Next</button>
+{% endmacro %}
+{% macro action_bar(back=false) %}
+  <div class="action-bar">
+    <button type="submit" name="action" value="clear" class="link-button">Clear form</button>
+    {{ save_state() }}
+    <button type="submit" name="action" value="save" class="lime">Save draft</button>
+    {% if back %}
+      <button type="submit" name="action" value="back" class="secondary">Back</button>
+    {% endif %}
+    <button type="submit" name="action" value="next" class="primary">Next</button>
+  </div>
+{% endmacro %}
+{% macro save_state() %}
+  <span id="save-state" class="save-state" role="status">
+    {% if request.args.saved %}
+      Draft saved
+    {% else %}
+      All changes saved
+    {% endif %}
+  </span>
+{% endmacro %}
+{% macro saved_message() %}
+  {% if request.args.saved %}
+    <p class="alert alert-success" role="status">
+      <span aria-hidden="true">✓</span> Draft saved.
+    </p>
+  {% endif %}
+{% endmacro %}
+
+{# The number of rows on each page of a long list. #}
+{% macro page_size(sizes, selected) %}
+  <div class="field">
+    <label for="filter-size">Rows on each page</label>
+    <select id="filter-size" name="size">
+      {% for size in sizes %}
+        <option {% if size == selected %}selected{% endif %}>{{ size }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{% endmacro %}

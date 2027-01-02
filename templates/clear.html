@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}Clear form{% endblock %}
+{% set title = data.get("title") %}
+{% set item = "the draft “" ~ title ~ "”" if title else "this draft" %}
+{% block content %}
+  <h1>Clear form</h1>
+  <p>You cannot undo these actions.</p>
+  <ul>
+    <li>Clear the {{ step_name }} page: The app clears only the answers on this page.</li>
+    <li>Delete draft: The app deletes {{ item }} and all its answers.</li>
+  </ul>
+  <div class="choices">
+    <a class="button secondary" href="{{ url_for('report.' + step) }}" autofocus>Cancel</a>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="step" value="{{ step }}">
+      <button class="danger" type="submit" name="choice" value="page">Clear the {{ step_name }} page</button>
+    </form>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="step" value="{{ step }}">
+      <button class="danger" type="submit" name="choice" value="delete">Delete draft</button>
+    </form>
+  </div>
+{% endblock %}

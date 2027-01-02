@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% import "waiver.html" as w with context %}
+{% import "macros.html" as f %}
+{% block title %}Submitted reports{% endblock %}
+{% block body %}
+  <main class="page wide">
+    <h1>Submitted reports</h1>
+    {% if total %}
+      <form class="filter-form" method="get" role="search">
+        <input id="filter-sort" type="hidden" name="sort" value="{{ order or '' }}">
+        <div class="field filter-search">
+          <label for="filter-q">Search</label>
+          <input id="filter-q" name="q" type="search" value="{{ active.get('q', '') }}" autocomplete="off"
+                 aria-describedby="filter-q-help">
+          <p class="help" id="filter-q-help">Enter a record ID, activity ID, title, name, or words from the report.</p>
+        </div>
+        {% for name, label, prompt in [("year", "Year of start date", "All years"),
+                                       ("committee", "Committee", "All committees"),
+                                       ("region", "Region", "All regions"),
+                                       ("canceled", "Canceled", "Yes and No"),
+                                       ("waiver", "Waiver", "All waivers")] %}
+          <div class="field">
+            <label for="filter-{{ name }}">{{ label }}</label>
+            <select id="filter-{{ name }}" name="{{ name }}">
+              <option value="">{{ prompt }}</option>
+              {% for choice in choices[name] %}
+                <option {% if active.get(name) == choice %}selected{% endif %}>{{ choice }}</option>
+              {% endfor %}
+              {# Show a filter from an old link, so the user can see why no reports match. #}
+              {% if active.get(name) and active[name] not in choices[name] %}<option selected>{{ active[name] }}</option>{% endif %}
+            </select>
+          </div>
+        {% endfor %}
+        {{ f.page_size(page_sizes, page_size) }}
+        <div class="filter-actions">
+          <button type="submit" class="primary">Show reports</button>
+          <div class="filter-links" id="filter-links" data-live>
+          {% if active %}<a class="button link-button" href="{{ url_for('admin.report_list', sort=order, size=size) }}">Clear filters</a>{% endif %}
+          {% if reports %}
+            <a class="button secondary" href="{{ url_for('admin.export_csv', sort=order, **active) }}">
+              {%- if active %}Download these reports as CSV{% else %}Download all reports as CSV{% endif -%}
+            </a>
+          {% endif %}
+          </div>
+        </div>
+      </form>
+    {% endif %}
+    <div id="results" data-live>
+    {% if reports %}
+      <div class="table-box" id="reports" tabindex="0">
+        <table>
+          <caption>
+            {% if active %}{{ "{:,}".format(found) }} of {% endif %}{{ "{:,}".format(total) }} submitted reports, {{ {'latest': 'latest start date first', 'earliest': 'earliest start date first'}.get(order, 'newest first') }}
+            {%- if last_page > 1 %}. Page {{ page }} of {{ last_page }}{% endif %}
+          </caption>
+          <thead>
+            <tr>
+              <th>Record</th>
+              {% set next_order = "earliest" if order == "latest" else "latest" %}
+              <th class="sortable" {% if order %}aria-sort="{{ 'descending' if order == 'latest' else 'ascending' }}"{% endif %}>
+                <a id="sort-date" href="{{ url_for('admin.report_list', _anchor='reports', sort=next_order, size=size, **active) }}">
+                  Start date <span aria-hidden="true">{{ {"latest": "▼", "earliest": "▲"}.get(order, "↕") }}</span>
+                  <span class="visually-hidden">Show the {{ next_order }} first</span>
+                </a>
+              </th>
+              <th>Activity</th>
+              <th>Leader</th>
+              <th>Committee</th>
+              <th class="number">Participants</th>
+              <th>Canceled</th>
+              <th>Waiver</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in reports %}
+              {% set d = report.data %}
+              {% set name = d.get("leader_name", "").split() %}
+              <tr>
+                <td class="mono"><a href="{{ url_for('admin.one_report', report_id=report.id, sort=order, page=page if page > 1 else none, size=size, **active) }}">{{ report.record_id }}</a></td>
+                <td>{{ d.get('start_date', '—') }}</td>
+                <td>{{ d.get('title', '—') }}</td>
+                <td>{% if name | length > 1 %}{{ name[0][0] }}. {{ name[-1] }}{% else %}{{ d.get('leader_name', '—') }}{% endif %}</td>
+                <td>{{ d.get("committee") or "—" }}</td>
+                <td class="number">{{ d.get("participants") or "—" }}</td>
+                <td>{{ d.get('canceled', '—') }}</td>
+                <td>{{ w.status(waiver_counts.get(report.id)) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if last_page > 1 %}
+        <nav class="choices section-gap" aria-label="Pages of the submitted reports">
+          {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.report_list', page=page - 1, sort=order, size=size, _anchor='reports', **active) }}">Previous page</a>{% endif %}
+          {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.report_list', page=page + 1, sort=order, size=size, _anchor='reports', **active) }}">Next page</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% elif total %}
+      <p role="status">No reports match. Change the search or select “Clear filters”.</p>
+    {% else %}
+      <p>There are no submitted reports.</p>
+    {% endif %}
+    </div>
+  </main>
+{% endblock %}

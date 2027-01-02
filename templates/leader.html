@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% import "macros.html" as f %}
+{% block title %}Leader and activity{% endblock %}
+{% block content %}
+  <h1>Leader and activity</h1>
+  {{ f.saved_message() }}
+  {% if other_drafts %}
+    <div class="alert alert-info">
+      <strong>You have saved drafts</strong>
+      To continue a draft, go to <a href="{{ url_for('report.my_reports') }}">My reports</a>.
+    </div>
+  {% endif %}
+  {{ f.error_summary(errors, labels) }}
+  <form method="post"
+        novalidate
+        data-autosave="{{ url_for('report.autosave') }}"
+        data-check="{{ url_for('report.check') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="step" value="leader">
+    {{ f.enter_means_next() }}
+    {% include "leader_fields.html" %}
+    {{ f.action_bar(back=false) }}
+  </form>
+{% endblock %}

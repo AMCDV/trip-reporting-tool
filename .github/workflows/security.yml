@@ -1,0 +1,34 @@
+# Looks for known vulnerabilities in the Python packages.
+# A GitHub rule stops a merge if the job "Security" fails. See "Automatic checks on GitHub" in README.md.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 12 * * 1" # each Monday at 12:00 UTC
+  workflow_dispatch: # a button to run it at any time
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13" # the same as in Dockerfile
+      - name: Install the audit tool
+        run: pip install pip-audit==2.10.1
+      - name: Check the packages of the app
+        run: pip-audit -r requirements.txt
+      - name: Check the packages for development and tests
+        if: ${{ !cancelled() }} # show these results also if the first check fails
+        run: pip-audit -r requirements-dev.txt -r requirements-e2e.txt

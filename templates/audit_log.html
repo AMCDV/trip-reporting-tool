@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}Audit log{% endblock %}
+{% block body %}
+  <main class="page wide">
+    <h1>Audit log</h1>
+    <p class="section-gap-bottom">
+      This page shows audit logs of submitted reports, deleted waivers, CSV downloads, and changes to accounts.
+    </p>
+    {{ f.error_summary(errors, labels) }}
+    <form class="filter-form" method="get" role="search" novalidate>
+      <div class="field filter-search">
+        <label for="audit-q">Search</label>
+        <input id="audit-q" name="q" type="search" value="{{ chosen.get('q', '') }}" autocomplete="off"
+               aria-describedby="audit-q-help">
+        <p class="help" id="audit-q-help">Enter a name, email address, record ID, title, file name, reason, or changed answer.</p>
+      </div>
+      <div class="field">
+        <label for="audit-person">Person</label>
+        <select id="audit-person" name="person">
+          <option value="">All people</option>
+          {% for key, name in people.items() %}
+            <option value="{{ key }}" {% if key == chosen.get("person") %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+          {# Show a filter from an old link, so the user can see why no events match. #}
+          {% if chosen.get("person") and chosen.person not in people %}<option value="{{ chosen.person }}" selected>Unknown person</option>{% endif %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="audit-event">Event</label>
+        <select id="audit-event" name="event">
+          <option value="">All events</option>
+          {% for key, name in event_names.items() %}
+            <option value="{{ key }}" {% if key == chosen.get("event") %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+          {% if chosen.get("event") and chosen.event not in event_names %}<option value="{{ chosen.event }}" selected>Unknown event</option>{% endif %}
+        </select>
+      </div>
+      {{ f.date("from", "From date", chosen, errors, help="Use MM/DD/YYYY.") }}
+      {{ f.date("to", "To date", chosen, errors, help="Use MM/DD/YYYY.", after="from") }}
+      {{ f.page_size(page_sizes, page_size) }}
+      <div class="filter-actions">
+        <button type="submit" class="primary">Show events</button>
+        <div class="filter-links" id="filter-links" data-live>
+          {% if chosen %}<a class="button link-button" href="{{ url_for('admin.audit_log', size=size) }}">Clear filters</a>{% endif %}
+        </div>
+      </div>
+    </form>
+    <div id="results" data-live>
+    {% if events %}
+      <div class="table-box" id="events" tabindex="0">
+        <table class="audit">
+          <caption>
+            {% if chosen %}{{ "{:,}".format(found) }} of {% endif %}{{ "{:,}".format(total) }} events, newest first
+            {%- if last_page > 1 %}. Page {{ page }} of {{ last_page }}{% endif %}
+          </caption>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Person</th>
+              <th>Event</th>
+              <th>Record or user</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in events %}
+              {% set d = event.details %}
+              <tr>
+                <td class="time">{{ event.at | local_time }}</td>
+                <td>{{ event.user_name or "Server" }}</td>
+                <td>{{ event_names.get(event.action, event.action) }}</td>
+                <td>
+                  {% if event.record_id %}
+                    <a class="mono" href="{{ url_for('admin.one_report', report_id=event.report_id) }}">{{ event.record_id }}</a>
+                    <p class="help">{{ event.title or "—" }}</p>
+                  {% elif event.target_name %}
+                    {{ event.target_name }}
+                    <p class="help">{{ event.target_email }}</p>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  {% if event.changes %}
+                    <details>
+                      <summary>{% for name in event.changes %}{{ answer_labels.get(name, name) }}{% if not loop.last %}, {% endif %}{% endfor %}</summary>
+                      <dl class="changes">
+                        {% for name, pair in event.changes.items() %}
+                          <dt>{{ answer_labels.get(name, name) }}: old</dt>
+                          <dd>{{ answer_text(pair[0]) or "—" }}</dd>
+                          <dt>{{ answer_labels.get(name, name) }}: new</dt>
+                          <dd>{{ answer_text(pair[1]) or "—" }}</dd>
+                        {% endfor %}
+                      </dl>
+                    </details>
+                  {% elif event.action == "waiver_deleted" %}
+                    {{ d.file_names | join(", ") }}
+                    <p>Reason: {{ d.reason }}</p>
+                    <p class="help">Uploaded {{ d.uploaded_at | local_time }} by {{ d.uploaded_by }}</p>
+                    <p class="help">{% if d.sent_at %}Sent {{ d.sent_at | local_time }} to {{ d.sent_to }}{% else %}Not sent{% endif %}</p>
+                  {% elif event.action == "csv_downloaded" %}
+                    {{ "{:,}".format(d.reports) }} {{ "report" if d.reports == 1 else "reports" }}
+                    {% for name, value in d.filters.items() %}
+                      <p class="help">{{ filter_names.get(name, name) }}: {{ value }}</p>
+                    {% else %}
+                      <p class="help">No filters</p>
+                    {% endfor %}
+                  {% elif event.action == "role_changed" %}
+                    From {{ role_names.get(d.old, d.old) }} to {{ role_names.get(d.new, d.new) }}
+                  {% elif event.action == "user_expired" %}
+                    No activity for {{ d.days }} days
+                  {% elif event.action == "user_added" %}
+                    Role: {{ role_names.get(d.role, d.role) }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if last_page > 1 %}
+        <nav class="choices section-gap" aria-label="Pages of the audit log">
+          {% if page > 1 %}<a class="button secondary" href="{{ url_for('admin.audit_log', page=page - 1, size=size, _anchor='events', **chosen) }}">Newer events</a>{% endif %}
+          {% if page < last_page %}<a class="button secondary" href="{{ url_for('admin.audit_log', page=page + 1, size=size, _anchor='events', **chosen) }}">Older events</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% elif total %}
+      <p role="status">No events match. Change the filters or select “Clear filters”.</p>
+    {% else %}
+      <p>There are no events.</p>
+    {% endif %}
+    </div>
+  </main>
+{% endblock %}

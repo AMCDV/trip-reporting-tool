@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% import "macros.html" as f %}
+{% block title %}Activity details{% endblock %}
+{# data-only lists when app.js shows a field: "paddling" or "standard" committee, or distance type "Custom" or "Fixed". #}
+{% block content %}
+  <h1>Activity details</h1>
+  {{ f.saved_message() }}
+  {{ f.error_summary(errors, labels) }}
+  <form method="post"
+        novalidate
+        data-autosave="{{ url_for('report.autosave') }}"
+        data-check="{{ url_for('report.check') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="step" value="details">
+    {{ f.enter_means_next() }}
+    {% include "details_fields.html" %}
+    {{ f.action_bar(back=true) }}
+  </form>
+{% endblock %}

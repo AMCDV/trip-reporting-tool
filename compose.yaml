@@ -1,0 +1,25 @@
+# Works with Docker Compose and Podman Compose. See "Run it in a container" in README.md.
+services:
+  app:
+    build: .
+    init: true # lets the container stop quickly
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE: /app/data/reports.db # always use the volume, and ignore this setting in .env
+    ports:
+      # Only this computer can connect. Put an HTTPS proxy in front for real use.
+      - "127.0.0.1:${PORT:-8080}:8080"
+    volumes:
+      - data:/app/data
+      - backups:/app/backups
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/sign-in', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  data:
+  backups:

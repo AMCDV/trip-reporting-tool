@@ -1,0 +1,95 @@
+{# The waiver section of a report: messages, uploaded files, and the upload form. #}
+{% import "macros.html" as f %}
+{# One tag for a report in a list. counts is None if the report has no uploaded file. #}
+{% macro status(counts) %}
+  {% if not counts %}
+    —
+  {% elif counts.unsent %}
+    <span class="tag tag-error"><span aria-hidden="true">⚠</span> Not sent</span>
+  {% else %}
+    <span class="tag tag-ok"><span aria-hidden="true">✓</span> Sent</span>
+  {% endif %}
+{% endmacro %}
+{% macro section(report, waivers, page, roster_email, can_send=true) %}
+  {% set messages = get_flashed_messages(with_categories=true, category_filter=["waiver", "error", "success"]) %}
+  {% set errors = {} %}
+  {% for category, message in messages if category == "waiver" %}
+    {% set _ = errors.update(waiver=message) %}
+  {% endfor %}
+  {% call f.section("sec-waiver", "Roster and waiver") %}
+    {{ f.error_summary(errors, {"waiver": "Waiver files"}) }}
+    {% for category, message in messages if category != "waiver" %}
+      {% if category == "error" %}
+        <p class="alert alert-error" role="alert" tabindex="-1" id="error-summary">
+          <span aria-hidden="true">⚠</span> {{ message }}
+          Select “Resend”. If it fails again, email the files to {{ roster_email }}.
+        </p>
+      {% else %}
+        <p class="alert alert-success" role="status">
+          <span aria-hidden="true">✓</span> {{ message }}
+        </p>
+      {% endif %}
+    {% endfor %}
+    {% if waivers %}
+      <ul class="files">
+        {% for waiver in waivers %}
+          <li>
+            <div>
+              <strong>{{ waiver.file_names | join(", ") }}</strong>
+              {% if waiver.sent_at %}
+                <span class="tag tag-ok"><span aria-hidden="true">✓</span> Sent</span>
+              {% else %}
+                <span class="tag tag-error"><span aria-hidden="true">⚠</span> Not sent</span>
+              {% endif %}
+              <p class="help">Uploaded {{ waiver.uploaded_at | local_time }} by {{ waiver.uploader_name }}</p>
+              {% if waiver.sent_at %}
+                <p class="help">Last sent {{ waiver.sent_at | local_time }} to {{ waiver.sent_to }}</p>
+              {% endif %}
+              {% if waiver.error %}
+                <p class="error">
+                  <span aria-hidden="true">⚠</span> The last try failed {{ waiver.tried_at | local_time }}. {{ waiver.error }}
+                </p>
+              {% endif %}
+            </div>
+            {% if can_send %}
+              <form method="post" action="{{ url_for('waiver.send', waiver_id=waiver.id) }}" data-busy="Sending">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="page" value="{{ page }}">
+                <button class="secondary" type="submit">
+                  Resend<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
+                </button>
+              </form>
+              <a class="button link-button danger-text" href="{{ url_for('waiver.delete', waiver_id=waiver.id, page=page) }}">
+                Delete<span class="visually-hidden"> {{ waiver.file_names | join(", ") }}</span>
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>This record has no waiver files.</p>
+    {% endif %}
+    {% if can_send %}
+    <form method="post"
+          action="{{ url_for('waiver.upload', report_id=report.id) }}"
+          enctype="multipart/form-data"
+          data-busy="Uploading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="page" value="{{ page }}">
+      <div class="field">
+        <label for="waiver">{{ "Add more files" if waivers else "Waiver files" }}</label>
+        <input id="waiver"
+               class="file"
+               name="waiver"
+               type="file"
+               multiple
+               accept="application/pdf,image/jpeg,image/png"
+               aria-describedby="waiver-help waiver-error"
+               {% if errors %}aria-invalid="true"{% endif %}>
+        {{ f.notes("waiver", "Select PDF, JPG, or PNG files. The maximum total size is 10 MB. Include the roster if it is a different file.", errors.get("waiver")) }}
+      </div>
+      <button class="{{ 'secondary' if waivers else 'primary' }}" type="submit">Upload and send</button>
+    </form>
+    {% endif %}
+  {% endcall %}
+{% endmacro %}

@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% import "waiver.html" as w with context %}
+{% block title %}Report saved{% endblock %}
+{% block content %}
+  <h1>{% if data.canceled == "Yes" %}Cancellation saved{% else %}Upload your roster and waiver{% endif %}</h1>
+  <p class="alert alert-success" role="status">
+    <span aria-hidden="true">✓</span> Report saved. Record <span class="mono">{{ report.record_id }}</span>
+  </p>
+  {% if data.canceled != "Yes" %}
+    <p>To complete your report, upload the signed waiver. The app emails the files to {{ waiver_email }}.</p>
+    {{ w.section(report, waivers, "done", roster_email) }}
+  {% endif %}
+  <form method="post" action="{{ url_for('report.new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="lime" type="submit">Start a new report</button>
+  </form>
+{% endblock %}

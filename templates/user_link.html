@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="alert alert-success" role="status">
+  <span aria-hidden="true">&#10003;</span> {{ user.name }}, {{ user.email }}
+</p>
+<p>Send this link only to {{ user.name }}. They use it to choose a password.</p>
+<p class="secret mono" id="password-link">{{ link }}</p>
+<p>The link works one time. It expires after {{ days }} days.</p>
+<p>To make a new link, select “Reset password” on the Users page.</p>
+<p><a class="button primary" href="{{ url_for('admin.users') }}">Back to users</a></p>
+{% endblock %}

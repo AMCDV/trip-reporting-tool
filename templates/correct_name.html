@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "macros.html" as f %}
+{% block title %}Correct a participant name{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('admin.participants', year=year or None, q=q or None, page=page, size=size) }}">Back to participants</a></p>
+  <h1>Correct a participant</h1>
+  {{ f.error_summary(errors, labels) }}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="name" value="{{ name }}">
+    <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="q" value="{{ q }}">
+    {% if page %}<input type="hidden" name="page" value="{{ page }}">{% endif %}
+    {% if size %}<input type="hidden" name="size" value="{{ size }}">{% endif %}
+    {% call f.section("sec-name", name) %}
+      {{ f.text("new_name", labels.new_name, data, errors,
+            help="Enter the first name first. If this name is in the list of participants, the app combines the two rows.") }}
+      {% if similar %}
+        <p><strong>Similar names in the reports</strong></p>
+        <ul>
+          {% for person in similar %}
+            <li>{{ person.name }}: {{ person.activities }} {{ "activity" if person.activities == 1 else "activities" }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <button class="primary" type="submit">
+        Correct {{ reports | length }} {{ "report" if reports | length == 1 else "reports" }}
+      </button>
+    {% endcall %}
+  </form>
+  {% call f.section("sec-reports", "Reports that change") %}
+    <p>The app corrects the participant name in reports of all years. It does not change leader or co-leader names.</p>
+    <p>To correct miles, select “Correct miles” next to a report.</p>
+    <ul>
+      {% for report in reports %}
+        <li>
+          <a class="mono" href="{{ url_for('admin.one_report', report_id=report.id) }}">{{ report.record_id }}</a>
+          {{ report.data.get("start_date") or "—" }}, {{ report.data.get("title") or "—" }}.
+          <a href="{{ url_for('admin.edit_miles', report_id=report.id) }}">Correct miles<span class="visually-hidden"> in {{ report.record_id }}</span></a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endcall %}
+{% endblock %}
